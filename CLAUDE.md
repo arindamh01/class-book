@@ -32,6 +32,7 @@ The book is generic technical knowledge, not a course. The topic list follows th
 - Write the way a good engineer would explain it across a table: direct, concrete, no padding, no textbook stiffness ("Let us now consider...").
 - Prefer a concrete example or analogy to an abstract statement.
 - Each chapter has a **"Say it in conversation"** box (`<Explain>`): 2 to 4 sentences, in quotes, that the reader can say aloud as is, in under 30 seconds.
+- **Never leave an option, flag or symbol unexplained.** The first time a command appears with an option (`-s`, `-aG`, `--help`), say what each letter stands for, why you would use it, and, where the same letter means something else in another command, say that too. Do not assume a reader knows what `-d` or `-D` means.
 - Be accurate. Correct mistakes in source notes; do not copy them. Verify facts and dates.
 
 ## Bengali

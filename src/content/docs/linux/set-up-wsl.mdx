@@ -238,6 +238,30 @@ PowerShell-এর command দিয়ে WSL নিজেকে পরিচা
 
 </Bn>
 
+### Options used in this guide
+
+Every `-x` or `--word` below changes how a command behaves. (New to this? Read [Reading a command](/class-book/linux/introduction-to-linux/#reading-a-command-command-option-argument) first.)
+
+| You type | The option means | In plain words |
+|---|---|---|
+| `wsl -l -v` | `-l` = `--list`, `-v` = `--verbose` | List the installed distributions, with details (state and version) |
+| `wsl --list --online` | `--online` | List the distributions available to download |
+| `wsl --install -d Ubuntu` | `-d` = `--distribution` | Install *this particular* distribution |
+| `wsl --install --web-download` | `--web-download` | Download from the internet instead of the Microsoft Store |
+| `wsl -u root` | `-u` = `--user` | Open Ubuntu as *this* user (here, the administrator) |
+| `sudo apt upgrade -y` | `-y` = *yes* | Answer "yes" to the confirmation question automatically |
+| `usermod -aG sudo student` | `-a` = *append*, `-G` = *groups* | **Add** the user to the `sudo` group. Without `-a` the user would be *removed* from their other groups |
+| `tee -a /etc/wsl.conf` | `-a` = *append* | Add to the end of the file instead of replacing it |
+| `uname -r` | `-r` = *release* | Show the kernel release |
+
+The letters are not universal: `-d` means *distribution* in `wsl`, but *directory* in `ls` and *date string* in `date`. Use `--help` to check.
+
+<Bn>
+
+নিচের প্রতিটা `-x` বা `--শব্দ` command-এর আচরণ বদলায়। মনে রাখো, অক্ষরের মানে command ভেদে আলাদা: `wsl -d` মানে distribution, কিন্তু `ls -d` মানে folder নিজে। `usermod -aG`-এ `-a` ভুলে গেলে user আগের সব group থেকে বাদ পড়ে যায়, তাই সতর্ক থাকবে।
+
+</Bn>
+
 ## Daily use
 
 - **Open Ubuntu:** Start menu, type `Ubuntu`. Or open **Windows Terminal** and pick Ubuntu, or type `wsl` in PowerShell.

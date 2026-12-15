@@ -9,6 +9,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 |---|---|---|
 | Algorithm | A finite, ordered list of clear steps that solves a problem | সমস্যা সমাধানের সীমিত, পরপর সাজানো, পরিষ্কার ধাপ |
 | Application software | Software that helps a user do a specific task | user-এর নির্দিষ্ট কাজ করার software |
+| Argument | The thing a command works on, such as a file or folder name | command যার ওপর কাজ করে, যেমন file-এর নাম |
 | Call stack | The list of functions currently running | এখন চলা function-গুলোর তালিকা |
 | Database | An organised collection of related data | সম্পর্কিত data-র সাজানো সংগ্রহ |
 | DBMS | Software that creates and manages a database | database পরিচালনার software |
@@ -21,6 +22,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Microtask | A high-priority callback such as a Promise `.then` | বেশি priority-র callback |
 | Open source | Source code is public under a licence | source code সবার জন্য খোলা |
 | Operating system | Software that manages hardware and runs programs | hardware আর program পরিচালনার software |
+| Option (flag, switch) | A `-x` or `--word` that changes how a command behaves | `-` বা `--` দিয়ে লেখা, command-এর আচরণ বদলায় |
 | Package manager | A tool that installs and updates software, such as `apt` on Ubuntu | software install আর update করার tool |
 | Primary key | The column that uniquely identifies each row | প্রতিটা row আলাদা করে চেনার column |
 | Pseudo code | An informal, language-neutral, English-like description of an algorithm | algorithm-কে সহজ English বাক্যে লেখা |

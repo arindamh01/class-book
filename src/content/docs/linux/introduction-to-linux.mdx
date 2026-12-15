@@ -180,18 +180,128 @@ The Mac Terminal is macOS, not Linux. Use Killercoda, or build an Ubuntu virtual
 </TabItem>
 </Tabs>
 
+## Reading a command: command, option, argument
+
+Before you type commands, learn how to *read* one. Most Linux commands have three parts:
+
+```text
+ls  -l  /home
+│   │   └── argument: WHAT to work on
+│   └────── option:   HOW to do it
+└────────── command:  WHAT to do
+```
+
+- The **command** is the program: `ls`, `uname`, `mkdir`.
+- An **option** (also called a **flag** or **switch**) changes how the command behaves. It starts with `-` or `--`.
+- An **argument** is the thing the command works on, such as a file or folder name.
+
+In `uname -s`, the command is `uname`, the option is `-s`, and there is no argument.
+
+<Bn>
+
+Command-এর তিনটা অংশ: **command** (কী করবে), **option** (কীভাবে করবে, `-` বা `--` দিয়ে শুরু), আর **argument** (কোনটার ওপর করবে, যেমন file বা folder-এর নাম)। `uname -s`-এ command হলো `uname`, option হলো `-s`, argument নেই। Option-কে flag বা switch-ও বলে।
+
+</Bn>
+
+### Short and long options
+
+Almost every option has two forms that mean the same thing:
+
+| Short | Long | Meaning |
+|---|---|---|
+| `-a` | `--all` | Show everything |
+| `-r` | `--kernel-release` | Show the kernel release |
+
+A **short option** is one dash and one letter. A **long option** is two dashes and a whole word, so it explains itself. Short ones are quicker to type; long ones are easier to read in a script. You can also combine short options: `ls -la` means `ls -l -a`.
+
+<Bn>
+
+প্রায় প্রতিটা option-এর দুটো রূপ থাকে, দুটোর মানে এক। **Short** হলো একটা dash আর একটা অক্ষর (`-a`), **long** হলো দুটো dash আর পুরো শব্দ (`--all`)। Long option নিজেই বলে দেয় সে কী করে। Short option একসঙ্গে জুড়ে লেখা যায়: `ls -la` মানে `ls -l -a`।
+
+</Bn>
+
+### So what does `-s` stand for?
+
+The letter is usually the **first letter of the long name**, which is how you remember it. Here is `uname`, which prints information about the system. This is the real `uname --help` list:
+
+| Option | Long form | Prints | When you use it |
+|---|---|---|---|
+| `-s` | `--kernel-name` | The kernel name: `Linux` | Checking you are really on Linux |
+| `-n` | `--nodename` | The computer's network name | Finding the machine name |
+| `-r` | `--kernel-release` | The kernel version, such as `6.12.76-linuxkit` | Reporting a bug, or checking a kernel update |
+| `-v` | `--kernel-version` | The build number and date of the kernel | Detailed support questions |
+| `-m` | `--machine` | The hardware type, such as `x86_64` (most Windows laptops) or `aarch64` (Apple Silicon Mac) | Downloading the right version of a program |
+| `-o` | `--operating-system` | The OS name: `GNU/Linux` | Identification |
+| `-a` | `--all` | Everything above in one line | A quick full summary |
+
+So `-s` is for **s**ystem name, historically `sysname`, which `uname` now calls the kernel name. This shows the rule is "usually the first letter, but not always": `-s` is not `-k`. When you are unsure, do not guess. Look it up (below). Typing just `uname` with no option does the same as `uname -s`.
+
+<Bn>
+
+Option-এর অক্ষর সাধারণত long নামের **প্রথম অক্ষর**, তাই মনে রাখা সহজ: `-a` = **a**ll, `-r` = **r**elease, `-m` = **m**achine, `-n` = **n**odename। কিন্তু সবসময় নয়: `-s` হলো kernel-name, পুরোনো নাম `sysname` থেকে। তাই অনুমান না করে খুঁজে দেখো। Option ছাড়া শুধু `uname` লিখলে `uname -s`-ই চলে।
+
+</Bn>
+
+### Capital or small, `-d` or `-D`? It depends on the command
+
+Linux is **case-sensitive**, so `-d` and `-D` are two different options. More importantly, **an option letter has no universal meaning**. The same letter can do different things in different commands:
+
+| Command | What the option does | Example |
+|---|---|---|
+| `ls -d` | Lists the folder **itself**, not what is inside | `ls -d sub` prints `sub` |
+| `date -d` | Shows a **given date** instead of today | `date -d "2026-12-25" "+%A"` prints `Friday` |
+| `sort -d` | Sorts in **dictionary** order | Sorting `b A c` gives `A b c` |
+| `ls -D` | A special output format for editors, rarely used | Not for beginners |
+
+Do not try to memorise letters. Learn the *habit*: when you meet an option you do not know, look it up.
+
+<Bn>
+
+Linux **case-sensitive**, তাই `-d` আর `-D` আলাদা option। আরও জরুরি কথা: **কোনো option অক্ষরের সব জায়গায় এক মানে নেই**। `ls -d`, `date -d` আর `sort -d` তিনটা সম্পূর্ণ আলাদা কাজ করে। তাই অক্ষর মুখস্থ করো না। অজানা option দেখলে খুঁজে দেখার অভ্যাস করো।
+
+</Bn>
+
+### How to find out what an option means
+
+You do not need the internet. Linux explains itself:
+
+```bash
+uname --help
+```
+
+This prints a short summary of the command and all its options. For the full manual, use `man`:
+
+```bash
+man uname
+```
+
+Press the space bar to move down, `/` to search, and `q` to quit. If a minimal installation says `This system has been minimized` or `No manual entry`, the manual pages are not installed there, so use `--help` instead. And if you type an option that does not exist, the command tells you so. The wording of the error varies between versions, but it always names the option it does not understand.
+
+<Bn>
+
+Internet লাগে না, Linux নিজেই বলে দেয়। `uname --help` সংক্ষেপে সব option দেখায়। বিস্তারিত manual-এর জন্য `man uname`: space দিয়ে নিচে যাও, `/` দিয়ে খোঁজো, `q` দিয়ে বেরোও। ভুল option দিলে command নিজেই বলে দেয় কোনটা সে বোঝেনি।
+
+</Bn>
+
+<Explain>
+
+"In a Linux command, the option after the dash changes how the command behaves. The letter is usually the first letter of its long name, like `-a` for all, but it can mean something completely different in another command. So when I am not sure, I run the command with `--help` or look it up with `man`."
+
+</Explain>
+
 ## Code and lab: first commands
 
 Type the commands one at a time.
 
 | Command | Purpose |
 |---|---|
-| `whoami` | Which user you are |
-| `pwd` | Your current directory |
-| `uname -s` | Kernel name |
-| `uname -r` | Kernel release |
+| `whoami` | Which user you are (**who am i**) |
+| `pwd` | Your current directory (**p**rint **w**orking **d**irectory) |
+| `uname -s` | Kernel name (**s**ystem name). Just `uname` does the same |
+| `uname -r` | Kernel **r**elease |
+| `uname -a` | **A**ll the system information in one line |
 | `date` | Current date and time |
-| `ls -a` | All files, including hidden ones (names starting with `.`) |
+| `ls -a` | List files, **a**ll of them, including hidden ones (names starting with `.`) |
 
 **Expected output** (assuming the username `student`; your name, versions and date will differ):
 
@@ -220,7 +330,7 @@ ls -F
 introduction.txt  practicals/  unit1/
 ```
 
-`ls -F` appends `/` to directory names. Finally, check which distribution you are on:
+`ls -F` (**F** for *classify*) appends a marker to each name: `/` for a directory. Finally, check which distribution you are on:
 
 ```bash
 grep PRETTY_NAME /etc/os-release
@@ -232,7 +342,11 @@ grep PRETTY_NAME /etc/os-release
 PRETTY_NAME="Ubuntu 26.04.1 LTS"
 ```
 
-**Try it yourself:** go up one level with `cd ..`, then confirm with `pwd`.
+**Try it yourself:**
+
+1. Go up one level with `cd ..`, then confirm with `pwd`.
+2. Run `uname -n`, `uname -m` and `uname -o`. Which option prints your computer's hardware type? Check your answer with `uname --help`.
+3. Run `ls --help` and find what `-l` does.
 
 ## Common mistakes
 
