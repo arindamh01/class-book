@@ -73,7 +73,8 @@
             "slug": "it-fundamentals/top-down-and-bottom-up"
           },
           {
-            "title": "Unstructured and Modular Programming"
+            "title": "Unstructured and Modular Programming",
+            "slug": "it-fundamentals/unstructured-and-modular-programming"
           },
           {
             "title": "Cohesion and Coupling"

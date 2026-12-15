@@ -20,18 +20,25 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Distribution (distro) | A complete OS built around the Linux kernel | Linux kernel দিয়ে বানানো পুরো OS |
 | Driver | Temporary code that calls a module so it can be tested on its own, used in bottom-up testing | একটা অংশ আলাদাভাবে test করতে তাকে ডাকার সাময়িক code |
 | Event loop | The cycle that decides which queued code runs next | কোন কাজ কখন চলবে সেই চক্র |
+| Export | Making a function or value available to other files | অন্য file-কে function বা মান ব্যবহার করতে দেওয়া |
 | Firmware | Software stored permanently inside a hardware chip | hardware-এর chip-এ রাখা software |
 | Flowchart | A diagram that shows an algorithm as standard symbols joined by arrows | symbol আর তীর দিয়ে আঁকা algorithm-এর ছবি |
 | Hardware | The physical parts of a computer | যে অংশ ছোঁয়া যায় |
+| Import | Bringing a function or value from another file into this one | অন্য file থেকে function বা মান নিয়ে আসা |
 | Kernel | The core of an OS; manages CPU, memory (মেমরি), files and devices | OS-এর মূল অংশ |
 | Microtask | A high-priority callback such as a Promise `.then` | বেশি priority-র callback |
+| Modular programming | Splitting a program into separate modules that each do one clear job | program-কে এক-কাজের আলাদা module-এ ভাগ করা |
+| Module | A separate, named part of a program (a function or a file) that does one job | program-এর আলাদা, নাম-দেওয়া অংশ যা এক কাজ করে |
 | Open source | Source code is public under a licence | source code সবার জন্য খোলা |
 | Operating system | Software that manages hardware and runs programs | hardware আর program পরিচালনার software |
 | Option (flag, switch) | A `-x` or `--word` that changes how a command behaves | `-` বা `--` দিয়ে লেখা, command-এর আচরণ বদলায় |
 | Package manager | A tool that installs and updates software, such as `apt` on Ubuntu | software install আর update করার tool |
+| Parameter | An input a function or module receives | function বা module যে input পায় |
 | Primary key | The column that uniquely identifies each row | প্রতিটা row আলাদা করে চেনার column |
 | Pseudo code | An informal, language-neutral, English-like description of an algorithm | algorithm-কে সহজ English বাক্যে লেখা |
 | Redundancy | The same data stored in more than one place | একই data অনেক জায়গায় থাকা |
+| Return value | The result a function gives back to its caller | function যে ফল ফেরত দেয় |
+| Scope | The part of a program where a name can be seen; local scope is inside a function | কোথায় একটা নাম দেখা যায়, local মানে function-এর ভেতরে |
 | Shell | A program that reads commands and runs programs | command পড়ে program চালায় |
 | Software | Programs and the data they use | program আর তার data |
 | SQL | The language of relational databases | relational database-এর ভাষা |
@@ -43,4 +50,5 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Terminator | The oval symbol that marks the Start or End of a flowchart | flowchart-এর শুরু বা শেষের oval চিহ্ন |
 | Top-down approach | Design that starts with the whole problem and breaks it into smaller steps | পুরো সমস্যা থেকে শুরু করে ছোট ধাপে ভাঙার design |
 | Trace table | A table of variable values after each step, made by running an algorithm by hand | হাতে চালিয়ে প্রতিটা ধাপের পরে variable-এর মান লেখার table |
+| Unstructured programming | A program written as one long block, with copied code and sometimes jumps | একটা লম্বা block-এ লেখা program, copy-paste করা code সহ |
 | WSL | Windows Subsystem for Linux: runs Linux inside Windows | Windows-এর ভেতরে Linux চালানোর feature |

@@ -1,0 +1,372 @@
+---
+title: "Unstructured and Modular Programming"
+description: How programs were first written as one long block, why that does not scale, and how splitting code into modules makes it easier to read, test, reuse and share.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You find a mistake in a calculation that you copied into twenty places in your program. Do you fix it once, or twenty times, and how do you know you found them all? This is the problem that **modular programming** was invented to solve. To see why it matters, we first look at the style it replaced: **unstructured programming**.
+
+## Unstructured programming
+
+In **unstructured programming** the whole program is **one long block of statements**, run from the first line to the last. There are no named, reusable pieces. When the same work is needed again, the code is **copied and pasted**. Early languages such as the first versions of BASIC and FORTRAN also relied on jumps (`GOTO`) from one line to another, which made the flow hard to follow.
+
+Here is a small program in this style. It prints the average mark of three students:
+
+```js
+// Student 1
+let total1 = 80 + 70 + 90;
+let average1 = total1 / 3;
+console.log("Student 1 average:", average1);
+
+// Student 2
+let total2 = 60 + 55 + 65;
+let average2 = total2 / 3;
+console.log("Student 2 average:", average2);
+
+// Student 3 (copied and edited by hand)
+let total3 = 40 + 90 + 50;
+let average3 = total3 / 2;
+console.log("Student 3 average:", average3);
+```
+
+Output:
+
+```text
+Student 1 average: 80
+Student 2 average: 60
+Student 3 average: 90
+```
+
+Look at Student 3. The marks are 40, 90 and 50, so the average should be **60**. The program prints **90**. While copying and editing, the divisor `3` became `2`, and nothing in the program warns us. With three students this is easy to miss. With three hundred it is certain to happen.
+
+<Bn>
+
+**Unstructured programming**-এ পুরো program একটা লম্বা statement-এর সারি, প্রথম লাইন থেকে শেষ লাইন পর্যন্ত চলে। নাম-দেওয়া, বারবার ব্যবহারযোগ্য কোনো অংশ নেই। একই কাজ আবার লাগলে code **copy-paste** করা হয়। শুরুর দিনের BASIC, FORTRAN-এ এক লাইন থেকে আরেক লাইনে লাফ (`GOTO`)-ও চলত, ফলে প্রবাহ বোঝা কঠিন হতো। ওপরের উদাহরণে Student 3-এর গড় ভুল এসেছে (৯০, হওয়ার কথা ৬০), কারণ copy করতে গিয়ে ভাজক `3` থেকে `2` হয়ে গেছে, আর program কোনো সতর্কতা দেয়নি। তিনজনে ধরা সহজ, তিনশো জনে ভুল নিশ্চিত।
+
+</Bn>
+
+### Problems of unstructured programs
+
+- **Duplication.** The same logic is repeated, so the program is long.
+- **Bugs multiply.** A mistake is copied with the code, and a fix must be repeated everywhere.
+- **Hard to read.** There is no name that says what a block of lines does.
+- **Hard to test.** You cannot test one piece alone. You must run the whole program.
+- **Hard to share work.** Two people cannot easily work on one long block.
+
+In 1968 Edsger Dijkstra published a short, famous letter, "Go To Statement Considered Harmful", arguing that uncontrolled jumps make programs hard to understand. It helped push the field towards **structured programming**: code built from sequence, selection and iteration, instead of jumps. Modular programming goes one step further.
+
+<Bn>
+
+সমস্যাগুলো: **duplication** (একই logic বারবার), **ভুল ছড়ায়** (code-এর সঙ্গে ভুলও copy হয়, ঠিক করতে সব জায়গায় যেতে হয়), **পড়া কঠিন** (কোন লাইনের দল কী করে তার নাম নেই), **test কঠিন** (একটা অংশ আলাদা করা যায় না), **ভাগ করে কাজ কঠিন**। ১৯৬৮ সালে Dijkstra-র বিখ্যাত চিঠিতে বলা হয়, অনিয়ন্ত্রিত লাফ program বোঝা কঠিন করে। এর ফলে **structured programming** এলো: লাফের বদলে শুধু sequence, selection, iteration দিয়ে code গড়া। Modular programming আরও এক ধাপ এগোয়।
+
+</Bn>
+
+## Modular programming
+
+**Modular programming** means dividing a program into separate, named parts called **modules**, where each module does **one clear job** and can be built, tested and reused on its own. The program is then the *combination* of these modules.
+
+A module can be as small as a **function**, or as big as a **file** that holds several related functions. Programming languages call it different names (function, procedure, subroutine, class, package, library), but the idea is the same.
+
+Now the same program, written with one function:
+
+```js
+function averageOf(marks) {
+  let total = 0;
+  for (const mark of marks) {
+    total = total + mark;
+  }
+  return total / marks.length;
+}
+
+console.log("Student 1 average:", averageOf([80, 70, 90]));
+console.log("Student 2 average:", averageOf([60, 55, 65]));
+console.log("Student 3 average:", averageOf([40, 90, 50]));
+```
+
+Output:
+
+```text
+Student 1 average: 80
+Student 2 average: 60
+Student 3 average: 60
+```
+
+The logic is written **once**. Student 3 is now correct, because there is no second copy of the divisor to get wrong. To change how the average is calculated, we change one place. And we can test `averageOf` alone, without running anything else.
+
+<Bn>
+
+**Modular programming** মানে program-কে আলাদা, নাম-দেওয়া অংশে (**module**) ভাগ করা, যেখানে প্রতিটা module **একটা স্পষ্ট কাজ** করে এবং নিজে নিজে বানানো, test করা ও আবার ব্যবহার করা যায়। Module ছোট হতে পারে (একটা **function**), বড়ও হতে পারে (কয়েকটা সম্পর্কিত function-সহ একটা **file**)। ভাষাভেদে নাম আলাদা (function, procedure, class, package, library), ধারণা একই। উদাহরণে logic লেখা হয়েছে **একবার**, তাই Student 3 এখন ঠিক (৬০)। গড় হিসাবের নিয়ম বদলাতে হলে এক জায়গায় বদলালেই হয়।
+
+</Bn>
+
+<Explain>
+
+"Unstructured programming is one long block where the same code gets copied and pasted, so a bug is copied too. In modular programming I split the program into small modules, each with one clear job, so I write the logic once, test it alone, and reuse it anywhere."
+
+</Explain>
+
+**Analogy.** A restaurant kitchen. In a one-person kitchen, one cook does everything for every order, and the recipe lives in their head. In a kitchen with stations (grill, salad, dessert), each station does one job well, is trained and checked on its own, and any dish can use any station. The dish is the program; the stations are the modules.
+
+<Bn>
+
+উপমা: রেস্তোরাঁর রান্নাঘর। একজন রাঁধুনি সব করলে রেসিপি তাঁর মাথায়, কাজ গুলিয়ে যায়। Station-ভাগ করা রান্নাঘরে (grill, salad, dessert) প্রতিটা station এক কাজ ভালো করে, আলাদাভাবে প্রশিক্ষিত ও যাচাই করা, আর যেকোনো পদ যেকোনো station ব্যবহার করতে পারে। পদ হলো program, station হলো module।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    subgraph U[Unstructured]
+      direction TB
+      U1[One long block] --> U2[Copy of the same code] --> U3[Another copy] --> U4[Yet another copy]
+    end
+    subgraph M[Modular]
+      direction TB
+      MA[Main program] --> MB[averageOf]
+      MA --> MC[gradeFor]
+      MA --> MD[printReport]
+    end
+```
+
+In the **unstructured** box the same logic is repeated again and again. In the **modular** box the main program only **calls** small modules, each written once.
+
+## Why modules help
+
+| Benefit | What it means |
+|---|---|
+| **Reuse** | Write once, use in many places and in other programs |
+| **Easier to read** | A name such as `averageOf` tells you what the code does |
+| **Easier to test** | Check one module alone, as in the bottom-up approach |
+| **Easier to fix** | A bug lives in one place, so one fix is enough |
+| **Teamwork** | Different people build different modules at the same time |
+| **Manageable size** | You think about one small part at a time |
+
+<Bn>
+
+সুবিধা: **reuse** (একবার লিখে বহু জায়গায়), **পড়া সহজ** (`averageOf` নামেই কাজ বোঝা যায়), **test সহজ** (একটা module আলাদা যাচাই), **ঠিক করা সহজ** (ভুল এক জায়গায়), **দলগত কাজ** (আলাদা মানুষ আলাদা module বানায়), **আকার সামলানো যায়** (একবারে একটা ছোট অংশ ভাবা)। Top-down ও bottom-up চ্যাপ্টারে যে ছোট অংশগুলো পাওয়া যায়, সেগুলোই আসলে module।
+
+</Bn>
+
+Modular programming connects directly to the [Top-down & Bottom-up Approach](/class-book/it-fundamentals/top-down-and-bottom-up/) chapter: top-down design tells you *which* modules you need, and bottom-up development builds and tests them.
+
+## Parameters, return values and scope
+
+<Level level="intermediate" />
+
+Three ideas make a module safe to use.
+
+- **Parameters** are the inputs a module needs. `averageOf(marks)` takes `marks` as a parameter.
+- **A return value** is the output it gives back. `averageOf` returns the average.
+- **Scope** is where a name can be seen. A variable created **inside** a module is **local**: it exists only there and disappears when the module finishes. A variable outside all modules is **global**.
+
+Local scope is what keeps modules independent. A module's inside cannot be changed by accident from outside:
+
+```js
+let total = 999;
+
+function sumOf(marks) {
+  let total = 0;
+  for (const mark of marks) {
+    total = total + mark;
+  }
+  return total;
+}
+
+console.log(sumOf([1, 2, 3]));
+console.log(total);
+```
+
+Output:
+
+```text
+6
+999
+```
+
+The function has its own local `total`. It adds `1 + 2 + 3` into *its* `total` and returns 6, and the outer `total` stays 999. If the function used the outer variable instead, every call would damage the rest of the program. Good modules **take what they need as parameters and give results by returning them**, instead of reaching out to change global data.
+
+<Bn>
+
+তিনটা ধারণা module-কে নিরাপদ করে। **Parameter** হলো module-এর input (`averageOf(marks)`-এর `marks`)। **Return value** হলো সে যা ফেরত দেয় (গড়)। **Scope** হলো কোথায় একটা নাম দেখা যায়: module-এর **ভেতরে** বানানো variable **local**, শুধু সেখানেই থাকে; সব module-এর বাইরের variable **global**। Local scope-ই module-কে স্বাধীন রাখে। ওপরের উদাহরণে function-এর নিজের `total` আছে, তাই বাইরের `total` (999) বদলায়নি। ভালো module দরকারি জিনিস **parameter হিসেবে নেয়, ফল return করে**, global data ধরে টানাটানি করে না।
+
+</Bn>
+
+## Modules as files: export and import
+
+When a program grows, related functions go into their own **file**, and other files **import** them. Here are two files in the same folder.
+
+`grades.mjs` holds the grading logic. The word `export` makes a function available to other files:
+
+```js title="grades.mjs"
+export function averageOf(marks) {
+  const total = marks.reduce((sum, mark) => sum + mark, 0);
+  return total / marks.length;
+}
+
+export function gradeFor(average) {
+  if (average >= 75) return "Distinction";
+  if (average >= 50) return "Pass";
+  return "Fail";
+}
+```
+
+`main.mjs` is the main program. It **imports** only what it needs:
+
+```js title="main.mjs"
+import { averageOf, gradeFor } from "./grades.mjs";
+
+const marks = [40, 90, 50];
+const average = averageOf(marks);
+console.log(`Average: ${average}`);
+console.log(`Result: ${gradeFor(average)}`);
+```
+
+Run it from a terminal opened in that folder:
+
+```bash
+node main.mjs
+```
+
+```text
+Average: 60
+Result: Pass
+```
+
+What each part means:
+
+- `node` is the program that runs JavaScript outside the browser. `main.mjs` is the file you give it, its **argument**.
+- `.mjs` is a file extension telling Node that the file is an **ES module**, so `import` and `export` are allowed.
+- `export` lets other files use a function. Anything **not** exported stays private to its file.
+- `import { averageOf, gradeFor } from "./grades.mjs"` brings those two names in. The `./` means "in the same folder as this file".
+
+This is the same idea you will meet everywhere: Python has `import`, Java has packages, and JavaScript on the web has libraries installed with npm. Using a library means using someone else's modules.
+
+<Bn>
+
+Program বড় হলে সম্পর্কিত function আলাদা **file**-এ যায়, আর অন্য file সেগুলো **import** করে। `grades.mjs`-এ grading logic, `export` শব্দটা function-কে অন্য file-এর জন্য খুলে দেয়। `main.mjs` শুধু যা লাগে তা `import` করে। `node main.mjs`-এ `node` হলো browser-এর বাইরে JavaScript চালানোর program, `main.mjs` তার argument। `.mjs` extension Node-কে বলে এটা **ES module**, তাই `import`/`export` চলবে। যা `export` করা হয়নি তা নিজের file-এর ভেতরেই private। `./` মানে এই file-এর একই folder। Python-এ `import`, Java-তে package, JavaScript-এ npm library, সবই একই ধারণা। Library ব্যবহার মানে অন্যের module ব্যবহার।
+
+</Bn>
+
+## Designing good modules
+
+<Level level="advanced" />
+
+Splitting code is not enough. *How* you split matters.
+
+- **One job per module.** If you need the word "and" to describe a module ("it reads marks **and** prints the report **and** saves to disk"), split it. This property is called **cohesion**.
+- **Few dependencies.** A module should know as little as possible about the insides of other modules and talk to them only through parameters and return values. The fewer the links between modules, the safer a change is. This property is called **coupling**. Aim for *high cohesion* and *low coupling*. The next chapter covers both in detail.
+- **Hide details (information hiding).** Export only what others need. A module's internal helper functions and variables stay private, so you can change them later without breaking anyone.
+- **A clear interface.** The interface is the module's name, its parameters and what it returns. Other code relies only on this contract. If the contract stays the same, the inside can be rewritten freely.
+- **Avoid shared global state.** Modules that change the same global variable are tied together invisibly, so a bug in one shows up in another.
+- **The cost of too many modules.** A thousand tiny modules, each doing almost nothing, are as hard to follow as one long block. Split where there is a real, nameable job.
+
+<Bn>
+
+শুধু ভাঙলেই হয় না, *কীভাবে* ভাঙছ সেটা গুরুত্বপূর্ণ। **এক module, এক কাজ**: বর্ণনা করতে "আর" লাগলে ভাগ করো। একে বলে **cohesion**। **কম নির্ভরতা**: অন্য module-এর ভেতরের খবর যত কম জানা যায় তত ভালো, শুধু parameter আর return দিয়ে কথা। একে বলে **coupling**। লক্ষ্য: *উচ্চ cohesion, নিম্ন coupling* (পরের চ্যাপ্টারে বিস্তারিত)। **Information hiding**: শুধু যা লাগে তা export করো, ভেতরের খুঁটিনাটি private রাখো, পরে বদলালে কেউ ভাঙবে না। **পরিষ্কার interface**: নাম, parameter আর কী ফেরত দেয়, এটাই চুক্তি, ভেতরটা ইচ্ছেমতো বদলানো যায়। **Global state এড়াও**। আর অতিরিক্ত ছোট-ছোট module-ও এক লম্বা block-এর মতোই পড়া কঠিন, তাই যেখানে সত্যিকারের নামযোগ্য কাজ আছে সেখানেই ভাগ করো।
+
+</Bn>
+
+## Lab
+
+**Setup:** the browser Console (`F12`; on Mac `Cmd + Option + J`) is enough for tasks 1 to 4. Task 5 needs Node.js installed: save the two files in one folder, open a terminal there and run the command shown.
+
+1. **Find the bug.** Paste the unstructured program from the first section into the Console and read the three lines.
+
+   **Expected output:** `Student 1 average: 80`, `Student 2 average: 60`, `Student 3 average: 90`. The third is wrong. The correct average of 40, 90 and 50 is 60.
+
+2. **Fix it with a function.** Paste the `averageOf` version.
+
+   **Expected output:** `80`, `60`, `60`. Student 3 is now correct, and the logic exists in one place.
+
+3. **Reuse.** Add a fourth student with marks `[100, 95, 90]` using one more `console.log` line. Count how many lines you had to write.
+
+   **Expected result:** one line, and the printed average is `95`. In the unstructured style you would have copied three lines and edited them.
+
+4. **Test scope.** Run the `sumOf` example.
+
+   **Expected output:** `6` and then `999`. The local `total` inside the function did not change the outer one.
+
+5. **Make a module file.** Save `grades.mjs` and `main.mjs`, then run `node main.mjs`. Change the marks in `main.mjs` to `[90, 80, 70]` and run again.
+
+   **Expected output:** first `Average: 60` and `Result: Pass`, then `Average: 80` and `Result: Distinction`. You changed only `main.mjs`; the grading logic was not touched.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Copying code instead of writing a function | Write it once as a module and call it |
+| One module that does many jobs | One module, one clear job |
+| Changing global variables inside a module | Take inputs as parameters, return the result |
+| Forgetting `export`, then getting an import error | Only exported names can be imported |
+| Forgetting `./` in `import ... from "./grades.mjs"` | `./` means the same folder |
+| Using `import` in a plain `.js` file and getting an error | Use `.mjs`, or tell Node the project is a module |
+| Splitting into hundreds of tiny, meaningless modules | Split only where a real job can be named |
+| Thinking modular and structured programming are the same | Structured means no wild jumps. Modular means splitting into reusable parts |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which describes unstructured programming?
+   a) a program split into many modules  b) one long block with copied code  c) only object-oriented code  d) a program with no code
+2. Which is a problem of unstructured programs?
+   a) code reuse  b) duplicated code and repeated bugs  c) small size  d) easy testing
+3. A module is:
+   a) a bug  b) a separate part of a program with one clear job  c) a type of virus  d) a comment
+4. Which is **not** a benefit of modular programming?
+   a) reuse  b) easier testing  c) one bug may need fixing in many copies  d) teamwork
+5. A variable declared inside a function is:
+   a) global  b) local  c) constant only  d) invisible to the function
+6. Inputs given to a module are called:
+   a) parameters  b) comments  c) loops  d) errors
+7. In JavaScript, which keyword makes a function available to other files?
+   a) public  b) export  c) share  d) extern
+8. High cohesion means:
+   a) a module does many unrelated jobs  b) a module's parts belong together for one job  c) modules depend on each other heavily  d) no modules
+9. Low coupling means:
+   a) modules depend very little on each other  b) modules share many global variables  c) modules are huge  d) modules have no names
+10. Which style led naturally to modular programming?
+    a) structured programming  b) copy-paste programming  c) random programming  d) assembly-only programming
+
+## Review questions
+
+**Short**
+
+1. What is unstructured programming?
+2. What is a module?
+3. Name three benefits of modular programming.
+
+**Long**
+
+1. Explain the problems of unstructured programming with an example.
+2. Explain modular programming with an example, showing the same task before and after.
+3. What are parameters, return values and local variables, and why do they keep modules independent?
+4. Explain how `export` and `import` let a program use code from another file.
+5. Explain cohesion and coupling, and what good module design aims for.
+
+## Summary
+
+- **Unstructured programming** is one long block, with copied code and sometimes jumps. It is hard to read, test and fix.
+- **Modular programming** splits a program into modules, each with one clear job.
+- Benefits: reuse, readability, testing, easy fixes, teamwork, manageable size.
+- Modules take **parameters**, **return** results and keep their variables **local**.
+- Files can **export** functions and other files can **import** them.
+- Good modules have **high cohesion** (one job) and **low coupling** (few dependencies).
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/unstructured-and-modular-programming"
+  items={[
+    'I can explain unstructured programming and its problems',
+    'I can explain modular programming and its benefits',
+    'I can rewrite repeated code as a function',
+    'I understand parameters, return values and local scope',
+    'I can split code into two files using export and import',
+    'I can say what high cohesion and low coupling mean',
+  ]}
+/>
