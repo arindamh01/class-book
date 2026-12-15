@@ -1,0 +1,17 @@
+---
+/** "Say it in conversation": a short answer written the way a person would say it aloud. */
+---
+<aside class="explain" aria-label="Say it in conversation">
+  <p class="title">💬 Say it in conversation</p>
+  <slot />
+</aside>
+<style>
+  .explain {
+    border: 1px dashed var(--sl-color-accent);
+    border-radius: 0.4rem;
+    padding: 0.8rem 1.1rem;
+    margin-block: 1.5rem;
+  }
+  .title { font-weight: 700; margin-bottom: 0.3rem; color: var(--sl-color-accent-high); }
+  .explain :global(p) { margin-block: 0.4rem; }
+</style>

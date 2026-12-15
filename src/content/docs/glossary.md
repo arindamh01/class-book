@@ -1,29 +1,29 @@
 ---
 title: Glossary
-description: Technical শব্দের সহজ বাংলা মানে।
+description: Technical terms in plain English, with a Bengali meaning.
 ---
 
-শব্দটা English-এই বলবে আর লিখবে। বাংলা শুধু বোঝার জন্য।
+Use the English term in speech and writing. The Bengali is only there to help you understand.
 
-| Term | সহজ মানে | Subject |
+| Term | Meaning | বাংলা |
 |---|---|---|
-| Application software | User-এর নির্দিষ্ট কাজ করার software | IT |
-| Call stack | এখন চলা function-গুলোর তালিকা | Web |
-| Database | সম্পর্কিত data-র সাজানো সংগ্রহ | DBMS |
-| DBMS | Database পরিচালনার software | DBMS |
-| Device driver | কোনো device চালানোর software | IT |
-| Distribution (distro) | Linux kernel দিয়ে বানানো পুরো OS | Linux |
-| Event loop | কোন কাজ কখন চলবে, সেই চক্র | Web |
-| Firmware | Hardware-এর chip-এ রাখা software | IT |
-| Hardware | যে অংশ ছোঁয়া যায় | IT |
-| Kernel | OS-এর মূল অংশ; hardware আর memory (মেমরি) সামলায় | Linux |
-| Microtask | বেশি priority-র callback, যেমন `.then` | Web |
-| Open source | Source code সবার জন্য খোলা, licence-এর শর্তে | Linux |
-| Operating System | Hardware আর program পরিচালনার software | IT, Linux |
-| Primary key | প্রতিটা row আলাদা করে চেনার column | DBMS |
-| Redundancy | একই data অনেক জায়গায় থাকা | DBMS |
-| Shell | Command পড়ে program চালায় যে program | Linux |
-| Software | Program আর তার data | IT |
-| SQL | Relational database-এর ভাষা | DBMS |
-| System call | Program-এর kernel-কে করা অনুরোধ | Linux |
-| Task (macrotask) | সাধারণ callback, যেমন timer | Web |
+| Application software | Software that helps a user do a specific task | user-এর নির্দিষ্ট কাজ করার software |
+| Call stack | The list of functions currently running | এখন চলা function-গুলোর তালিকা |
+| Database | An organised collection of related data | সম্পর্কিত data-র সাজানো সংগ্রহ |
+| DBMS | Software that creates and manages a database | database পরিচালনার software |
+| Device driver | Software that lets the OS control a device | OS-কে device চালাতে শেখায় |
+| Distribution (distro) | A complete OS built around the Linux kernel | Linux kernel দিয়ে বানানো পুরো OS |
+| Event loop | The cycle that decides which queued code runs next | কোন কাজ কখন চলবে সেই চক্র |
+| Firmware | Software stored permanently inside a hardware chip | hardware-এর chip-এ রাখা software |
+| Hardware | The physical parts of a computer | যে অংশ ছোঁয়া যায় |
+| Kernel | The core of an OS; manages CPU, memory (মেমরি), files and devices | OS-এর মূল অংশ |
+| Microtask | A high-priority callback such as a Promise `.then` | বেশি priority-র callback |
+| Open source | Source code is public under a licence | source code সবার জন্য খোলা |
+| Operating system | Software that manages hardware and runs programs | hardware আর program পরিচালনার software |
+| Primary key | The column that uniquely identifies each row | প্রতিটা row আলাদা করে চেনার column |
+| Redundancy | The same data stored in more than one place | একই data অনেক জায়গায় থাকা |
+| Shell | A program that reads commands and runs programs | command পড়ে program চালায় |
+| Software | Programs and the data they use | program আর তার data |
+| SQL | The language of relational databases | relational database-এর ভাষা |
+| System call | A program's request to the kernel | kernel-কে program-এর অনুরোধ |
+| Task (macrotask) | An ordinary queued callback such as a timer | সাধারণ callback, যেমন timer |

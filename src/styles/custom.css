@@ -1,6 +1,5 @@
 :root {
-  --sl-font: 'Noto Sans Bengali Variable', 'Nirmala UI', system-ui, sans-serif;
-  --sl-line-height: 1.85;
+  --sl-line-height: 1.7;
   --sl-color-accent-low: #ccece8;
   --sl-color-accent: #0f766e;
   --sl-color-accent-high: #134e4a;

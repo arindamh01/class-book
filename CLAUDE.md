@@ -1,13 +1,14 @@
 # Class Book
 
-A Bengali + English digital textbook for college students. Astro + Starlight, published by GitHub Actions to https://arindamh01.github.io/class-book/ on every push to `main`.
+A technical reference in professional English, with a Bengali explanation behind every definition and section. Built for a technical reader who must be able to explain each idea aloud: in a discussion, to a colleague, or to a student. Astro + Starlight, published by GitHub Actions to https://arindamh01.github.io/class-book/ on every push to `main`.
 
 ## This repo is PUBLIC
-Students can read every file and the whole git history. Never add here:
-- answer keys, MCQ answers, test papers' solutions, model answers to exam questions
+Anyone can read every file and the whole git history. Never add here:
+- answer keys, MCQ answers, model answers to review questions, test solutions
 - trainer notes or raw source notes
-- student names, marks, contact details, or any personal data
+- student names, marks, contact details or any personal data
 - local file system paths
+- subject or course codes (for example BVWT102) or "Unit III"-style labels
 
 Those belong in the private trainer repo, checked out next to this folder as `../class-book-trainer`.
 
@@ -20,38 +21,44 @@ Those belong in the private trainer repo, checked out next to this folder as `..
 - `src/data/syllabus.json` : the single list of subjects, units and topics. The sidebar and each table of contents come from it. A topic is "Ready" when it has a `slug`.
 - `src/content/docs/<subject>/<chapter>.mdx` : chapters
 - `src/content/docs/glossary.md`, `whats-new.md`
-- `src/components/` : `Level`, `SayIt`, `Checklist`, `Contents`, `Subjects`
+- `src/components/` : `Level`, `Bn`, `Explain`, `Checklist`, `Contents`, `Subjects`, `HeaderActions`
 - `templates/chapter.mdx` : starting point for a new chapter
 
-## Syllabus
-`syllabus` strings and topic lists come from the university syllabus and the teacher's own roadmaps. Never invent a unit or syllabus item. If something is missing, say so and ask. The `Web` subject has no university code.
+## Content and syllabus
+The book is generic technical knowledge, not a course. The topic list follows the teacher's syllabuses, which are kept in the private trainer repo (`sources/`). Never invent a topic. If something is missing, say so and ask.
 
-## Writing style
-- Explain in **বাংলা script**; keep technical words in **English** (Operating System, kernel, loop). Do not transliterate Bengali into Latin letters.
-- Simple, short sentences. Start from zero: explain every new word the first time it appears.
-- Address the student as "তুমি".
-- Real-life examples from daily life in India (kitchen, tea shop, library, college).
-- Exam questions and "Say it in English" are in simple English or the mix the exam uses; a student should be able to speak the "Say it in English" box aloud in under 30 seconds.
-- Correct mistakes in source notes; do not copy them. Verify facts and dates.
+## Voice: professional English, human tone
+- Plain, precise, professional English. Short sentences. Define a term the first time it appears.
+- Write the way a good engineer would explain it across a table: direct, concrete, no padding, no textbook stiffness ("Let us now consider...").
+- Prefer a concrete example or analogy to an abstract statement.
+- Each chapter has a **"Say it in conversation"** box (`<Explain>`): 2 to 4 sentences, in quotes, that the reader can say aloud as is, in under 30 seconds.
+- Be accurate. Correct mistakes in source notes; do not copy them. Verify facts and dates.
+
+## Bengali
+- Every definition and every section has a Bengali explanation in `<Bn>`, placed straight after the English. Bengali is in Bengali script; technical terms stay in English. Simple words; address the reader as "তুমি".
+- The Bengali is an explanation, not a word-for-word translation. It must make sense on its own.
+- Leave a blank line after `<Bn>` and before `</Bn>` so the Markdown inside renders.
+- The Bengali boxes are closed by default; the header switch opens them all. Search indexes their text.
 
 ## Every chapter has, in this order
-1. `<Level level="basic|intermediate|advanced" />` and the unit / class line
-2. সহজ ব্যাখ্যা, followed by `<SayIt>`
-3. Real-life example
-4. Diagram (Mermaid)
-5. Intermediate and Advanced sections, each with its own `<Level>`
-6. Code
-7. Lab with **expected output**
-8. Common mistakes (table)
-9. MCQ practice (questions and options only, no answers)
-10. Exam questions (no model answers)
-11. Summary
-12. `<Checklist id="<subject>/<chapter>" items={[...]} />`
+1. `<Level level="basic|intermediate|advanced" />` and an opening hook (a question or scenario). No course code, no unit number.
+2. Definitions and explanation, each followed by `<Bn>`
+3. `<Explain>` box
+4. Analogy or real-life example
+5. Diagram (Mermaid)
+6. Intermediate and Advanced sections, each with its own `<Level>`
+7. Code
+8. Lab with **expected output**
+9. Common mistakes (table)
+10. Practice questions (multiple choice; questions and options only, no answers)
+11. Review questions (short and long; no model answers)
+12. Summary
+13. `<Checklist id="<subject>/<chapter>" items={[...]} />`
 
 ## Rules that keep the build and the site working
 - **Run every code sample** and paste the real output. Linux commands: test in an Ubuntu container (`docker run --rm ubuntu:26.04`); SQL: MySQL 8.4 container; JavaScript: Node. If something could not be run, tell the user.
 - Internal links are absolute and include the base: `/class-book/linux/introduction-to-linux/`.
-- Put subject-independent terms in the glossary, one row each, alphabetical.
-- Changing a checklist item's text resets that tick in students' browsers.
-- After adding or changing content, add a dated entry at the top of `whats-new.md`.
+- Add each new term to the glossary (one row, alphabetical, with a Bengali column).
+- Changing a checklist item's text resets that tick in readers' browsers.
+- Add a dated entry at the top of `whats-new.md` after adding or changing content.
 - Commit and push only when the user asks. Before pushing, read the diff and check the PUBLIC list above.

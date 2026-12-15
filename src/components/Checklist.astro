@@ -4,14 +4,14 @@ interface Props { id: string; items: string[]; }
 const { id, items } = Astro.props;
 ---
 <class-checklist data-id={id}>
-  <p class="progress" aria-live="polite"><span data-done>0</span>/{items.length} শেষ</p>
+  <p class="progress" aria-live="polite"><span data-done>0</span> of {items.length} done</p>
   <ul role="list">
     {items.map((item) => (
       <li><label><input type="checkbox" value={item} /> <span>{item}</span></label></li>
     ))}
   </ul>
-  <button type="button">সব টিক মুছে দাও</button>
-  <p class="note">টিকগুলো শুধু এই browser-এ save থাকে। অন্য computer-এ দেখা যাবে না।</p>
+  <button type="button">Clear all ticks</button>
+  <p class="note">Ticks are saved in this browser only. They will not appear on another device.</p>
 </class-checklist>
 
 <script>
@@ -45,26 +45,12 @@ const { id, items } = Astro.props;
 </script>
 
 <style>
-  class-checklist {
-    display: block;
-    border: 1px solid var(--sl-color-gray-5);
-    border-radius: 0.5rem;
-    padding: 1rem 1.2rem;
-  }
+  class-checklist { display: block; border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem; padding: 1rem 1.2rem; }
   .progress { font-weight: 700; }
   ul { list-style: none; padding: 0; }
   label { display: flex; gap: 0.7rem; align-items: baseline; padding-block: 0.25rem; cursor: pointer; }
   input { width: 1.1rem; height: 1.1rem; flex-shrink: 0; accent-color: var(--sl-color-accent); translate: 0 0.15rem; }
   input:checked + span { color: var(--sl-color-gray-3); text-decoration: line-through; }
-  button {
-    border: 1px solid var(--sl-color-gray-4);
-    background: transparent;
-    color: var(--sl-color-text);
-    border-radius: 0.4rem;
-    padding: 0.35rem 0.8rem;
-    cursor: pointer;
-    font: inherit;
-    font-size: var(--sl-text-sm);
-  }
+  button { border: 1px solid var(--sl-color-gray-4); background: transparent; color: var(--sl-color-text); border-radius: 0.4rem; padding: 0.35rem 0.8rem; cursor: pointer; font: inherit; font-size: var(--sl-text-sm); }
   .note { font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
 </style>

@@ -1,290 +1,537 @@
 [
   {
     "id": "it-fundamentals",
-    "code": "BVWT102",
     "title": "Fundamentals of IT",
-    "blurb": "Software, IT and Society, Programming Concepts. কম্পিউটার একদম শূন্য থেকে।",
+    "blurb": "How computers, software, networks and programs work, from zero.",
     "units": [
       {
-        "title": "Unit III: Software",
-        "syllabus": "System software, Application software; concepts of files and folders, Introduction to Operating systems, Different types of operating systems: single user, multitasking, time-sharing multi-user; Booting, POST; Basic features of two GUI operating systems: Windows & Linux (Basic desk top management); Programming Languages, Compiler, Interpreter, Databases; Application software: Generic Features of Word processors, Spread sheets and Presentation software; Generic Introduction to Latex for scientific typesetting; Utilities and their use; Computer Viruses & Protection, Free software, open source.",
+        "title": "Software",
         "topics": [
-          { "title": "Introduction to Software", "slug": "it-fundamentals/introduction-to-software" },
-          { "title": "Files, Folders and Types of Operating Systems" },
-          { "title": "Booting, POST, Windows and Linux Desktop" },
-          { "title": "Programming Languages, Compiler and Interpreter" },
-          { "title": "Databases, Word Processor, Spreadsheet, Presentation and LaTeX" },
-          { "title": "Utilities, Computer Viruses & Protection, Free Software and Open Source" }
+          {
+            "title": "Introduction to Software",
+            "slug": "it-fundamentals/introduction-to-software"
+          },
+          {
+            "title": "Files, Folders and Types of Operating Systems"
+          },
+          {
+            "title": "Booting, POST, Windows and Linux Desktop"
+          },
+          {
+            "title": "Programming Languages, Compiler and Interpreter"
+          },
+          {
+            "title": "Databases, Word Processor, Spreadsheet, Presentation and LaTeX"
+          },
+          {
+            "title": "Utilities, Computer Viruses & Protection, Free Software and Open Source"
+          }
         ]
       },
       {
-        "title": "Unit V: Information Technology and Society",
-        "syllabus": "Indian IT Act, Intellectual Property Rights, issues. Application of information Technology in Railways, Airlines, Banking, Insurance, Inventory Control, Financial systems, Hotel management, Education, Video games, Telephone exchanges, Mobile phones, Information kiosks, special effects in Movies.",
+        "title": "Information Technology and Society",
         "topics": [
-          { "title": "Indian IT Act" },
-          { "title": "Intellectual Property Rights and Issues" },
-          { "title": "IT in Railways, Airlines, Banking and Insurance" },
-          { "title": "IT in Inventory Control, Financial Systems, Hotel Management and Education" },
-          { "title": "IT in Video Games, Telephone Exchanges, Mobile Phones, Kiosks and Movies" }
+          {
+            "title": "Indian IT Act"
+          },
+          {
+            "title": "Intellectual Property Rights and Issues"
+          },
+          {
+            "title": "IT in Railways, Airlines, Banking and Insurance"
+          },
+          {
+            "title": "IT in Inventory Control, Financial Systems, Hotel Management and Education"
+          },
+          {
+            "title": "IT in Video Games, Telephone Exchanges, Mobile Phones, Kiosks and Movies"
+          }
         ]
       },
       {
         "title": "Programming Concepts & Techniques",
-        "syllabus": "Program Concept, Characteristics of Programme, Stages in Program Development, Tips for Program Designing, Programming Aids, Algorithms, Pseudo code, Notations, Design, Flowcharts, Symbols, Rules, compiler & Interpreter. Introduction to programming techniques, Top-down & Bottom-up approach, Unstructured, & Modular programming, Cohesion, Coupling, Debugging, Syntax & Logical Errors, Linking and Loading, Testing and Debugging, Documentation.",
         "topics": [
-          { "title": "Program Concept, Characteristics and Stages in Program Development" },
-          { "title": "Tips for Program Designing and Programming Aids" },
-          { "title": "Algorithms and Pseudo Code" },
-          { "title": "Flowcharts: Notations, Symbols, Rules and Design" },
-          { "title": "Compiler & Interpreter, Linking and Loading" },
-          { "title": "Top-down & Bottom-up Approach" },
-          { "title": "Unstructured and Modular Programming" },
-          { "title": "Cohesion and Coupling" },
-          { "title": "Syntax & Logical Errors, Testing and Debugging" },
-          { "title": "Documentation" }
+          {
+            "title": "Program Concept, Characteristics and Stages in Program Development"
+          },
+          {
+            "title": "Tips for Program Designing and Programming Aids"
+          },
+          {
+            "title": "Algorithms and Pseudo Code"
+          },
+          {
+            "title": "Flowcharts: Notations, Symbols, Rules and Design"
+          },
+          {
+            "title": "Compiler & Interpreter, Linking and Loading"
+          },
+          {
+            "title": "Top-down & Bottom-up Approach"
+          },
+          {
+            "title": "Unstructured and Modular Programming"
+          },
+          {
+            "title": "Cohesion and Coupling"
+          },
+          {
+            "title": "Syntax & Logical Errors, Testing and Debugging"
+          },
+          {
+            "title": "Documentation"
+          }
         ]
       },
       {
-        "title": "Unit I: Computer Characteristics",
-        "syllabus": "Speed, storage, accuracy, diligence; Digital signals, Binary System, ASCII; Historic Evolution of Computers; Classification of computers: Microcomputer, Minicomputer, mainframes, Supercomputers; Personal computers: Desktop, Laptops, Palmtop, Tablet; Hardware & Software; Von Neumann model.",
+        "title": "Computer Characteristics",
         "topics": [
-          { "title": "Computer Characteristics: Speed, Storage, Accuracy, Diligence" },
-          { "title": "Digital Signals, Binary System and ASCII" },
-          { "title": "Historic Evolution of Computers" },
-          { "title": "Classification of Computers and Personal Computers" },
-          { "title": "Hardware & Software, Von Neumann Model" }
+          {
+            "title": "Computer Characteristics: Speed, Storage, Accuracy, Diligence"
+          },
+          {
+            "title": "Digital Signals, Binary System and ASCII"
+          },
+          {
+            "title": "Historic Evolution of Computers"
+          },
+          {
+            "title": "Classification of Computers and Personal Computers"
+          },
+          {
+            "title": "Hardware & Software, Von Neumann Model"
+          }
         ]
       },
       {
-        "title": "Unit II: Hardware",
-        "syllabus": "CPU, Memory, Input devices, output devices. Memory units: RAM (SDRAM, DDR RAM, RDRAM etc. feature wise comparison only); ROM-different types: Flash memory; Auxiliary storage: Magnetic devices, Optical Devices; Floppy, Hard disk, Memory stick, CD, DVD, CD/DVD-Writer; Input devices - keyboard, mouse, scanner, speech input devices, digital camera, Touch screen Voice Input, Joystick, Optical readers, bar code reader; Output devices: Display device, size and resolution; CRT, LCD, LED; Printers: Dot-matrix, Inkjet, Laser; Plotters, Sound cards & speaker.",
+        "title": "Hardware",
         "topics": [
-          { "title": "CPU and Memory" },
-          { "title": "RAM Types, ROM Types and Flash Memory" },
-          { "title": "Auxiliary Storage: Magnetic and Optical Devices" },
-          { "title": "Input Devices" },
-          { "title": "Output Devices: Display, Printers, Plotters, Sound" }
+          {
+            "title": "CPU and Memory"
+          },
+          {
+            "title": "RAM Types, ROM Types and Flash Memory"
+          },
+          {
+            "title": "Auxiliary Storage: Magnetic and Optical Devices"
+          },
+          {
+            "title": "Input Devices"
+          },
+          {
+            "title": "Output Devices: Display, Printers, Plotters, Sound"
+          }
         ]
       },
       {
-        "title": "Unit IV: Computer Networks and Internet",
-        "syllabus": "Connecting computers, Requirements for a network: Server, Workstation, switch, router, network operating systems; Internet: brief history, World Wide Web, Websites, URL, browsers, search engines, search tips; Internet connections: ISP, Dial-up, cable modem, WLL, DSL, leased line Wireless and Wi-Fi connectivity; email, email software features (send receive, filter, attach, forward, copy, blind copy); characteristics of web-based systems, Web pages, Web Programming Languages.",
+        "title": "Computer Networks and Internet",
         "topics": [
-          { "title": "Connecting Computers and Requirements for a Network" },
-          { "title": "Internet, WWW, URL, Browsers and Search Engines" },
-          { "title": "Internet Connections: ISP, Dial-up, DSL, Wi-Fi and Others" },
-          { "title": "Email and Email Software Features" },
-          { "title": "Web-based Systems, Web Pages and Web Programming Languages" }
+          {
+            "title": "Connecting Computers and Requirements for a Network"
+          },
+          {
+            "title": "Internet, WWW, URL, Browsers and Search Engines"
+          },
+          {
+            "title": "Internet Connections: ISP, Dial-up, DSL, Wi-Fi and Others"
+          },
+          {
+            "title": "Email and Email Software Features"
+          },
+          {
+            "title": "Web-based Systems, Web Pages and Web Programming Languages"
+          }
         ]
       }
     ]
   },
   {
     "id": "linux",
-    "code": "BVWT103",
-    "title": "Working on Linux OS",
-    "blurb": "Linux-এর ইতিহাস, commands, permissions, processes আর Bash scripting।",
+    "title": "Linux",
+    "blurb": "The kernel, the shell, permissions, processes and Bash scripting.",
     "units": [
       {
-        "title": "Unit I: Linux System, Basics and Basic Bash Commands",
-        "syllabus": "Linux System: History, Design Principles, Kernel Modules, Process Management, Scheduling, Memory Management, File system, I/O. (SGG: 20.1 to 20.8) Linux Basics: Looking into the Linux Kernel, GNU Utilities, and Desktop environments. (RB: Chapter-1), The Linux console (RB: Chapter-2) The Unix/Linux architecture, Features of Unix/Linux. Basic bash shell commands: Starting the shell, Shell prompt, File system Navigation, File and directory listing, File handling, Directory handling, viewing file contents.",
+        "title": "Linux System, Basics and Basic Bash Commands",
         "topics": [
-          { "title": "Introduction to Linux, History, Unix vs Linux", "slug": "linux/introduction-to-linux" },
-          { "title": "Linux Design Principles, Features, Architecture" },
-          { "title": "Linux Kernel, Kernel Modules, GNU Utilities" },
-          { "title": "Process Management and Scheduling" },
-          { "title": "Memory Management, File System and I/O" },
-          { "title": "Linux Console, Desktop Environments, Shell" },
-          { "title": "Basic Bash Commands, File and Directory Navigation" },
-          { "title": "File Handling, Directory Handling, Viewing Files" }
+          {
+            "title": "Introduction to Linux, History, Unix vs Linux",
+            "slug": "linux/introduction-to-linux"
+          },
+          {
+            "title": "Linux Design Principles, Features, Architecture"
+          },
+          {
+            "title": "Linux Kernel, Kernel Modules, GNU Utilities"
+          },
+          {
+            "title": "Process Management and Scheduling"
+          },
+          {
+            "title": "Memory Management, File System and I/O"
+          },
+          {
+            "title": "Linux Console, Desktop Environments, Shell"
+          },
+          {
+            "title": "Basic Bash Commands, File and Directory Navigation"
+          },
+          {
+            "title": "File Handling, Directory Handling, Viewing Files"
+          }
         ]
       },
       {
-        "title": "Unit II: More Commands, Environment Variables and Permissions",
-        "syllabus": "More bash shell commands: Monitoring programs, Monitoring disk space, working with data files: Filter commands, Sorting, Searching, Compressing, Archiving. The Linux environment variable: Environment variables, setting environment variables, Removing environment variables, Default shell environment variables, setting the PATH environment variables, Locating system environment variables, Variable arrays, Using command aliases. Understanding Linux file permission: Linux security, Using Linux groups, Decoding file permissions, changing security settings, sharing files.",
+        "title": "More Commands, Environment Variables and Permissions",
         "topics": [
-          { "title": "Monitoring Programs and Processes" },
-          { "title": "Monitoring Disk Space" },
-          { "title": "Filter Commands, Sorting and Searching" },
-          { "title": "Compressing and Archiving" },
-          { "title": "Environment Variables and PATH" },
-          { "title": "Shell Variables, Arrays and Aliases" },
-          { "title": "Linux Users, Groups and File Permissions" }
+          {
+            "title": "Monitoring Programs and Processes"
+          },
+          {
+            "title": "Monitoring Disk Space"
+          },
+          {
+            "title": "Filter Commands, Sorting and Searching"
+          },
+          {
+            "title": "Compressing and Archiving"
+          },
+          {
+            "title": "Environment Variables and PATH"
+          },
+          {
+            "title": "Shell Variables, Arrays and Aliases"
+          },
+          {
+            "title": "Linux Users, Groups and File Permissions"
+          }
         ]
       },
       {
-        "title": "Unit III: Bash Scripting",
-        "syllabus": "Basic script building: Using multiple commands, Creating a script file, Displaying messages, Using variables, Redirecting Input and Output, Pipes, Performing math, Exiting the script. Using structured commands: Working with the if-then, if-then-else and nesting if statements, test command, Compound condition testing, advanced if then features, the case command. More structured commands: for command, C-style for command, while command, until command, nesting loops, looping on file data, controlling the loop, processing the o/p of a loop. Handling user input: Command line parameters, Special parameter variables, getting user i/p.",
+        "title": "Bash Scripting",
         "topics": [
-          { "title": "Introduction to Bash Scripting" },
-          { "title": "Creating Scripts, Commands and Messages" },
-          { "title": "Variables and Input/Output Redirection" },
-          { "title": "Pipes and Mathematical Operations" },
-          { "title": "If-Then and If-Then-Else" },
-          { "title": "Nested If, Test Command and Compound Conditions" },
-          { "title": "Case Statement" },
-          { "title": "For, C-style For and While Loops" },
-          { "title": "Until, Nested Loops and Loop Control" },
-          { "title": "Command-Line Arguments and User Input" }
+          {
+            "title": "Introduction to Bash Scripting"
+          },
+          {
+            "title": "Creating Scripts, Commands and Messages"
+          },
+          {
+            "title": "Variables and Input/Output Redirection"
+          },
+          {
+            "title": "Pipes and Mathematical Operations"
+          },
+          {
+            "title": "If-Then and If-Then-Else"
+          },
+          {
+            "title": "Nested If, Test Command and Compound Conditions"
+          },
+          {
+            "title": "Case Statement"
+          },
+          {
+            "title": "For, C-style For and While Loops"
+          },
+          {
+            "title": "Until, Nested Loops and Loop Control"
+          },
+          {
+            "title": "Command-Line Arguments and User Input"
+          }
         ]
       }
     ]
   },
   {
     "id": "dbms",
-    "code": "BVDS104",
-    "title": "Database Management System",
-    "blurb": "Database-এর theory, ER model, normalization আর MySQL practice।",
+    "title": "Database Management Systems",
+    "blurb": "Data models, ER design, normalization and SQL on MySQL.",
     "units": [
       {
-        "title": "Unit 1: DBMS Fundamentals",
-        "syllabus": "Basic Concepts: A Historical perspective, File Systems vs. DBMS, Characteristics of the Data Base Approach, Abstraction and Data Integration, Database users, Advantages and Disadvantages of DBMS, Implication of Database approach.",
+        "title": "DBMS Fundamentals",
         "topics": [
-          { "title": "Introduction to DBMS, Historical Perspective", "slug": "dbms/introduction-to-dbms" },
-          { "title": "File System vs DBMS" },
-          { "title": "Characteristics of the Database Approach" },
-          { "title": "Data Abstraction and Data Integration" },
-          { "title": "Database Users and Their Roles" },
-          { "title": "Advantages and Disadvantages of DBMS" },
-          { "title": "Implications of the Database Approach" },
-          { "title": "Unit 1 Revision, MCQs and Descriptive Questions" }
+          {
+            "title": "Introduction to DBMS, Historical Perspective",
+            "slug": "dbms/introduction-to-dbms"
+          },
+          {
+            "title": "File System vs DBMS"
+          },
+          {
+            "title": "Characteristics of the Database Approach"
+          },
+          {
+            "title": "Data Abstraction and Data Integration"
+          },
+          {
+            "title": "Database Users and Their Roles"
+          },
+          {
+            "title": "Advantages and Disadvantages of DBMS"
+          },
+          {
+            "title": "Implications of the Database Approach"
+          },
+          {
+            "title": "Revision and Practice Questions: Fundamentals"
+          }
         ]
       },
       {
-        "title": "Unit 2: Database Systems Concepts and Architecture",
-        "syllabus": "Data Base Systems Concepts and Architecture: Data Models, Schemas and Instances, DBMS architecture and Data Independence, Data base languages & Interfaces, DBMS functions and component modules.",
+        "title": "Database Systems Concepts and Architecture",
         "topics": [
-          { "title": "Data Models: Hierarchical, Network, Relational" },
-          { "title": "Schemas and Instances" },
-          { "title": "Three-Schema DBMS Architecture" },
-          { "title": "Data Independence: Logical and Physical" },
-          { "title": "Database Languages: DDL, DML, DCL, TCL" },
-          { "title": "Database Interfaces" },
-          { "title": "DBMS Functions and Component Modules" },
-          { "title": "Unit 2 Revision and Assessment" }
+          {
+            "title": "Data Models: Hierarchical, Network, Relational"
+          },
+          {
+            "title": "Schemas and Instances"
+          },
+          {
+            "title": "Three-Schema DBMS Architecture"
+          },
+          {
+            "title": "Data Independence: Logical and Physical"
+          },
+          {
+            "title": "Database Languages: DDL, DML, DCL, TCL"
+          },
+          {
+            "title": "Database Interfaces"
+          },
+          {
+            "title": "DBMS Functions and Component Modules"
+          },
+          {
+            "title": "Revision and Practice Questions: Architecture"
+          }
         ]
       },
       {
-        "title": "Unit 3: ER Model and Relational Model",
-        "syllabus": "Entity Relationship Model: Entity Types, Entity Sets, Attributes & Keys, Relationships, Relationship Types, Roles and Structural Constraints, Design issues, weak entity types, E-R Diagrams. Design of an E-R Database Schema, Reduction of an E-R Schema to Tables. Conventional Data Models: An overview of Network and Hierarchical Data Models. Relational Data Model: Relational model concepts, Integrity constraints over Relations, Relational Algebra- Basic Operations.",
+        "title": "ER Model and Relational Model",
         "topics": [
-          { "title": "Entity, Entity Sets, Attributes and Keys" },
-          { "title": "Relationships, Relationship Types and Roles" },
-          { "title": "Structural Constraints and Cardinality" },
-          { "title": "Weak Entity, ER Diagram and Design Issues" },
-          { "title": "ER-to-Relational Table Conversion" },
-          { "title": "Relational Model, Integrity Constraints and Conventional Models" },
-          { "title": "Relational Algebra: Basic Operations" }
+          {
+            "title": "Entity, Entity Sets, Attributes and Keys"
+          },
+          {
+            "title": "Relationships, Relationship Types and Roles"
+          },
+          {
+            "title": "Structural Constraints and Cardinality"
+          },
+          {
+            "title": "Weak Entity, ER Diagram and Design Issues"
+          },
+          {
+            "title": "ER-to-Relational Table Conversion"
+          },
+          {
+            "title": "Relational Model, Integrity Constraints and Conventional Models"
+          },
+          {
+            "title": "Relational Algebra: Basic Operations"
+          }
         ]
       },
       {
-        "title": "Unit 4: Relational Database Design and Advanced Concepts",
-        "syllabus": "Relational Data Base Design: Functional Dependencies, Decomposition, Desirable properties of decomposition, Normal forms based on primary keys (1 NF, 2 NF, 3 NF and BC NF). RDBMS: Terminology, The 12 Rules (Codd's Rule) for an RDBMS. Introduction to Data Mining, Its Applications. Concept of Data ware house, Its Architecture, Introduction to Big Data.",
+        "title": "Relational Database Design and Advanced Concepts",
         "topics": [
-          { "title": "Functional Dependencies and Decomposition" },
-          { "title": "Desirable Properties of Decomposition" },
-          { "title": "First Normal Form (1NF) and Second Normal Form (2NF)" },
-          { "title": "Third Normal Form (3NF) and BCNF" },
-          { "title": "RDBMS Terminology and Codd's 12 Rules" },
-          { "title": "Data Mining and Applications; Data Warehouse Architecture" },
-          { "title": "Introduction to Big Data, Revision and Final Assessment" }
+          {
+            "title": "Functional Dependencies and Decomposition"
+          },
+          {
+            "title": "Desirable Properties of Decomposition"
+          },
+          {
+            "title": "First Normal Form (1NF) and Second Normal Form (2NF)"
+          },
+          {
+            "title": "Third Normal Form (3NF) and BCNF"
+          },
+          {
+            "title": "RDBMS Terminology and Codd's 12 Rules"
+          },
+          {
+            "title": "Data Mining and Applications; Data Warehouse Architecture"
+          },
+          {
+            "title": "Introduction to Big Data, Revision and Final Assessment"
+          }
         ]
       }
     ]
   },
   {
     "id": "web",
-    "code": "Web",
-    "title": "HTML, CSS, JavaScript",
-    "blurb": "Web page বানানো থেকে event loop, promises আর memory পর্যন্ত।",
+    "title": "Web: HTML, CSS, JavaScript",
+    "blurb": "From JavaScript fundamentals to the event loop, async code and browser rendering.",
     "units": [
       {
-        "title": "Part 1: JavaScript Fundamentals and Data Types",
+        "title": "JavaScript Fundamentals and Data Types",
         "topics": [
-          { "title": "var, let, const and Data Types" },
-          { "title": "Type Conversion, Coercion, == vs ===" },
-          { "title": "Truthy, Falsy, null, undefined, NaN" },
-          { "title": "Operators, Conditions and Loops" }
+          {
+            "title": "var, let, const and Data Types"
+          },
+          {
+            "title": "Type Conversion, Coercion, == vs ==="
+          },
+          {
+            "title": "Truthy, Falsy, null, undefined, NaN"
+          },
+          {
+            "title": "Operators, Conditions and Loops"
+          }
         ]
       },
       {
-        "title": "Part 2: Array Methods and Logical Programming",
+        "title": "Array Methods and Logical Programming",
         "topics": [
-          { "title": "push, pop, shift, unshift, slice, splice" },
-          { "title": "map, filter, reduce, forEach" },
-          { "title": "find, findIndex, some, every, includes, indexOf" },
-          { "title": "sort, reverse, flat, concat, Destructuring and Spread" }
+          {
+            "title": "push, pop, shift, unshift, slice, splice"
+          },
+          {
+            "title": "map, filter, reduce, forEach"
+          },
+          {
+            "title": "find, findIndex, some, every, includes, indexOf"
+          },
+          {
+            "title": "sort, reverse, flat, concat, Destructuring and Spread"
+          }
         ]
       },
       {
-        "title": "Part 3: String Methods",
+        "title": "String Methods",
         "topics": [
-          { "title": "charAt, at, slice, substring, split, join" },
-          { "title": "replace, replaceAll, trim, startsWith, endsWith" },
-          { "title": "Template Literals and String Logic" }
+          {
+            "title": "charAt, at, slice, substring, split, join"
+          },
+          {
+            "title": "replace, replaceAll, trim, startsWith, endsWith"
+          },
+          {
+            "title": "Template Literals and String Logic"
+          }
         ]
       },
       {
-        "title": "Part 4: Number Methods and Mathematical Logic",
+        "title": "Number Methods and Mathematical Logic",
         "topics": [
-          { "title": "Number, parseInt, parseFloat, toFixed, isNaN" },
-          { "title": "Math Methods and Number Logic" }
+          {
+            "title": "Number, parseInt, parseFloat, toFixed, isNaN"
+          },
+          {
+            "title": "Math Methods and Number Logic"
+          }
         ]
       },
       {
-        "title": "Part 5: Objects and JSON",
+        "title": "Objects and JSON",
         "topics": [
-          { "title": "Objects, Destructuring, keys, values, entries" },
-          { "title": "Shallow Copy vs Deep Copy, freeze and seal" },
-          { "title": "JSON.stringify and JSON.parse" }
+          {
+            "title": "Objects, Destructuring, keys, values, entries"
+          },
+          {
+            "title": "Shallow Copy vs Deep Copy, freeze and seal"
+          },
+          {
+            "title": "JSON.stringify and JSON.parse"
+          }
         ]
       },
       {
-        "title": "Part 6: Functions and Advanced JavaScript",
+        "title": "Functions and Advanced JavaScript",
         "topics": [
-          { "title": "Functions, Arrow Functions and Callbacks" },
-          { "title": "Scope, Hoisting and Closures" },
-          { "title": "this, call, apply, bind" },
-          { "title": "Higher-order Functions, Recursion and Pure Functions" }
+          {
+            "title": "Functions, Arrow Functions and Callbacks"
+          },
+          {
+            "title": "Scope, Hoisting and Closures"
+          },
+          {
+            "title": "this, call, apply, bind"
+          },
+          {
+            "title": "Higher-order Functions, Recursion and Pure Functions"
+          }
         ]
       },
       {
-        "title": "Part 7: Synchronous and Asynchronous JavaScript",
+        "title": "Synchronous and Asynchronous JavaScript",
         "topics": [
-          { "title": "Sync vs Async, Callbacks and Callback Hell" },
-          { "title": "Promises: then, catch, finally" },
-          { "title": "Promise.all, allSettled, race, any" },
-          { "title": "async, await and try...catch" },
-          { "title": "Fetch API and HTTP Response Handling" }
+          {
+            "title": "Sync vs Async, Callbacks and Callback Hell"
+          },
+          {
+            "title": "Promises: then, catch, finally"
+          },
+          {
+            "title": "Promise.all, allSettled, race, any"
+          },
+          {
+            "title": "async, await and try...catch"
+          },
+          {
+            "title": "Fetch API and HTTP Response Handling"
+          }
         ]
       },
       {
-        "title": "Part 8: JavaScript Runtime and Memory",
+        "title": "JavaScript Runtime and Memory",
         "topics": [
-          { "title": "JavaScript Event Loop", "slug": "web/javascript-event-loop" },
-          { "title": "Execution Context and Call Stack" },
-          { "title": "Stack Memory, Heap Memory and Garbage Collection" },
-          { "title": "setTimeout, setInterval and setImmediate" }
+          {
+            "title": "JavaScript Event Loop",
+            "slug": "web/javascript-event-loop"
+          },
+          {
+            "title": "Execution Context and Call Stack"
+          },
+          {
+            "title": "Stack Memory, Heap Memory and Garbage Collection"
+          },
+          {
+            "title": "setTimeout, setInterval and setImmediate"
+          }
         ]
       },
       {
-        "title": "Part 9: DOM and Browser Events",
+        "title": "DOM and Browser Events",
         "topics": [
-          { "title": "DOM Selection and Manipulation" },
-          { "title": "Event Bubbling, Capturing and Delegation" },
-          { "title": "Form Events and Validation" }
+          {
+            "title": "DOM Selection and Manipulation"
+          },
+          {
+            "title": "Event Bubbling, Capturing and Delegation"
+          },
+          {
+            "title": "Form Events and Validation"
+          }
         ]
       },
       {
-        "title": "Part 10: HTML5 and CSS3",
+        "title": "HTML5 and CSS3",
         "topics": [
-          { "title": "Semantic HTML, Forms and Accessibility" },
-          { "title": "Box Model, Specificity and Inheritance" },
-          { "title": "Positioning and Stacking Contexts" },
-          { "title": "Flexbox and CSS Grid" },
-          { "title": "Responsive Design and Media Queries" },
-          { "title": "Pseudo-classes, Pseudo-elements, Transitions and Animations" },
-          { "title": "Browser Rendering and Performance" }
+          {
+            "title": "Semantic HTML, Forms and Accessibility"
+          },
+          {
+            "title": "Box Model, Specificity and Inheritance"
+          },
+          {
+            "title": "Positioning and Stacking Contexts"
+          },
+          {
+            "title": "Flexbox and CSS Grid"
+          },
+          {
+            "title": "Responsive Design and Media Queries"
+          },
+          {
+            "title": "Pseudo-classes, Pseudo-elements, Transitions and Animations"
+          },
+          {
+            "title": "Browser Rendering and Performance"
+          }
         ]
       }
     ]

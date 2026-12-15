@@ -1,0 +1,22 @@
+---
+/** A Bengali explanation behind a definition or section. Closed by default; the header switch opens all. */
+---
+<details class="bn" lang="bn">
+  <summary>বাংলায় (Bengali)</summary>
+  <div class="bn-body"><slot /></div>
+</details>
+<style>
+  .bn {
+    margin-block: 1rem 1.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-inline-start: 4px solid var(--sl-color-accent);
+    border-radius: 0.4rem;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-white);
+    font-family: 'Noto Sans Bengali Variable', 'Nirmala UI', sans-serif;
+    line-height: 1.9;
+  }
+  summary { cursor: pointer; padding: 0.55rem 1rem; font-weight: 700; color: var(--sl-color-accent-high); }
+  .bn-body { padding: 0 1rem 0.8rem; }
+  .bn-body :global(p), .bn-body :global(ul), .bn-body :global(ol) { margin-block: 0.5rem; }
+</style>

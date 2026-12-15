@@ -1,15 +1,16 @@
 ---
 title: What's new
-description: বইয়ে নতুন কী যোগ হলো।
+description: What has been added to the book.
 ---
 
 ## 15 December 2026
 
-বইয়ের প্রথম version।
+First version.
 
-- চারটা subject-এর পুরো সূচিপত্র
-- [Introduction to Software](/class-book/it-fundamentals/introduction-to-software/) (BVWT102)
-- [Introduction to Linux](/class-book/linux/introduction-to-linux/) (BVWT103)
-- [Introduction to DBMS](/class-book/dbms/introduction-to-dbms/) (BVDS104)
-- [JavaScript Event Loop](/class-book/web/javascript-event-loop/) (Web)
+- Contents for four subjects
+- [Introduction to Software](/class-book/it-fundamentals/introduction-to-software/)
+- [Introduction to Linux](/class-book/linux/introduction-to-linux/)
+- [Introduction to DBMS](/class-book/dbms/introduction-to-dbms/)
+- [JavaScript Event Loop](/class-book/web/javascript-event-loop/)
 - [Glossary](/class-book/glossary/)
+- Every definition has a Bengali explanation behind it; the top-bar switch opens them all

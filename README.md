@@ -1,8 +1,8 @@
 # Class Book
 
-বাংলায় সহজ ব্যাখ্যা, technical শব্দ English-এ: Fundamentals of IT (BVWT102), Linux (BVWT103), DBMS (BVDS104), HTML/CSS/JavaScript.
+A technical reference in professional English, with a Bengali explanation behind every definition. Subjects: Fundamentals of IT, Linux, Database Management Systems, and Web (HTML, CSS, JavaScript).
 
-**পড়ো:** https://arindamh01.github.io/class-book/
+**Read it:** https://arindamh01.github.io/class-book/
 
 ## Run locally
 

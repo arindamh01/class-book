@@ -11,7 +11,7 @@ Input: $ARGUMENTS (default: 20 marks, mixed levels). If the chapters are unclear
 **Both the paper and the key stay in `../class-book-trainer`. Write nothing into this public repo**, so students cannot see a test before the class.
 
 1. Check `../class-book-trainer` exists and is a git repo. If not, stop and tell the user.
-2. Read the chapters being tested. Ask only what they taught. Write new questions; do not copy the chapter's MCQs word for word.
+2. Read the chapters being tested. Ask only what they taught. Write new questions; do not copy the chapter's practice questions word for word.
 3. Mix: MCQ, predict the output (where code exists), find the error, short written answers. Show marks per question; they must add up to the total.
 4. Paper: `../class-book-trainer/tests/<yyyy-mm-dd>-<topic>/paper.md` with title, time, marks, name and roll number blanks. No answers or hints.
 5. Key: `answer-key.md` in the same folder, with the answer, a one-line reason, and a marking guide for written questions.

@@ -1,90 +1,111 @@
 ---
 title: "Introduction to Linux, History, Unix vs Linux"
-description: Linux আর kernel কী, Unix থেকে Linux-এর ইতিহাস, architecture আর প্রথম command।
+description: What Linux and the kernel are, the history from Unix to Linux, the system architecture and your first commands.
 ---
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import Level from '@components/Level.astro';
-import SayIt from '@components/SayIt.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
 import Checklist from '@components/Checklist.astro';
 
 <Level level="basic" />
 
-*BVWT103 · Unit I · Linux Class 1*
+## What is Linux?
 
-## সহজ ব্যাখ্যা
+An **operating system (OS)** is the software that manages a computer's hardware and runs other programs. Windows and macOS are operating systems, and so is Linux.
 
-**Operating System (OS)** হলো সেই software যা computer-এর hardware আর অন্য সব program পরিচালনা করে। Windows আর macOS এক একটা OS।
+Strictly, **Linux is a kernel**: the central part of an OS. A complete OS built from the Linux kernel plus other software is called a **Linux distribution** (or *distro*). Ubuntu, Debian, Fedora and Linux Mint are distributions.
 
-**Linux**-ও তাই। তবে একটা কথা ঠিক করে বুঝে নাও:
+The **kernel** sits between programs and hardware. It decides which program gets the CPU and when, how much memory each program receives, and where files live on disk.
 
-- কড়া অর্থে **Linux হলো একটা kernel**, অর্থাৎ OS-এর মূল অংশ।
-- Linux kernel + অন্য software মিলিয়ে যে পুরো OS পাই, তাকে **Linux distribution** (ছোট করে *distro*) বলে। যেমন Ubuntu, Debian, Fedora, Linux Mint।
+<Bn>
 
-**Kernel** হলো hardware আর program-এর মাঝের সেতু। কোন program কখন CPU পাবে, কতটা memory (মেমরি) পাবে, file কোথায় থাকবে, এসব kernel ঠিক করে।
+**Operating System** হলো সেই software যা hardware পরিচালনা করে আর অন্য program চালায়। কড়া অর্থে **Linux হলো একটা kernel**, অর্থাৎ OS-এর মূল অংশ। Linux kernel আর অন্য software মিলিয়ে যে পুরো OS হয়, তাকে **distribution** বলে, যেমন Ubuntu। **Kernel** ঠিক করে কোন program কখন CPU পাবে, কতটা memory (মেমরি) পাবে, আর file কোথায় থাকবে।
 
-**Open source** মানে program-এর source code সবাই দেখতে পারে, এবং licence-এর শর্ত মেনে বদলাতে ও অন্যকে দিতে পারে। Open source মানেই সব service বিনামূল্যে, এমন নয়।
+</Bn>
 
-<SayIt>
+**Open source** means the source code is public. Anyone may read it, and, under the terms of its licence, modify and redistribute it. Open source does not automatically mean that every related product or service is free of charge.
 
-**Linux** is an open-source, Unix-like kernel. A **Linux distribution** such as Ubuntu is a complete operating system made with the Linux kernel and other software. The **kernel** manages the hardware and gives services to programs.
+<Bn>
 
-</SayIt>
+**Open source** মানে source code সবার জন্য খোলা। Licence-এর শর্ত মেনে যে কেউ সেটা দেখতে, বদলাতে আর অন্যকে দিতে পারে। এর মানে এই নয় যে সবকিছুই বিনামূল্যে।
 
-## Real-life example
+</Bn>
 
-একটা restaurant ভাবো।
+**Analogy.** Think of a restaurant. The customer is the **user**. The waiter is the **shell**: takes your order and passes it on. The kitchen manager is the **kernel**: decides who gets the stove and when. The stove and fridge are the **hardware**. You never walk into the kitchen yourself.
 
-- **তুমি (customer)** = User
-- **Waiter** = **Shell**, তোমার কথা শুনে ভেতরে নিয়ে যায়
-- **Kitchen manager** = **Kernel**, কে কখন চুলা পাবে ঠিক করে
-- **চুলা, fridge, বাসন** = Hardware
+<Bn>
 
-তুমি নিজে kitchen-এ ঢোকো না। Order দাও, বাকিটা ভেতরে হয়।
+Restaurant ভাবো। Customer হলো user। Waiter হলো shell, যে order নিয়ে ভেতরে দেয়। Kitchen manager হলো kernel, যে ঠিক করে কে কখন চুলা পাবে। চুলা আর fridge হলো hardware।
 
-## Linux-এর ইতিহাস
+</Bn>
 
-| সাল | ঘটনা |
+<Explain>
+
+"Strictly speaking, Linux is a kernel, the core of an operating system. Ubuntu or Fedora is a distribution: the Linux kernel plus the tools and software around it. The kernel is the part that decides who gets the CPU and memory."
+
+</Explain>
+
+## History
+
+| Year | Event |
 |---|---|
-| 1969 | AT&T Bell Labs-এ Ken Thompson, Dennis Ritchie ও সহকর্মীরা **Unix** বানানো শুরু করেন |
-| 1983 | Richard Stallman **GNU Project** ঘোষণা করেন: সম্পূর্ণ free, Unix-like OS বানানো (কাজ শুরু 1984) |
-| 1991 | Finland-এর ছাত্র Linus Torvalds **Linux kernel** লেখা শুরু করেন |
-| 1992 | Linux kernel **GNU GPL** licence-এ আসে |
-| আজ | Server, cloud, supercomputer, router, আর Android phone-এ (Android Linux kernel ব্যবহার করে) |
+| 1969 | Ken Thompson, Dennis Ritchie and colleagues begin **Unix** at AT&T Bell Labs |
+| 1983 | Richard Stallman announces the **GNU Project**: a complete free, Unix-like system (work starts in 1984) |
+| 1991 | Linus Torvalds, a student in Finland, starts writing the **Linux kernel** |
+| 1992 | The Linux kernel is released under the **GNU GPL** licence |
+| Today | Servers, cloud, supercomputers, routers and Android phones (Android uses the Linux kernel) |
 
-GNU-র কাছে অনেক tool তৈরি ছিল, কিন্তু নিজেদের kernel ঠিকমতো তৈরি হয়নি। Linux kernel সেই ফাঁকটা পূরণ করে। তাই অনেকে পুরো system-কে **GNU/Linux** বলেন।
+GNU already had many tools (compiler, shell, utilities) but lacked a finished kernel. The Linux kernel filled that gap, which is why some people call the whole system **GNU/Linux**.
 
-## Unix vs Linux vs Windows
+<Bn>
+
+GNU-র কাছে অনেক tool ছিল কিন্তু পূর্ণ kernel ছিল না। Linux kernel সেই ফাঁক পূরণ করে। তাই অনেকে পুরো system-কে GNU/Linux বলেন।
+
+</Bn>
+
+## Unix, Linux and Windows compared
 
 | | Unix | Linux | Windows |
 |---|---|---|---|
-| শুরু | 1969 | 1991 (kernel) | 1985 (প্রথম Windows) |
-| Source code | বেশিরভাগ commercial version বন্ধ, কিছু (BSD) open | Kernel open source | মূলত proprietary (বন্ধ) |
-| ব্যবহার | বড় enterprise system | Server, cloud, mobile, desktop | Personal ও office computer |
-| Interface | CLI ও GUI | CLI ও GUI | GUI ও CLI |
+| Began | 1969 | 1991 (kernel) | 1985 (first release) |
+| Source code | Mostly commercial and closed; BSD variants are open | Kernel is open source | Mostly proprietary |
+| Typical use | Large enterprise systems | Servers, cloud, mobile, desktop | Personal and office computers |
+| Interface | CLI and GUI | CLI and GUI | GUI and CLI |
 
-**Linux কি Unix?** না। Linux **Unix-like**: Unix-এর মতো আচরণ করে, কিন্তু Unix-এর source code থেকে তৈরি নয়।
+**Is Linux Unix?** No. Linux is **Unix-like**: it behaves like Unix but was written from scratch and does not use the original Unix source code.
 
-## Linux architecture
+<Bn>
+
+Linux হলো **Unix-like**: Unix-এর মতো আচরণ করে, কিন্তু Unix-এর source code থেকে তৈরি নয়।
+
+</Bn>
+
+## Architecture
 
 ```mermaid
 flowchart TD
-    U[User] --> A[Utilities and Applications: ls, grep, browser]
+    U[User] --> A[Utilities and applications: ls, grep, browser]
     U --> S[Shell: Bash]
     S --> A
-    A --> L[System Libraries: glibc]
+    A --> L[System libraries: glibc]
     S --> L
     L -->|system call| K[Kernel]
     K --> H[Hardware: CPU, RAM, disk]
 ```
 
-- **Shell** একটা command interpreter। তুমি command লেখো, সে program চালায়। **Shell আর kernel এক জিনিস নয়।**
-- **System call** হলো kernel-কে অনুরোধ করার দরজা।
+- The **shell** is a command interpreter: it reads the command you type and starts the right program. **The shell is not the kernel.** It is an ordinary program running in user space.
+- A **system call** is the doorway through which a program asks the kernel to do something.
 
-### Features
+<Bn>
 
-Open source · Multiuser · Multitasking · Portable (x86-64, ARM ইত্যাদি) · File permission দিয়ে security · Stable · Networking · CLI এবং GUI দুটোই।
+**Shell** হলো command interpreter: তুমি command লেখো, সে program চালায়। Shell আর kernel এক জিনিস নয়, shell একটা সাধারণ user-space program। **System call** হলো kernel-কে অনুরোধ করার দরজা।
 
-## Intermediate: `mkdir` লিখলে কী হয়
+</Bn>
+
+**Main features:** open source, multiuser, multitasking, portable (x86-64, ARM and more), security through file permissions, stability, built-in networking, and both a command line and graphical desktops.
+
+## What happens when you run `mkdir`
 
 <Level level="intermediate" />
 
@@ -95,70 +116,82 @@ sequenceDiagram
     participant M as mkdir program
     participant K as Kernel
     U->>B: mkdir students
-    B->>M: mkdir program চালায়
+    B->>M: start the mkdir program
     M->>K: system call (mkdir)
-    K-->>M: directory তৈরি হয়েছে
+    K-->>M: directory created
     M-->>B: exit status 0
-    B-->>U: আবার prompt দেখায়
+    B-->>U: show the prompt again
 ```
 
-সফল হলে `mkdir` কিছুই print করে না। Linux-এ **চুপ থাকা মানে সাধারণত কাজ হয়ে গেছে।**
+When it succeeds, `mkdir` prints nothing. In Linux, **silence usually means success.** The **exit status** `0` tells the shell the command worked; any other number means failure.
 
-## Advanced: kernel-এর design
+<Bn>
+
+সফল হলে `mkdir` কিছু print করে না। Linux-এ চুপ থাকা মানে সাধারণত কাজ হয়ে গেছে। Exit status `0` মানে সফল, অন্য সংখ্যা মানে ব্যর্থ।
+
+</Bn>
+
+## Kernel design
 
 <Level level="advanced" />
 
-| Kernel design | কী | উদাহরণ |
+| Design | Idea | Example |
 |---|---|---|
-| Monolithic | প্রধান service সব kernel space-এ | Linux |
-| Microkernel | খুব অল্প জিনিস kernel space-এ, বাকি user space-এ | MINIX 3 |
-| Hybrid | দুই ধারণার মিশ্রণ | Windows NT |
+| Monolithic | Most services run inside kernel space | Linux |
+| Microkernel | Only the essentials in kernel space; the rest in user space | MINIX 3 |
+| Hybrid | A mix of both ideas | Windows NT |
 
-Linux **monolithic**, কিন্তু **modular**: driver-এর মতো অংশ **kernel module** হিসেবে চলন্ত অবস্থায় load বা remove করা যায়। `lsmod` দিয়ে loaded module দেখা যায়।
+Linux is **monolithic but modular**. Drivers and similar components can be built as **kernel modules**, loaded and removed while the system runs. `lsmod` lists the loaded modules. The trade-off: a monolithic kernel is fast because components call each other directly, but a bug in one driver can crash the whole kernel. A microkernel isolates such failures at the cost of extra message passing.
+
+<Bn>
+
+Linux **monolithic**, কিন্তু **modular**: driver-এর মতো অংশ চলন্ত অবস্থায় **kernel module** হিসেবে load বা remove করা যায়। Monolithic kernel দ্রুত, কিন্তু একটা driver-এর bug পুরো kernel বসিয়ে দিতে পারে। Microkernel এই ঝুঁকি আলাদা করে, তবে অতিরিক্ত message পাঠানোর খরচ লাগে।
+
+</Bn>
 
 ## Lab setup
 
 <Tabs>
 <TabItem label="Windows (WSL)">
 
-1. **PowerShell** administrator হিসেবে খোলো।
-2. চালাও, তারপর laptop restart করো:
+1. Open **PowerShell** as administrator.
+2. Run the command below, then restart the laptop:
 
    ```powershell
    wsl --install
    ```
 
-3. Start menu থেকে **Ubuntu** খোলো, একটা username আর password দাও। Password লেখার সময় screen-এ কিছু দেখায় না, এটা স্বাভাবিক।
+3. Open **Ubuntu** from the Start menu and choose a username and password. The screen shows nothing while you type the password. That is normal.
 
-[Microsoft-এর WSL guide](https://learn.microsoft.com/en-us/windows/wsl/install)
+[Microsoft's WSL guide](https://learn.microsoft.com/en-us/windows/wsl/install)
 
 </TabItem>
-<TabItem label="Browser (install ছাড়া)">
+<TabItem label="Browser (no install)">
 
-[Killercoda Ubuntu playground](https://killercoda.com/playgrounds/scenario/ubuntu) খোলো। সেখানে user সাধারণত `root`, তাই `whoami`-র output `root` হবে।
+Open the [Killercoda Ubuntu playground](https://killercoda.com/playgrounds/scenario/ubuntu). The user there is usually `root`, so `whoami` prints `root`.
 
 </TabItem>
 <TabItem label="Mac">
 
-Mac-এর Terminal Linux নয় (এটা macOS-এর)। Killercoda ব্যবহার করো, অথবা [UTM](https://mac.getutm.app/) দিয়ে Ubuntu virtual machine বানাও।
+The Mac Terminal is macOS, not Linux. Use Killercoda, or build an Ubuntu virtual machine with [UTM](https://mac.getutm.app/).
 
 </TabItem>
 </Tabs>
 
-## Code ও Lab: প্রথম command
+## Code and lab: first commands
 
-Command-গুলো একটা একটা করে লেখো।
+Type the commands one at a time.
 
-| Command | কাজ |
+| Command | Purpose |
 |---|---|
-| `whoami` | তুমি কোন user |
-| `pwd` | এখন কোন directory-তে আছ |
-| `uname -s` | Kernel-এর নাম |
+| `whoami` | Which user you are |
+| `pwd` | Your current directory |
+| `uname -s` | Kernel name |
 | `uname -r` | Kernel release |
-| `date` | আজকের তারিখ ও সময় |
-| `ls -a` | সব file, লুকানো (`.` দিয়ে শুরু) সহ |
+| `date` | Current date and time |
+| `ls -a` | All files, including hidden ones (names starting with `.`) |
 
-**Expected output** (username `student` ধরে; তোমার নাম, version আর তারিখ আলাদা হবে):
+**Expected output** (assuming the username `student`; your name, versions and date will differ):
 
 ```console
 $ whoami
@@ -169,7 +202,7 @@ $ uname -s
 Linux
 ```
 
-এবার একটা directory structure বানাও:
+Now build a directory structure:
 
 ```bash
 mkdir linux-class
@@ -185,82 +218,83 @@ ls -F
 introduction.txt  practicals/  unit1/
 ```
 
-`ls -F` directory-র নামের শেষে `/` বসায়। শেষে distribution-এর নাম দেখো:
+`ls -F` appends `/` to directory names. Finally, check which distribution you are on:
 
 ```bash
 grep PRETTY_NAME /etc/os-release
 ```
 
-**Expected output** (version আলাদা হতে পারে):
+**Expected output** (the version may differ):
 
 ```text
 PRETTY_NAME="Ubuntu 26.04.1 LTS"
 ```
 
-**নিজে করো:** `cd ..` দিয়ে এক ধাপ ওপরে ফিরে যাও, তারপর `pwd` দিয়ে যাচাই করো।
+**Try it yourself:** go up one level with `cd ..`, then confirm with `pwd`.
 
 ## Common mistakes
 
-| ভুল | ঠিক |
+| Mistake | Correct |
 |---|---|
-| `LS` বা `Pwd` লেখা | Linux **case-sensitive**: `ls`, `pwd` |
-| `mkdir linux class` | এতে দুটো directory হবে। লেখো `mkdir linux-class` |
-| `uname-r` | মাঝে space: `uname -r` |
-| "Linux মানেই Ubuntu" | Ubuntu অনেক distribution-এর একটা |
-| "Shell-ই kernel" | Shell সাধারণ program, kernel OS-এর মূল অংশ |
+| Typing `LS` or `Pwd` | Linux is **case-sensitive**: `ls`, `pwd` |
+| `mkdir linux class` | This creates **two** directories. Use `mkdir linux-class` |
+| `uname-r` | A space is required: `uname -r` |
+| "Linux means Ubuntu" | Ubuntu is one distribution among many |
+| "The shell is the kernel" | The shell is an ordinary program; the kernel is the core of the OS |
 
-## MCQ practice
+## Practice questions
 
-উত্তর খাতায় লেখো। Class-এ মিলিয়ে নেওয়া হবে।
+Answer on paper. Your instructor will go through them in class.
 
-1. Linux kernel লেখা শুরু হয় কোন সালে?
+1. In which year did development of the Linux kernel begin?
    a) 1969  b) 1983  c) 1991  d) 2001
-2. GNU Project কে শুরু করেন?
+2. Who founded the GNU Project?
    a) Linus Torvalds  b) Richard Stallman  c) Dennis Ritchie  d) Steve Jobs
-3. কোনটা Linux distribution?
+3. Which of these is a Linux distribution?
    a) Ubuntu  b) Windows 11  c) macOS  d) MS-DOS
-4. Hardware resource পরিচালনা করে:
+4. Which component manages hardware resources?
    a) Browser  b) Text editor  c) Kernel  d) Shell script
-5. কোনটা shell?
+5. Which of these is a shell?
    a) Bash  b) Chrome  c) MySQL  d) GNOME
-6. বর্তমান directory দেখায়:
+6. Which command shows the current directory?
    a) `ls`  b) `pwd`  c) `whoami`  d) `date`
-7. Kernel release দেখায়:
+7. Which command shows the kernel release?
    a) `uname -r`  b) `mkdir`  c) `touch`  d) `clear`
-8. Linux kernel-এর design:
-   a) Microkernel  b) Monolithic (modular)  c) কোনো kernel নেই  d) শুধু GUI
+8. The Linux kernel design is:
+   a) microkernel  b) monolithic (modular)  c) no kernel  d) GUI only
 
-## Exam questions
+## Review questions
 
-**ছোট প্রশ্ন (২ নম্বর)**
+**Short**
 
-1. Operating System কী?
-2. Linux distribution কী? চারটা নাম লেখো।
-3. Shell কী?
+1. What is an operating system?
+2. What is a Linux distribution? Name four.
+3. What is a shell?
 
-**বড় প্রশ্ন (৫–৭ নম্বর)**
+**Long**
 
-1. Linux-এর ইতিহাস লেখো।
-2. Linux-এর feature-গুলো ব্যাখ্যা করো।
-3. Diagram সহ Linux system architecture ব্যাখ্যা করো।
-4. Unix আর Linux-এর পার্থক্য লেখো।
+1. Describe the history of Linux.
+2. Explain the features of Linux.
+3. Explain the Linux system architecture with a diagram.
+4. Distinguish between Unix and Linux.
 
 ## Summary
 
-- **Linux** একটা kernel; **distribution** হলো পুরো OS।
-- Unix (1969) → GNU (1983) → Linux (1991)।
-- স্তর: Hardware → Kernel → Libraries → Shell ও Utilities → User।
-- প্রথম command: `whoami`, `pwd`, `uname`, `ls`, `mkdir`, `cd`, `touch`।
+- **Linux** is a kernel; a **distribution** is a complete OS built around it.
+- Timeline: Unix (1969), GNU (1983), Linux (1991), GPL (1992).
+- Layers: hardware, kernel, libraries, shell and utilities, user.
+- Programs ask the kernel for services through **system calls**.
+- First commands: `whoami`, `pwd`, `uname`, `ls`, `mkdir`, `cd`, `touch`.
 
 ## Checklist
 
 <Checklist
   id="linux/introduction-to-linux"
   items={[
-    'Kernel আর distribution-এর পার্থক্য বলতে পারি',
-    'Unix, GNU আর Linux-এর ইতিহাস সাল সহ বলতে পারি',
-    'Architecture diagram আঁকতে পারি',
-    'Ubuntu (WSL বা Killercoda) চালু করেছি',
-    'Lab-এর সব command নিজে চালিয়েছি',
+    'I can explain the difference between a kernel and a distribution',
+    'I can give the Unix, GNU and Linux timeline with years',
+    'I can draw the architecture diagram',
+    'I have started Ubuntu (WSL or Killercoda)',
+    'I have run every command in the lab',
   ]}
 />

@@ -11,7 +11,7 @@ if (!subject) throw new Error(`Unknown subject "${id}" in syllabus.json`);
 
 // Keep syllabus.json and the chapter files in step: fail the build when they differ.
 type Topic = { title: string; slug?: string };
-const units = subject.units as { title: string; syllabus?: string; topics: Topic[] }[];
+const units = subject.units as { title: string; topics: Topic[] }[];
 const listed = units.flatMap((u) => u.topics).flatMap((t) => (t.slug ? [t.slug] : []));
 const written = (await getCollection('docs')).map((d) => d.id).filter((d) => d.startsWith(`${id}/`));
 for (const slug of listed) if (!written.includes(slug)) throw new Error(`syllabus.json lists "${slug}", but there is no such chapter`);
@@ -35,8 +35,7 @@ let number = 0;
         );
       })}
     </ol>
-    {unit.syllabus && <details><summary>University syllabus-এ যা লেখা আছে</summary><p lang="en">{unit.syllabus}</p></details>}
-  </section>
+      </section>
 ))}
 <style>
   .unit { font-size: var(--sl-text-h4); font-weight: 600; color: var(--sl-color-white); margin-top: 2rem; }

@@ -1,0 +1,47 @@
+---
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+---
+<bn-switch>
+  <button type="button" aria-pressed="false" title="Open or close every Bengali explanation on the page">বাংলা: <span>off</span></button>
+</bn-switch>
+<Default {...Astro.props}><slot /></Default>
+
+<script>
+  const KEY = 'class-book:bengali';
+  class BnSwitch extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector('button')!;
+      const label = this.querySelector('span')!;
+      const read = () => { try { return localStorage.getItem(KEY) === 'on'; } catch { return false; } };
+      const apply = (on: boolean) => {
+        document.querySelectorAll<HTMLDetailsElement>('details.bn').forEach((d) => (d.open = on));
+        button.setAttribute('aria-pressed', String(on));
+        label.textContent = on ? 'on' : 'off';
+      };
+      apply(read());
+      button.addEventListener('click', () => {
+        const on = !read();
+        try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch { /* storage blocked: switch works for this page only */ }
+        apply(on);
+      });
+    }
+  }
+  customElements.define('bn-switch', BnSwitch);
+</script>
+
+<style>
+  bn-switch { display: contents; }
+  button {
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--sl-color-text);
+    padding: 0.2rem 0.75rem;
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: 'Noto Sans Bengali Variable', sans-serif;
+  }
+  button[aria-pressed='true'] { background: var(--sl-color-accent); border-color: var(--sl-color-accent); color: #fff; }
+</style>
