@@ -69,7 +69,8 @@
             "title": "Compiler & Interpreter, Linking and Loading"
           },
           {
-            "title": "Top-down & Bottom-up Approach"
+            "title": "Top-down & Bottom-up Approach",
+            "slug": "it-fundamentals/top-down-and-bottom-up"
           },
           {
             "title": "Unstructured and Modular Programming"

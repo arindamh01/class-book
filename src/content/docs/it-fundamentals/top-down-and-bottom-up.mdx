@@ -1,0 +1,345 @@
+---
+title: "Top-down & Bottom-up Approach"
+description: Two ways to design a program, breaking a big problem into small ones or building big things from small parts, and when to use each.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Imagine you are asked to build a student result system. Where do you start: with the whole system, or with one small piece, such as adding up marks? Both are valid. The first way is called **top-down**, the second **bottom-up**. They are two strategies for designing a program, and good programmers use both.
+
+## Top-down approach
+
+In the **top-down approach** you start with the **whole problem** and keep breaking it into smaller and smaller sub-problems until each one is simple enough to write directly. You move from the general to the specific.
+
+This method is also called **decomposition** or **stepwise refinement**. Niklaus Wirth described stepwise refinement as a programming method in 1971.
+
+<Bn>
+
+**Top-down** মানে আগে **পুরো সমস্যা** দেখা, তারপর তাকে ছোট ছোট উপ-সমস্যায় ভাঙতে থাকা, যতক্ষণ না প্রতিটা এত সহজ হয় যে সোজা লিখে ফেলা যায়। অর্থাৎ সাধারণ থেকে নির্দিষ্টের দিকে যাওয়া। একে **decomposition** বা **stepwise refinement**-ও বলে।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    A[Result system] --> B[Read the marks]
+    A --> C[Calculate the result]
+    A --> D[Print the report]
+    C --> E[Add up the marks]
+    C --> F[Find the average]
+    C --> G[Decide the grade]
+```
+
+Read it from the top. The big task is "Result system". It splits into three steps, and the middle one splits again. We stop splitting when a box is small enough to code in a few lines.
+
+**Analogy.** An architect draws the whole building first, then each floor, then each room, then the position of each switch. You always know where a small detail fits into the whole.
+
+<Bn>
+
+ওপর থেকে পড়ো: বড় কাজ "Result system" তিন ধাপে ভাগ হয়, মাঝেরটা আবার ভাগ হয়। যখন কোনো box কয়েক লাইনে লেখা যায়, তখন আর ভাঙি না। উপমা: architect আগে পুরো বাড়ি আঁকেন, তারপর প্রতিটা তলা, ঘর, আর শেষে switch-এর জায়গা। ছোট খুঁটিনাটি পুরোটার কোথায় বসে তা সবসময় জানা থাকে।
+
+</Bn>
+
+<Explain>
+
+"In the top-down approach I start with the whole problem and break it into smaller steps, and keep breaking those down until each step is simple enough to code. In the bottom-up approach I do the opposite: I build and test small, reusable pieces first and then combine them into the full program."
+
+</Explain>
+
+## Bottom-up approach
+
+In the **bottom-up approach** you start with the **smallest, best-understood pieces**, build and test each one, and then combine them into larger parts until the whole system exists. You move from the specific to the general.
+
+```mermaid
+flowchart BT
+    E[Add up the marks] --> C[Calculate the result]
+    F[Find the average] --> C
+    G[Decide the grade] --> C
+    C --> A[Result system]
+    B[Read the marks] --> A
+    D[Print the report] --> A
+```
+
+Read it from the bottom. We finish and test the small functions first, join them into "Calculate the result", and finally join everything into the system.
+
+**Analogy.** Assembling a computer from parts, or building with LEGO bricks: you take ready, tested parts (RAM, disk, processor) and put them together. The parts exist before the final product.
+
+<Bn>
+
+**Bottom-up** মানে আগে সবচেয়ে ছোট, ভালো-বোঝা অংশগুলো বানানো ও test করা, তারপর সেগুলো জুড়ে বড় অংশ, শেষে পুরো system। অর্থাৎ নির্দিষ্ট থেকে সাধারণের দিকে। উপমা: parts জুড়ে computer বানানো বা LEGO দিয়ে খেলনা গড়া। চূড়ান্ত জিনিসের আগেই অংশগুলো তৈরি ও পরীক্ষিত থাকে।
+
+</Bn>
+
+## Comparison
+
+| | Top-down | Bottom-up |
+|---|---|---|
+| Starts with | The whole problem | The smallest parts |
+| Direction | General to specific | Specific to general |
+| Focus | The overall structure and flow | Working, reusable components |
+| Main question | "What are the steps of the big task?" | "What useful pieces can I build first?" |
+| Details are decided | Last | First |
+| Testing needs | **Stubs** for the parts not yet written | **Drivers** to call the parts being tested |
+| Reuse of code | Lower | Higher |
+| Typical risk | A low-level part turns out to be hard, found late | The finished parts do not fit together well |
+| Often used for | Procedural programs, clear requirements | Libraries, object-oriented design, existing components |
+
+<Bn>
+
+Top-down শুরু করে পুরো সমস্যা দিয়ে, বিস্তারিত সবশেষে ঠিক হয়; test-এ **stub** লাগে। Bottom-up শুরু করে ছোট অংশ দিয়ে, বিস্তারিত আগে ঠিক হয়; test-এ **driver** লাগে। Top-down-এ ঝুঁকি হলো নিচের কোনো অংশ কঠিন বলে দেরিতে ধরা পড়া। Bottom-up-এ ঝুঁকি হলো তৈরি অংশগুলো ঠিকমতো না মেলা, তবে reuse বেশি হয়।
+
+</Bn>
+
+## Top-down in code: write the top first, with stubs
+
+<Level level="intermediate" />
+
+In top-down development you write the **top-level function first**, so you can see the whole shape of the program. The lower-level functions do not exist yet, so you add **stubs**: temporary placeholder functions that return a fixed, fake value. The program already runs, and you replace the stubs one at a time.
+
+```js
+function printReport(marks) {
+  const total = sumMarks(marks);
+  const average = averageOf(total, marks.length);
+  const result = gradeFor(average);
+  console.log(`Total: ${total}`);
+  console.log(`Average: ${average}`);
+  console.log(`Result: ${result}`);
+}
+
+// Stubs: fake versions so the top level can run before the details exist
+function sumMarks(marks) { return 0; }
+function averageOf(total, count) { return 0; }
+function gradeFor(average) { return "?"; }
+
+printReport([80, 70, 90]);
+```
+
+Output:
+
+```text
+Total: 0
+Average: 0
+Result: ?
+```
+
+The numbers are fake, but this proves the structure and the order of the steps are right. Now replace the stubs with real code:
+
+```js
+function printReport(marks) {
+  const total = sumMarks(marks);
+  const average = averageOf(total, marks.length);
+  const result = gradeFor(average);
+  console.log(`Total: ${total}`);
+  console.log(`Average: ${average}`);
+  console.log(`Result: ${result}`);
+}
+
+function sumMarks(marks) { return marks.reduce((sum, m) => sum + m, 0); }
+function averageOf(total, count) { return total / count; }
+function gradeFor(average) {
+  if (average >= 75) return "Distinction";
+  if (average >= 50) return "Pass";
+  return "Fail";
+}
+
+printReport([80, 70, 90]);
+```
+
+Output:
+
+```text
+Total: 240
+Average: 80
+Result: Distinction
+```
+
+<Bn>
+
+Top-down-এ আগে **সবচেয়ে ওপরের function** লিখি, যাতে পুরো আকার দেখা যায়। নিচের function তখনও নেই, তাই **stub** বসাই: ঠিক নকল মান ফেরত দেওয়া সাময়িক function। Program তখনই চলে (নকল মান দেখায়), তারপর stub-গুলো একটা একটা করে আসল code দিয়ে বদলাই। প্রথম output-এ `0`, `0`, `?` নকল, কিন্তু প্রমাণ করে ধাপের ক্রম ঠিক আছে।
+
+</Bn>
+
+## Bottom-up in code: build and test the small parts first
+
+In bottom-up development you write one small function, **test it on its own**, and only then move on. The temporary lines that call a part to test it are called a **driver**.
+
+```js
+function sumMarks(marks) { return marks.reduce((sum, m) => sum + m, 0); }
+console.log(sumMarks([80, 70, 90]));
+
+function averageOf(total, count) { return total / count; }
+console.log(averageOf(240, 3));
+
+function gradeFor(average) {
+  if (average >= 75) return "Distinction";
+  if (average >= 50) return "Pass";
+  return "Fail";
+}
+console.log(gradeFor(80));
+```
+
+Output:
+
+```text
+240
+80
+Distinction
+```
+
+Each `console.log(...)` above is a tiny driver. Every part works before anything depends on it. Only then do you combine them:
+
+```js
+function sumMarks(marks) { return marks.reduce((sum, m) => sum + m, 0); }
+function averageOf(total, count) { return total / count; }
+function gradeFor(average) {
+  if (average >= 75) return "Distinction";
+  if (average >= 50) return "Pass";
+  return "Fail";
+}
+
+function printReport(marks) {
+  const total = sumMarks(marks);
+  const average = averageOf(total, marks.length);
+  console.log(`Total: ${total}`);
+  console.log(`Average: ${average}`);
+  console.log(`Result: ${gradeFor(average)}`);
+}
+
+printReport([40, 30, 35]);
+```
+
+Output:
+
+```text
+Total: 105
+Average: 35
+Result: Fail
+```
+
+Notice that both approaches arrive at the **same finished program**. They differ in the *order* in which you build it, and therefore in where the risks appear.
+
+<Bn>
+
+Bottom-up-এ একটা ছোট function লিখে **আলাদাভাবে test** করি, তারপর পরেরটায় যাই। Test করার সাময়িক লাইনগুলোকে **driver** বলে (ওপরে প্রতিটা `console.log(...)`)। প্রতিটা অংশ আগে ঠিক প্রমাণিত হয়, তারপর সব জুড়ে `printReport` বানাই। লক্ষ করো, দুই পদ্ধতিতেই শেষ program একই। তফাত শুধু বানানোর **ক্রম**-এ, আর তাই ঝুঁকি কোথায় আসে তাতে।
+
+</Bn>
+
+## In practice: use both
+
+<Level level="advanced" />
+
+Real projects rarely use one approach in pure form.
+
+- **Design top-down, build bottom-up.** Plan the structure from the top so you know what is needed. Then implement and test the lowest-level parts first, so the foundation is solid. This is the most common professional pattern.
+- **Top-down finds integration problems early.** Because the skeleton runs from day one (with stubs), you find mismatches between parts early. Its weakness is that a hard low-level detail, say a slow algorithm or an unavailable library, may be discovered late, after a lot of design is already built on top.
+- **Bottom-up finds low-level problems early.** Each part is proven before it is used. Its weakness is **integration risk**: parts built in isolation may not fit together, or you may build parts the final system never needs.
+- **Matching the situation.** Use top-down when the requirements are clear and the problem is new. Use bottom-up when you already have good components or libraries to build on.
+- **Link to modular design.** Both approaches produce **modules**, small units with one clear job. How good the split is depends on two measures that you will meet next: how tightly each module's contents belong together (**cohesion**) and how much modules depend on each other (**coupling**).
+
+<Bn>
+
+বাস্তবে দুটো মিশিয়ে চলে। **সবচেয়ে সাধারণ কৌশল:** design করো top-down (কী লাগবে বোঝার জন্য), আর বানাও ও test করো bottom-up (ভিত শক্ত রাখার জন্য)। Top-down-এর সুবিধা: skeleton প্রথম দিন থেকে চলে, তাই অংশের গরমিল আগে ধরা পড়ে; দুর্বলতা: নিচের কঠিন খুঁটিনাটি দেরিতে ধরা পড়ে। Bottom-up-এর সুবিধা: প্রতিটা অংশ আগে প্রমাণিত; দুর্বলতা: **integration ঝুঁকি**, আলাদা করে বানানো অংশ নাও মিলতে পারে। দুটোই ছোট **module** তৈরি করে, যার মান বোঝা যায় cohesion আর coupling দিয়ে।
+
+</Bn>
+
+## Lab
+
+**Setup:** paper and pencil, and the browser Console (`F12`; on Mac `Cmd + Option + J`). You can also save code in a file and run `node file.js`.
+
+1. **Decompose top-down.** On paper, break the task "Online food order" into three main steps, and break each of those into two smaller steps. Draw it as a tree like the first diagram.
+
+   **Expected result:** a tree with one top box, three boxes below it and six at the bottom. A sample answer: Choose food, Pay, Deliver; then Browse menu / Add to cart, Select payment / Confirm, Assign rider / Track order.
+
+2. **Run the stubs program** (the first code block under "Top-down in code") in the Console.
+
+   **Expected output:** `Total: 0`, `Average: 0`, `Result: ?`. The program runs even though the details are fake.
+
+3. **Replace the stubs one at a time.** Change `sumMarks` to the real version and run it again. Then `averageOf`. Then `gradeFor`. Watch the output improve after each change.
+
+   **Expected output after the last change:** `Total: 240`, `Average: 80`, `Result: Distinction`.
+
+4. **Test a part on its own, bottom-up.** Run only `gradeFor` with `console.log(gradeFor(80))`, `console.log(gradeFor(60))` and `console.log(gradeFor(30))`.
+
+   **Expected output:** `Distinction`, `Pass`, `Fail`.
+
+5. **Decide.** For each case say which approach fits best and why: (a) a brand-new banking app with clear requirements, (b) a new app that must reuse an existing payment library.
+
+   **Expected result:** (a) mainly top-down, because the problem is new and the whole structure must be planned. (b) mainly bottom-up, because proven components already exist and the new code is built on them.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Top-down means writing the code in a straight line from top to bottom" | It means designing from the **whole problem down to the details** |
+| "One approach is always better" | Each fits different situations; real projects mix them |
+| Splitting a task into pieces that are still too big | Keep splitting until each piece can be coded in a few lines |
+| Leaving stubs in the finished program | Stubs are temporary. Replace every one before you finish |
+| Building parts bottom-up with no overall plan | Plan the structure first, or the parts may not fit |
+| Mixing up the two terms | Top-down starts from the **whole**, bottom-up starts from the **parts** |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. In the top-down approach, we start with:
+   a) the smallest parts  b) the complete problem  c) the finished program  d) the testing
+2. In the bottom-up approach, we start with:
+   a) the main problem  b) the user's request  c) the basic components  d) the documentation
+3. Breaking a problem into smaller sub-problems is called:
+   a) debugging  b) decomposition  c) compilation  d) linking
+4. A temporary placeholder function with a fake return value is a:
+   a) driver  b) module  c) stub  d) compiler
+5. Temporary code that calls a module so that it can be tested is a:
+   a) driver  b) stub  c) comment  d) loop
+6. Which approach usually reuses existing components more?
+   a) top-down  b) bottom-up  c) neither  d) both equally
+7. Which approach focuses first on the overall structure?
+   a) bottom-up  b) top-down  c) neither  d) random
+8. Another name for top-down design is:
+   a) stepwise refinement  b) loop unrolling  c) booting  d) hashing
+9. A typical risk of bottom-up development is:
+   a) too many comments  b) parts that do not fit together  c) no testing  d) no design
+10. Building a computer from ready-made parts is an analogy for:
+    a) top-down  b) bottom-up  c) debugging  d) compiling
+
+## Review questions
+
+**Short**
+
+1. What is the top-down approach?
+2. What is the bottom-up approach?
+3. What is a stub? What is a driver?
+
+**Long**
+
+1. Explain the top-down approach with a diagram and an example.
+2. Explain the bottom-up approach with a diagram and an example.
+3. Compare the top-down and bottom-up approaches in a table.
+4. Why do real projects often combine both approaches? Give an example.
+5. Draw a top-down decomposition of a library management system down to two levels.
+
+## Summary
+
+- **Top-down:** start with the whole problem and break it into smaller steps until each is easy to code. It is also called decomposition or stepwise refinement.
+- **Bottom-up:** build and test small, reusable parts first, then combine them into the whole system.
+- Top-down testing uses **stubs**; bottom-up testing uses **drivers**.
+- Top-down shows the structure early; bottom-up proves the parts early.
+- Risks: top-down may find hard low-level details late; bottom-up may face integration problems.
+- In practice, **design top-down and build bottom-up**.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/top-down-and-bottom-up"
+  items={[
+    'I can explain the top-down approach with an example',
+    'I can explain the bottom-up approach with an example',
+    'I can compare the two approaches in a table',
+    'I know what a stub and a driver are, and when each is used',
+    'I can say which approach fits a given situation and why',
+    'I have decomposed a task on paper and finished the lab',
+  ]}
+/>
