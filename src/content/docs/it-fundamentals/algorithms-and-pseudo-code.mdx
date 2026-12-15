@@ -1,0 +1,409 @@
+---
+title: Algorithms and Pseudo Code
+description: What an algorithm is, its characteristics, how to write it in pseudo code, and how to check that it works.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Suppose a friend asks how to get to your house from the bus stop. You say: "Walk straight to the red shop, turn left, go past the temple, and it is the third house on the right." That is an **algorithm**: clear steps, in order, that lead to a result. Programmers do exactly this, except the reader is a computer, so the steps must be far more precise.
+
+## What is an algorithm?
+
+An **algorithm** is a finite, ordered list of clear steps that solves a problem or completes a task. It takes some **input**, follows the steps, and produces an **output**.
+
+An algorithm is not code. It is the *idea* of the solution. The same algorithm can be written in Python, JavaScript or C, or even drawn as a flowchart.
+
+<Bn>
+
+**Algorithm** হলো কোনো সমস্যা সমাধানের জন্য সীমিত সংখ্যক, পরপর সাজানো, পরিষ্কার ধাপ। সে কিছু **input** নেয়, ধাপগুলো মেনে চলে, আর **output** দেয়। Algorithm মানে code নয়, এটা সমাধানের *ধারণা*। একই algorithm Python, JavaScript বা C, যেকোনো ভাষায় লেখা যায়।
+
+</Bn>
+
+<Explain>
+
+"An algorithm is a step-by-step method for solving a problem. It takes an input, follows a fixed sequence of clear steps, and always finishes with an output. It is the idea; the program is just one way of writing it down."
+
+</Explain>
+
+**Analogy.** A recipe is an algorithm. The ingredients are the input, the cooking steps are the algorithm, and the dish is the output. If a recipe says "add some salt", it is a bad algorithm, because "some" is not precise enough for a machine.
+
+<Bn>
+
+Recipe একটা algorithm। উপকরণ হলো input, রান্নার ধাপ হলো algorithm, আর তৈরি খাবার হলো output। Recipe-তে "একটু নুন দাও" লেখা থাকলে সেটা খারাপ algorithm, কারণ "একটু" যন্ত্রের জন্য যথেষ্ট স্পষ্ট নয়।
+
+</Bn>
+
+## Characteristics of a good algorithm
+
+| Characteristic | Meaning | Example of breaking it |
+|---|---|---|
+| **Input** | Zero or more values are supplied | Asking for "the largest number" without saying which numbers |
+| **Output** | At least one result is produced | A procedure that runs but returns nothing |
+| **Definiteness** | Every step is clear and unambiguous | "Add some salt" |
+| **Finiteness** | It ends after a finite number of steps | A loop that never stops |
+| **Effectiveness** | Every step is simple enough to be carried out | "Find the best answer" with no way to do it |
+
+<Bn>
+
+ভালো algorithm-এ পাঁচটা গুণ থাকে: **Input** (০ বা তার বেশি), **Output** (অন্তত একটা), **Definiteness** (প্রতিটা ধাপ পরিষ্কার), **Finiteness** (সীমিত ধাপে শেষ হয়, অনন্ত loop নয়), আর **Effectiveness** (প্রতিটা ধাপ এত সহজ যে সত্যিই করা যায়)।
+
+</Bn>
+
+## What is pseudo code?
+
+**Pseudo code** is a way of writing an algorithm in short, plain, English-like statements. It looks like a program but follows no particular language, so a computer cannot run it. People read it.
+
+Why use it? Because it lets you think about the logic first, without worrying about semicolons and brackets. Once the logic is right, translating it into a real language is easy.
+
+<Bn>
+
+**Pseudo code** হলো algorithm-কে ছোট ছোট সহজ English বাক্যে লেখা, দেখতে program-এর মতো কিন্তু কোনো নির্দিষ্ট ভাষার নিয়ম মানে না, তাই computer এটা চালাতে পারে না, মানুষ পড়ে। আগে logic ঠিক করা যায়, semicolon বা bracket নিয়ে চিন্তা ছাড়াই। Logic ঠিক হলে real ভাষায় রূপান্তর সহজ।
+
+</Bn>
+
+### Writing conventions
+
+There is no official standard, but a consistent style helps everyone read it.
+
+| Purpose | Common keywords |
+|---|---|
+| Start and end | `START`, `END` |
+| Take input | `READ`, `INPUT` |
+| Show output | `PRINT`, `OUTPUT`, `DISPLAY` |
+| Assign a value | `SET total = 0` or `total ← 0` |
+| Decide | `IF ... THEN ... ELSE ... END IF` |
+| Repeat while true | `WHILE ... END WHILE` |
+| Repeat a fixed number of times | `FOR i FROM 1 TO n ... END FOR` |
+
+Indent the steps inside a decision or a loop so the structure is visible. Use meaningful names such as `total`, not `x`.
+
+## The three building blocks
+
+Every algorithm, however large, is made from only three structures.
+
+```mermaid
+flowchart LR
+    subgraph Sequence
+      S1[Step 1] --> S2[Step 2] --> S3[Step 3]
+    end
+    subgraph Selection
+      C{Condition?} -->|yes| Y[Do this]
+      C -->|no| N[Do that]
+    end
+    subgraph Iteration
+      L{More to do?} -->|yes| B[Do the work] --> L
+      L -->|no| X[Done]
+    end
+```
+
+- **Sequence:** steps run one after another, in order.
+- **Selection:** the algorithm chooses a path depending on a condition (`IF`).
+- **Iteration:** a block of steps repeats while a condition holds (`WHILE`, `FOR`).
+
+<Bn>
+
+যেকোনো বড় algorithm-ও তিনটা গঠন দিয়েই তৈরি: **Sequence** (ধাপ পরপর চলে), **Selection** (শর্ত দেখে পথ বাছা, `IF`), আর **Iteration** (শর্ত সত্য থাকা পর্যন্ত ধাপ বারবার চলে, `WHILE` বা `FOR`)।
+
+</Bn>
+
+## Example 1: the largest of three numbers
+
+**Pseudo code:**
+
+```text
+START
+  READ a, b, c
+  SET max = a
+  IF b > max THEN
+    SET max = b
+  END IF
+  IF c > max THEN
+    SET max = c
+  END IF
+  PRINT max
+END
+```
+
+**The same algorithm in JavaScript:**
+
+```js
+function largest(a, b, c) {
+  let max = a;
+  if (b > max) max = b;
+  if (c > max) max = c;
+  return max;
+}
+console.log(largest(12, 45, 7));
+```
+
+Output:
+
+```text
+45
+```
+
+<Bn>
+
+আগে `a`-কে সবচেয়ে বড় ধরি। তারপর `b` বড় হলে বদলে নিই, তারপর `c` বড় হলে বদলে নিই। শেষে `max`-এই সবচেয়ে বড় সংখ্যা থাকে। Pseudo code আর JavaScript একই ধাপ, শুধু লেখার ধরন আলাদা।
+
+</Bn>
+
+## Example 2: the sum of 1 to n
+
+**Pseudo code:**
+
+```text
+START
+  READ n
+  SET total = 0
+  FOR i FROM 1 TO n
+    SET total = total + i
+  END FOR
+  PRINT total
+END
+```
+
+```js
+function sumTo(n) {
+  let total = 0;
+  for (let i = 1; i <= n; i++) {
+    total = total + i;
+  }
+  return total;
+}
+console.log(sumTo(5));
+```
+
+Output:
+
+```text
+15
+```
+
+## Checking an algorithm by hand: the trace table
+
+<Level level="intermediate" />
+
+Before you trust an algorithm, run it by hand on a small input and write down the value of each variable after every step. This table is called a **trace table** (or dry run). **Euclid's algorithm** for the greatest common divisor (GCD) is a good example.
+
+**Pseudo code:**
+
+```text
+START
+  READ a, b
+  WHILE b ≠ 0
+    SET remainder = a mod b
+    SET a = b
+    SET b = remainder
+  END WHILE
+  PRINT a
+END
+```
+
+**Trace for `a = 48`, `b = 18`:**
+
+| Round | remainder = a mod b | a | b |
+|---|---|---|---|
+| start | | 48 | 18 |
+| 1 | 48 mod 18 = 12 | 18 | 12 |
+| 2 | 18 mod 12 = 6 | 12 | 6 |
+| 3 | 12 mod 6 = 0 | 6 | 0 |
+
+`b` is now 0, so the loop stops and the answer is `a = 6`. Now check the table against a real program:
+
+```js
+function gcd(a, b) {
+  while (b !== 0) {
+    const remainder = a % b;
+    a = b;
+    b = remainder;
+    console.log(`a=${a}, b=${b}`);
+  }
+  return a;
+}
+console.log(gcd(48, 18));
+```
+
+Output:
+
+```text
+a=18, b=12
+a=12, b=6
+a=6, b=0
+6
+```
+
+The three printed lines are the three rows of the trace table, so the hand trace was correct.
+
+<Bn>
+
+**Trace table** (dry run) হলো algorithm-কে ছোট input দিয়ে হাতে চালিয়ে প্রতিটা ধাপের পরে প্রতিটা variable-এর মান লিখে রাখা। Program চালানোর আগেই ভুল ধরা যায়। এখানে `48` আর `18`-এর GCD বের করা হয়েছে: প্রতি রাউন্ডে `a` আর `b` বদলে শেষে `b = 0` হলে loop থামে, উত্তর `a = 6`। Program-এর output ঠিক তিনটা রাউন্ডের মান দেখিয়েছে।
+
+</Bn>
+
+## Comparing two algorithms
+
+Two algorithms can solve the same problem, yet one does far less work. Consider **searching** for a value in a list.
+
+- **Linear search** checks the items one by one from the start.
+- **Binary search** works on a **sorted** list. It looks at the middle item and throws away half the list each time.
+
+```js
+function linearSearch(list, target) {
+  let comparisons = 0;
+  for (let i = 0; i < list.length; i++) {
+    comparisons++;
+    if (list[i] === target) return { index: i, comparisons };
+  }
+  return { index: -1, comparisons };
+}
+
+function binarySearch(list, target) {
+  let low = 0, high = list.length - 1, comparisons = 0;
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    comparisons++;
+    if (list[mid] === target) return { index: mid, comparisons };
+    if (list[mid] < target) low = mid + 1;
+    else high = mid - 1;
+  }
+  return { index: -1, comparisons };
+}
+
+const marks = [3, 8, 15, 21, 27, 34, 42, 56];
+console.log(linearSearch(marks, 42));
+console.log(binarySearch(marks, 42));
+console.log(binarySearch(marks, 10));
+```
+
+Output:
+
+```text
+{ index: 6, comparisons: 7 }
+{ index: 6, comparisons: 3 }
+{ index: -1, comparisons: 3 }
+```
+
+Finding `42` takes 7 comparisons with linear search and only 3 with binary search. With 8 items the gap is small. With a million sorted items, linear search may need up to a million comparisons, while binary search needs about 20, because it halves the list each time.
+
+<Bn>
+
+একই সমস্যা দুটো algorithm-এ সমাধান করা যায়, কিন্তু একটায় কাজ অনেক কম লাগতে পারে। **Linear search** শুরু থেকে একটা একটা করে দেখে। **Binary search** sorted list-এর মাঝেরটা দেখে প্রতিবার অর্ধেক বাদ দেয়। ৮টা সংখ্যায় ফারাক ছোট (৭ বনাম ৩), কিন্তু দশ লাখ সংখ্যায় linear-এ প্রায় দশ লাখ, binary-তে প্রায় ২০টা comparison লাগে।
+
+</Bn>
+
+## Why correctness and finiteness need proof
+
+<Level level="advanced" />
+
+Passing a few examples does not prove an algorithm correct. Two ideas help you reason about it.
+
+- **Termination.** Find a quantity that strictly shrinks on every loop round and cannot go below a limit. In Euclid's algorithm, `b` is replaced by a remainder that is smaller than `b`, and it can never go below 0. So the loop must end.
+- **Loop invariant.** A statement that is true before the loop, stays true after every round, and, together with the stop condition, gives the result you want. In Euclid's algorithm, `gcd(a, b)` has the same value on every round, and when `b` is 0 the value is `a`.
+
+Also keep in mind that the **efficiency** of an algorithm is measured by how its work grows with the input size `n`, not by seconds on one machine. This is written with Big-O notation: linear search is `O(n)`, binary search is `O(log n)`, and the sum loop above is `O(n)`. You will meet this again in later courses.
+
+<Bn>
+
+কয়েকটা উদাহরণে চললেই algorithm সঠিক প্রমাণিত হয় না। **Termination** দেখাতে হয়: প্রতি রাউন্ডে এমন একটা মান ছোট হয় যা একটা সীমার নিচে যেতে পারে না (Euclid-এ `b`, ০-র নিচে যায় না), তাই loop থামবেই। **Loop invariant** হলো এমন একটা কথা যা loop-এর আগে, প্রতি রাউন্ডের পরে আর শেষে সত্য থাকে (Euclid-এ `gcd(a, b)`-র মান বদলায় না)। Efficiency মাপা হয় input `n` বাড়লে কাজ কত বাড়ে তা দিয়ে, যাকে Big-O বলে: linear search `O(n)`, binary search `O(log n)`।
+
+</Bn>
+
+## Lab
+
+**Setup:** Chrome, press `F12` (on Mac `Cmd + Option + J`), open **Console**. Or save code in a file and run it with `node file.js`.
+
+1. **Trace by hand.** Write a trace table for `largest(5, 9, 2)` with the columns `a`, `b`, `c`, `max`.
+
+   **Expected result:** `max` goes 5, then 9, and stays 9. The answer is `9`.
+
+2. **Run the first three programs** from this chapter in the Console.
+
+   **Expected output:** `45`, `15`, then the three `a=..., b=...` lines and `6`.
+
+3. **Write your own pseudo code** that reads a number and prints whether it is even or odd (hint: use `mod 2`). Then turn it into JavaScript and test it with `7` and `10`.
+
+   **Expected output:** `7` is odd and `10` is even.
+
+4. **Compare the searches.** Run the two search functions with the `marks` array and the target `3`.
+
+   **Expected output:** linear search finds it in 1 comparison. Binary search needs 3. The "faster" algorithm is not faster in every case. Think about why.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "An algorithm is a program" | An algorithm is the idea; a program is one way of writing it |
+| A step like "find a good value" | Every step must be definite and doable |
+| A `WHILE` loop whose condition never becomes false | Make sure something inside the loop moves it toward stopping |
+| Testing only the "normal" input | Also try the smallest, the largest and a case that does not exist (for example, searching for a missing item) |
+| Using binary search on an unsorted list | Binary search needs a **sorted** list |
+| Writing pseudo code in the syntax of one language | Keep it language-neutral and readable |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. An algorithm is best described as:
+   a) a computer program  b) a finite sequence of clear steps to solve a problem  c) a programming language  d) a type of hardware
+2. Which is **not** a characteristic of an algorithm?
+   a) finiteness  b) definiteness  c) ambiguity  d) effectiveness
+3. Pseudo code is:
+   a) machine code  b) code a computer runs directly  c) an informal, English-like description of an algorithm  d) a type of virus
+4. The three basic control structures are:
+   a) input, output, storage  b) sequence, selection, iteration  c) compile, link, load  d) read, write, delete
+5. Which keyword is normally used for a decision in pseudo code?
+   a) `IF`  b) `PRINT`  c) `START`  d) `READ`
+6. An algorithm must end after:
+   a) an infinite number of steps  b) a finite number of steps  c) exactly ten steps  d) one step
+7. A table of variable values after each step, made by running an algorithm by hand, is called:
+   a) a truth table  b) a trace table  c) a database table  d) a pivot table
+8. Binary search requires the list to be:
+   a) empty  b) sorted  c) reversed  d) numbers only
+9. For the algorithm `SET total = 0; FOR i FROM 1 TO 4: total = total + i`, the final value of `total` is:
+   a) 4  b) 6  c) 10  d) 24
+10. Which can be used to represent an algorithm?
+    a) pseudo code only  b) a flowchart only  c) a program only  d) pseudo code, a flowchart or a program
+
+## Review questions
+
+**Short**
+
+1. Define an algorithm.
+2. List the characteristics of a good algorithm.
+3. What is pseudo code? Why is it used?
+
+**Long**
+
+1. Explain the three basic control structures with a small example of each.
+2. Write pseudo code to find the largest of three numbers, and trace it for `12, 45, 7`.
+3. Distinguish between an algorithm and a program.
+4. Write pseudo code for the sum of the first `n` natural numbers, and trace it for `n = 4`.
+5. Compare linear search and binary search. When can binary search not be used?
+
+## Summary
+
+- An **algorithm** is a finite, ordered, definite list of steps that turns input into output.
+- A good algorithm has **input, output, definiteness, finiteness and effectiveness**.
+- **Pseudo code** describes an algorithm in plain, language-neutral statements, so you can focus on the logic.
+- Every algorithm is built from **sequence, selection and iteration**.
+- Check an algorithm with a **trace table** before you trust it.
+- Two algorithms for the same problem can differ greatly in how much work they do.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/algorithms-and-pseudo-code"
+  items={[
+    'I can define an algorithm and list its five characteristics',
+    'I can explain what pseudo code is and why we use it',
+    'I can name the three building blocks and give an example of each',
+    'I can write pseudo code for a small problem',
+    'I can make a trace table for an algorithm',
+    'I have run every code sample and completed the lab',
+  ]}
+/>

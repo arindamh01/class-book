@@ -7,6 +7,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 
 | Term | Meaning | বাংলা |
 |---|---|---|
+| Algorithm | A finite, ordered list of clear steps that solves a problem | সমস্যা সমাধানের সীমিত, পরপর সাজানো, পরিষ্কার ধাপ |
 | Application software | Software that helps a user do a specific task | user-এর নির্দিষ্ট কাজ করার software |
 | Call stack | The list of functions currently running | এখন চলা function-গুলোর তালিকা |
 | Database | An organised collection of related data | সম্পর্কিত data-র সাজানো সংগ্রহ |
@@ -22,6 +23,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Operating system | Software that manages hardware and runs programs | hardware আর program পরিচালনার software |
 | Package manager | A tool that installs and updates software, such as `apt` on Ubuntu | software install আর update করার tool |
 | Primary key | The column that uniquely identifies each row | প্রতিটা row আলাদা করে চেনার column |
+| Pseudo code | An informal, language-neutral, English-like description of an algorithm | algorithm-কে সহজ English বাক্যে লেখা |
 | Redundancy | The same data stored in more than one place | একই data অনেক জায়গায় থাকা |
 | Shell | A program that reads commands and runs programs | command পড়ে program চালায় |
 | Software | Programs and the data they use | program আর তার data |
@@ -29,4 +31,5 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | sudo | Runs one command with administrator rights | একটা command administrator-এর ক্ষমতায় চালায় |
 | System call | A program's request to the kernel | kernel-কে program-এর অনুরোধ |
 | Task (macrotask) | An ordinary queued callback such as a timer | সাধারণ callback, যেমন timer |
+| Trace table | A table of variable values after each step, made by running an algorithm by hand | হাতে চালিয়ে প্রতিটা ধাপের পরে variable-এর মান লেখার table |
 | WSL | Windows Subsystem for Linux: runs Linux inside Windows | Windows-এর ভেতরে Linux চালানোর feature |

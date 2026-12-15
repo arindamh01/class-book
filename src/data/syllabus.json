@@ -58,7 +58,8 @@
             "title": "Tips for Program Designing and Programming Aids"
           },
           {
-            "title": "Algorithms and Pseudo Code"
+            "title": "Algorithms and Pseudo Code",
+            "slug": "it-fundamentals/algorithms-and-pseudo-code"
           },
           {
             "title": "Flowcharts: Notations, Symbols, Rules and Design"

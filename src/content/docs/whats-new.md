@@ -5,6 +5,8 @@ description: What has been added to the book.
 
 ## 15 December 2026
 
+- New chapter: [Algorithms and Pseudo Code](/class-book/it-fundamentals/algorithms-and-pseudo-code/)
+
 - New: [Set Up Linux on Windows with WSL](/class-book/linux/set-up-wsl/), a step-by-step guide with every command explained, why WSL is used, what `wsl --install` does behind the scenes, and fixes for common install errors
 
 First version:
