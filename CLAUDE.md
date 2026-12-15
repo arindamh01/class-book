@@ -8,6 +8,7 @@ Anyone can read every file and the whole git history. Never add here:
 - trainer notes or raw source notes
 - student names, marks, contact details or any personal data
 - local file system paths
+- real names of students, usernames, computer names or any other identifying detail copied from a screenshot or message a student sent. When a real error or output is useful, copy the text but replace every identifying detail with a made-up one (for example `student@DESKTOP-AB12CD3`, `/home/student`, `meera`). Check this before every push.
 - university course codes or "Unit 3"-style labels
 
 Those belong in the private trainer repo, checked out next to this folder as `../class-book-trainer`.
