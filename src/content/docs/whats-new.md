@@ -5,6 +5,10 @@ description: What has been added to the book.
 
 ## 15 December 2026
 
+- New: [Set Up Linux on Windows with WSL](/class-book/linux/set-up-wsl/), a step-by-step guide with every command explained and fixes for common install errors
+
+First version:
+
 First version.
 
 - Contents for four subjects

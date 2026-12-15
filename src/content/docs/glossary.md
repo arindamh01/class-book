@@ -20,10 +20,13 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Microtask | A high-priority callback such as a Promise `.then` | বেশি priority-র callback |
 | Open source | Source code is public under a licence | source code সবার জন্য খোলা |
 | Operating system | Software that manages hardware and runs programs | hardware আর program পরিচালনার software |
+| Package manager | A tool that installs and updates software, such as `apt` on Ubuntu | software install আর update করার tool |
 | Primary key | The column that uniquely identifies each row | প্রতিটা row আলাদা করে চেনার column |
 | Redundancy | The same data stored in more than one place | একই data অনেক জায়গায় থাকা |
 | Shell | A program that reads commands and runs programs | command পড়ে program চালায় |
 | Software | Programs and the data they use | program আর তার data |
 | SQL | The language of relational databases | relational database-এর ভাষা |
+| sudo | Runs one command with administrator rights | একটা command administrator-এর ক্ষমতায় চালায় |
 | System call | A program's request to the kernel | kernel-কে program-এর অনুরোধ |
 | Task (macrotask) | An ordinary queued callback such as a timer | সাধারণ callback, যেমন timer |
+| WSL | Windows Subsystem for Linux: runs Linux inside Windows | Windows-এর ভেতরে Linux চালানোর feature |

@@ -55,6 +55,8 @@ The book is generic technical knowledge, not a course. The topic list follows th
 12. Summary
 13. `<Checklist id="<subject>/<chapter>" items={[...]} />`
 
+Setup guides (for example WSL) are not chapters: they may skip the practice and review questions, but keep the `<Bn>` boxes, the checklist and real-life explanations of every command.
+
 ## Rules that keep the build and the site working
 - **Run every code sample** and paste the real output. Linux commands: test in an Ubuntu container (`docker run --rm ubuntu:26.04`); SQL: MySQL 8.4 container; JavaScript: Node. If something could not be run, tell the user.
 - Internal links are absolute and include the base: `/class-book/linux/introduction-to-linux/`.

@@ -1,0 +1,325 @@
+---
+title: Set Up Linux on Windows with WSL
+description: A step-by-step guide to installing Ubuntu on Windows with WSL, what each command does, and how to fix the common errors.
+---
+import { Steps } from '@astrojs/starlight/components';
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You do not need a Linux laptop to learn Linux. Windows can run a real Ubuntu inside it, and the feature that does this is called WSL. This guide takes you from nothing to a working Ubuntu terminal, explains every command you type, and shows what to do when the installation goes wrong.
+
+## What is WSL?
+
+**WSL (Windows Subsystem for Linux)** lets Windows run a real Linux distribution, such as Ubuntu, side by side with Windows, without a separate virtual machine to manage and without dual booting. Current WSL (called **WSL 2**) runs a real Linux kernel in a lightweight virtual machine that Windows manages for you.
+
+<Bn>
+
+**WSL** হলো Windows-এর ভেতরে আসল Linux (যেমন Ubuntu) চালানোর feature। আলাদা computer, আলাদা partition বা VirtualBox লাগে না। বাড়ির উপমা: Windows হলো তোমার বাড়ি, আর Ubuntu হলো সেই বাড়ির ভেতরে একটা guest room যেখানে আলাদা নিয়মে কাজ চলে।
+
+</Bn>
+
+<Explain>
+
+"WSL lets me run a real Ubuntu terminal inside Windows. I use it so I can practise Linux commands on my own laptop without installing a second operating system."
+
+</Explain>
+
+## Before you start
+
+| You need | How to check |
+|---|---|
+| Windows 11, or Windows 10 version 2004 (build 19041) or newer | Press `Win + R`, type `winver`, press Enter |
+| A 64-bit PC with **virtualization** enabled | Press `Ctrl + Shift + Esc`, open **Performance**, then **CPU**: it should say *Virtualization: Enabled* |
+| Administrator rights on the laptop | You can open PowerShell with **Run as administrator** |
+| An internet connection and a few GB of free disk space | The download is large |
+
+If virtualization says **Disabled**, it must be switched on in the BIOS/UEFI settings (often called *Intel VT-x*, *Intel Virtualization Technology* or *SVM Mode* on AMD). The key to open BIOS differs per laptop brand, so search for your model.
+
+<Bn>
+
+Installation-এর আগে তিনটা জিনিস দেখো: Windows-এর version নতুন কিনা (`winver`), Task Manager-এ **Virtualization: Enabled** আছে কিনা, আর তুমি administrator কিনা। Virtualization বন্ধ থাকলে BIOS-এ গিয়ে চালু করতে হয়। এটাই সবচেয়ে বেশি দেখা install-সমস্যার কারণ।
+
+</Bn>
+
+## Install, step by step
+
+<Steps>
+
+1. **Open PowerShell as administrator.**
+   Click Start, type `PowerShell`, right-click **Windows PowerShell** and choose **Run as administrator**. Click **Yes** if Windows asks for permission.
+
+   You are in PowerShell when the prompt looks like `PS C:\Users\yourname>`.
+
+2. **Install WSL and Ubuntu.**
+
+   ```powershell
+   wsl --install
+   ```
+
+   This turns on the Windows features WSL needs, downloads the Linux kernel and installs **Ubuntu**, the default distribution. It can take several minutes. Do not close the window.
+
+3. **Restart the laptop** when it asks you to. The installation continues after the restart.
+
+4. **Let Ubuntu finish setting itself up.**
+   After the restart an **Ubuntu** window opens by itself and shows `Installing, this may take a few minutes...`. Wait. If it does not open, click Start, type `Ubuntu` and open it.
+
+5. **Create your Linux username and password.**
+   Ubuntu asks:
+
+   ```text
+   Create a default Unix user account:
+   New password:
+   Retype new password:
+   ```
+
+   Read the rules below before you type.
+
+6. **Check that it works.** At the Ubuntu prompt type:
+
+   ```bash
+   whoami
+   pwd
+   uname -r
+   ```
+
+7. **Update Ubuntu** (this asks for the password you just created):
+
+   ```bash
+   sudo apt update
+   sudo apt upgrade -y
+   ```
+
+</Steps>
+
+### The username and password rules
+
+| Rule | Example |
+|---|---|
+| The username must start with a **lowercase letter** or underscore | `paulami`, `student1`, `_ravi` |
+| Only **lowercase letters, digits, underscores and dashes**. No capital letters, no spaces, no dots | `Paulami` and `Ravi Kumar` are rejected |
+| The password is **invisible while you type**: no letters, no dots, no stars. This is normal | Type it and press Enter |
+| This Linux password is **separate from your Windows password** | Choose something you will remember |
+
+If the username is rejected, Ubuntu prints `Invalid username` and asks again. Simply type a valid one. Do not forget the password: `sudo` asks for it.
+
+<Bn>
+
+Username শুরু হবে **ছোট হাতের অক্ষর** দিয়ে, আর ভেতরে থাকবে শুধু ছোট হাতের অক্ষর, সংখ্যা, `_` আর `-`। বড় হাতের অক্ষর বা space দিলে `Invalid username` আসবে, তখন আবার লেখো। Password লেখার সময় screen-এ কিছুই দেখা যায় না, এটা ঠিক আছে। এই password Windows-এর password থেকে আলাদা, আর পরে `sudo` চালালে এটাই লাগবে।
+
+</Bn>
+
+### What you should see
+
+After step 6, the Ubuntu window shows a prompt like this:
+
+```text
+student@DESKTOP-AB12CD3:~$
+```
+
+That prompt is **how you know you are in Linux**: `username@computer-name:folder$`. The `~` means your Linux **home folder**. Now check the installation from PowerShell:
+
+```powershell
+wsl -l -v
+```
+
+```text
+  NAME      STATE           VERSION
+* Ubuntu    Running         2
+```
+
+`VERSION 2` means WSL 2. The `*` marks your default distribution.
+
+## Every command, what it does and when you use it
+
+Two different windows are involved. Commands in the first table go into **PowerShell** (prompt `PS C:\...>`). Commands in the second go into **Ubuntu** (prompt `name@DESKTOP...:~$`).
+
+### In PowerShell (managing WSL)
+
+| Command | What it does | Real-life use |
+|---|---|---|
+| `wsl --install` | Installs WSL and Ubuntu | Setting up a new laptop for class, once |
+| `wsl --list --online` | Lists distributions you can install | Choosing a different distribution, such as Debian |
+| `wsl --install -d Ubuntu` | Installs a named distribution | Reinstalling Ubuntu after an error |
+| `wsl -l -v` | Shows installed distributions, their state and WSL version | Checking whether Ubuntu is installed and running |
+| `wsl --update` | Updates the WSL itself | Fixing odd errors after a Windows update |
+| `wsl` | Opens your default distribution in this window | A quick way into Linux without the Start menu |
+| `wsl --shutdown` | Stops every running Linux instance | Restarting WSL when it is stuck, like switching a device off and on |
+| `wsl --unregister Ubuntu` | **Deletes** that distribution and **all its files** | A factory reset. Copy your work out first, there is no undo |
+
+<Bn>
+
+PowerShell-এর command দিয়ে WSL নিজেকে পরিচালনা করা হয়, Linux-এর ভেতরের কাজ নয়। `wsl --install` একবারই লাগে। `wsl --shutdown` হলো "বন্ধ করে আবার চালু করা", কিছু আটকে গেলে কাজে লাগে। `wsl --unregister` সব মুছে ফেলে, তাই আগে নিজের file সরিয়ে রাখবে।
+
+</Bn>
+
+### In Ubuntu (using Linux)
+
+| Command | What it does | Real-life use |
+|---|---|---|
+| `whoami` | Prints your username | Checking which user you are before changing anything |
+| `pwd` | Prints the folder you are in | When you are lost in the file system |
+| `uname -r` | Prints the kernel version | Telling support or a teacher which kernel you run |
+| `cd ~` | Goes to your Linux home folder | Returning to a safe starting point |
+| `ls` | Lists files in the current folder | Seeing what is here |
+| `sudo` (before a command) | Runs that one command with administrator power | Installing software. Like borrowing the manager's key for one job |
+| `sudo apt update` | Refreshes the list of available software and versions | Like checking the shop's latest catalogue before you buy |
+| `sudo apt upgrade -y` | Installs the newer versions it found (`-y` answers "yes" for you) | Applying security fixes, like updating apps on your phone |
+| `exit` | Closes the Ubuntu session | Finishing work |
+
+<Bn>
+
+`sudo` মানে ওই একটা command administrator-এর ক্ষমতায় চলবে, তাই সতর্ক থাকবে। `apt update` শুধু তালিকা নতুন করে আনে, আসলে কিছু install করে না। `apt upgrade` সেই তালিকা দেখে নতুন version বসায়। দোকানের উপমা: আগে catalogue দেখো (update), তারপর কেনো (upgrade)।
+
+</Bn>
+
+## Daily use
+
+- **Open Ubuntu:** Start menu, type `Ubuntu`. Or open **Windows Terminal** and pick Ubuntu, or type `wsl` in PowerShell.
+- **Stay in your home folder.** If your prompt shows `/mnt/c/Users/...`, you are inside your Windows files. Practise in the Linux home folder instead:
+
+  ```bash
+  cd ~
+  pwd
+  ```
+
+  ```text
+  /home/student
+  ```
+
+  Linux works faster and handles file permissions correctly there.
+- **Know which window you are in.** `PS C:\>` is PowerShell and does not understand Linux commands such as `uname`, `ls -a` or `grep`. `student@DESKTOP:~$` is Linux.
+
+<Bn>
+
+খুব সাধারণ ভুল: Linux command PowerShell-এ চালানো। তখন `uname : The term 'uname' is not recognized` আসে। প্রম্পটের শুরুতে `PS C:\` থাকলে তুমি PowerShell-এ আছ, Linux-এ নয়। Prompt-এ `/mnt/c/...` দেখলে তুমি Windows-এর folder-এ আছ। Practice করার জন্য `cd ~` দিয়ে Linux home-এ যাও।
+
+</Bn>
+
+## Troubleshooting
+
+```mermaid
+flowchart TD
+    A[Something went wrong] --> B{What do you see?}
+    B -->|Press any key to continue, window closes, error 0x8037...| C[Fix A: enable features and virtualization]
+    B -->|Invalid username| D[Fix B: lowercase username]
+    B -->|Ubuntu opens but never asked for a username| E[Fix C: create a user]
+    B -->|uname is not recognized| F[Fix D: wrong window]
+    B -->|wsl --install prints help text| G[Fix E: older Windows or missing WSL]
+```
+
+### Fix A: "Press any key to continue", then the window closes
+
+A student saw this:
+
+```text
+Installing, this may take a few minutes...
+WslRegisterDistribution failed with error: 0x80370114
+Error: 0x80370114 The operation could not be started because a required feature is not installed.
+Press any key to continue...
+```
+
+It means Ubuntu could not start because a **Windows feature or virtualization is off**, so WSL never reached the username step. Microsoft's troubleshooting guide gives this fix for the same family of errors (`0x80370102` and similar). Work through it in order and test Ubuntu after each step.
+
+1. **Turn virtualization on in BIOS/UEFI** (see "Before you start"). Confirm Task Manager shows *Virtualization: Enabled*.
+2. **Enable the two Windows features.** In PowerShell as administrator:
+
+   ```powershell
+   dism.exe /online /enable-feature /featurename:Microsoft-Windows-Subsystem-Linux /all /norestart
+   dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart
+   ```
+
+   Then **restart the laptop**.
+3. **Update WSL and set the default version:**
+
+   ```powershell
+   wsl --update
+   wsl --set-default-version 2
+   ```
+
+4. **Check the hypervisor is not switched off:**
+
+   ```powershell
+   bcdedit /enum | findstr -i hypervisorlaunchtype
+   ```
+
+   If it shows `Off`, turn it on, restart, and try again:
+
+   ```powershell
+   bcdedit /set hypervisorlaunchtype Auto
+   ```
+
+5. **Install Ubuntu again** and open it:
+
+   ```powershell
+   wsl --install -d Ubuntu
+   ```
+
+6. **Check other virtualization software.** Old VirtualBox or VMware versions can clash with WSL 2. Update them, or turn them off.
+7. **Still failing?** The laptop may be too old (WSL 2 needs a CPU with second-level address translation, SLAT), or it may be managed by a school or company that blocks virtualization. Use the browser option instead: the [Killercoda Ubuntu playground](https://killercoda.com/playgrounds/scenario/ubuntu) needs no installation and works for every exercise in this book.
+
+<Bn>
+
+`0x80370114` বলছে: "একটা দরকারি feature install করা নেই"। সাধারণত কারণ BIOS-এ virtualization বন্ধ, অথবা **Virtual Machine Platform** feature চালু নেই। উপরের ধাপগুলো ক্রমে করো: BIOS, তারপর দুটো feature আর restart, তারপর `wsl --update`। Laptop পুরোনো বা college-এর locked হলে Killercoda ব্যবহার করো, সেটা browser-এই চলে।
+
+</Bn>
+
+I could not reproduce this error on a Windows machine, so the steps above follow Microsoft's troubleshooting guidance. If a student is still stuck after step 6, note the exact error code and Windows version, and use Killercoda for that class.
+
+### Fix B: "Invalid username"
+
+Ubuntu rejected a name such as `Paulami`. Type it again in lowercase: `paulami`. This is not an installation failure, only a prompt asking again.
+
+### Fix C: Ubuntu opens but never asked for a username
+
+Without a username you are logged in as `root`, the all-powerful administrator. Create a normal user instead (replace `student` with your name):
+
+```bash
+adduser student
+```
+
+Give it permission to use `sudo`, then make it the default login:
+
+```bash
+usermod -aG sudo student
+printf '[user]\ndefault=student\n' | sudo tee -a /etc/wsl.conf
+```
+
+Back in PowerShell run `wsl --shutdown`, then open Ubuntu again. The prompt should now show `student@...`.
+
+### Fix D: `uname` or `ls -a` fails in PowerShell
+
+This is the wrong window, as explained in "Daily use". Open **Ubuntu** from the Start menu, or type `wsl` in PowerShell, and run the command there.
+
+### Fix E: `wsl --install` only prints help text
+
+Your Windows is too old or WSL is missing. See what is available, then name the distribution yourself:
+
+```powershell
+wsl --list --online
+wsl --install -d Ubuntu
+```
+
+If the download hangs at 0.0%, try `wsl --install --web-download -d Ubuntu`. If your Windows is older than version 2004, update Windows first.
+
+### Forgot the Linux password
+
+In PowerShell run `wsl -u root`, then in the Ubuntu window type `passwd yourusername` and choose a new password. Type `exit` when you are done.
+
+## Checklist
+
+<Checklist
+  id="linux/set-up-wsl"
+  items={[
+    'I checked that virtualization is enabled',
+    'I installed WSL with wsl --install and restarted',
+    'I created a lowercase username and a password I remember',
+    'I can tell PowerShell and Ubuntu apart by the prompt',
+    'whoami, pwd and uname -r work in Ubuntu',
+    'I ran sudo apt update and sudo apt upgrade -y',
+    'wsl -l -v shows Ubuntu with VERSION 2',
+  ]}
+/>

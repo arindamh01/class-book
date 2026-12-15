@@ -151,6 +151,15 @@
     "blurb": "The kernel, the shell, permissions, processes and Bash scripting.",
     "units": [
       {
+        "title": "Setup and Practice",
+        "topics": [
+          {
+            "title": "Set Up Linux on Windows with WSL",
+            "slug": "linux/set-up-wsl"
+          }
+        ]
+      },
+      {
         "title": "Linux System, Basics and Basic Bash Commands",
         "topics": [
           {
