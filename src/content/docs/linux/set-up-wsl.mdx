@@ -28,6 +28,47 @@ You do not need a Linux laptop to learn Linux. Windows can run a real Ubuntu ins
 
 </Explain>
 
+## Why we use WSL
+
+You have four realistic ways to get Linux on a Windows laptop. WSL is the best fit for a class because every student ends up with the **same Ubuntu** the teacher demonstrates, and it needs no extra setup beyond one command.
+
+| Option | What it is | Good | Not so good |
+|---|---|---|---|
+| **WSL 2** (this guide) | Real Ubuntu inside Windows | Starts in seconds, light on RAM, free, shares files with Windows | Needs virtualization and a modern Windows |
+| **Virtual machine** (VirtualBox, VMware) | A whole second computer in a window | Full desktop, good for studying boot and the kernel | Heavy on RAM and disk, slow to start |
+| **Dual boot** | Windows and Linux installed side by side | Full speed | Risky to set up, and you must restart to switch |
+| **Browser lab** ([Killercoda](https://killercoda.com/playgrounds/scenario/ubuntu)) | A Linux terminal on a website | Nothing to install, a perfect backup | Needs internet; the session is temporary |
+
+<Bn>
+
+Windows laptop-এ Linux পাওয়ার চারটা পথ আছে। **WSL** সবচেয়ে সহজ: এক command-এ আসল Ubuntu পাওয়া যায়, কয়েক সেকেন্ডে চালু হয়, RAM কম নেয়, আর সব student-এর একই Ubuntu থাকে, তাই class-এ আমি যা দেখাই তোমার screen-এও হুবহু তাই হবে। Virtual machine ভারী, dual boot ঝুঁকির, আর Killercoda হলো backup যখন install হচ্ছে না।
+
+</Bn>
+
+### What `wsl --install` actually does
+
+One command, but several things happen behind it:
+
+```mermaid
+flowchart TD
+    A[wsl --install] --> B[Turn on the Windows features WSL needs]
+    B --> C[Download the WSL package and Linux kernel]
+    C --> D[Download Ubuntu]
+    D --> E[Ask you to restart]
+    E --> F[After the restart: Ubuntu sets itself up and asks for a username and password]
+```
+
+1. **It enables two Windows features:** *Windows Subsystem for Linux* and *Virtual Machine Platform*. WSL 2 runs Linux in a small, lightweight virtual machine, and Virtual Machine Platform is the part of Windows that can do that. This is also why **virtualization must be enabled** and why a missing feature gives the `0x8037...` errors.
+2. **It downloads the Linux kernel** that WSL 2 uses. Yes, a real one, the same kind of kernel you study in this subject.
+3. **It downloads and installs Ubuntu**, the distribution.
+4. **It asks you to restart**, because Windows only switches such features on while it starts up. Until you restart, Ubuntu cannot run.
+
+<Bn>
+
+`wsl --install` একটা command, কিন্তু ভেতরে চারটা কাজ হয়: (১) Windows-এর দুটো feature চালু করে (*Windows Subsystem for Linux* আর *Virtual Machine Platform*), (২) Linux kernel download করে, (৩) Ubuntu download ও install করে, (৪) restart করতে বলে। **Restart কেন:** Windows এই feature-গুলো শুধু চালু হওয়ার সময় load করে, তাই restart না করলে Ubuntu চলে না। WSL 2 একটা ছোট virtual machine-এ Linux চালায়, তাই BIOS-এ virtualization চালু থাকতে হয়।
+
+</Bn>
+
 ## Before you start
 
 | You need | How to check |
@@ -62,10 +103,31 @@ Installation-এর আগে তিনটা জিনিস দেখো: Wind
 
    This turns on the Windows features WSL needs, downloads the Linux kernel and installs **Ubuntu**, the default distribution. It can take several minutes. Do not close the window.
 
+   A successful first run looks like this:
+
+   ```text
+   PS C:\Users\yourname> wsl --install
+   The requested operation requires elevation.
+
+   Deployment Image Servicing and Management tool
+   Version: 10.0.22000.653
+
+   Image Version: 10.0.22000.2538
+
+   Enabling feature(s)
+   [==========================100.0%==========================]
+   The operation completed successfully.
+   The requested operation is successful. Changes will not be effective until the system is rebooted.
+   ```
+
+   - `The requested operation requires elevation` appears when PowerShell was not opened as administrator. Windows then asks permission (click **Yes**) and continues. Opening PowerShell as administrator from the start avoids the message.
+   - `Enabling feature(s)` is the step that switches on the two Windows features.
+   - **`Changes will not be effective until the system is rebooted` means you must restart now.** If you skip the restart, Ubuntu will fail with `Press any key to continue`.
+
 3. **Restart the laptop** when it asks you to. The installation continues after the restart.
 
 4. **Let Ubuntu finish setting itself up.**
-   After the restart an **Ubuntu** window opens by itself and shows `Installing, this may take a few minutes...`. Wait. If it does not open, click Start, type `Ubuntu` and open it.
+   After the restart an **Ubuntu** window opens by itself and shows `Installing, this may take a few minutes...`. Wait, and do not press any key. If it does not open, click Start, type `Ubuntu` and open it. If Ubuntu is not in the list, open PowerShell as administrator and run `wsl --install -d Ubuntu`.
 
 5. **Create your Linux username and password.**
    Ubuntu asks:
