@@ -8,7 +8,7 @@ Anyone can read every file and the whole git history. Never add here:
 - trainer notes or raw source notes
 - student names, marks, contact details or any personal data
 - local file system paths
-- subject or course codes (for example BVWT102) or "Unit III"-style labels
+- university course codes or "Unit 3"-style labels
 
 Those belong in the private trainer repo, checked out next to this folder as `../class-book-trainer`.
 
