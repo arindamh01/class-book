@@ -11,12 +11,15 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Application software | Software that helps a user do a specific task | user-এর নির্দিষ্ট কাজ করার software |
 | Argument | The thing a command works on, such as a file or folder name | command যার ওপর কাজ করে, যেমন file-এর নাম |
 | Call stack | The list of functions currently running | এখন চলা function-গুলোর তালিকা |
+| Connector | A small circle that joins separate parts of a flowchart | flowchart-এর দুই অংশ জোড়ার ছোট বৃত্ত |
 | Database | An organised collection of related data | সম্পর্কিত data-র সাজানো সংগ্রহ |
 | DBMS | Software that creates and manages a database | database পরিচালনার software |
+| Decision | A diamond symbol that asks a question with two or more outcomes | হ্যাঁ/না প্রশ্নের diamond চিহ্ন |
 | Device driver | Software that lets the OS control a device | OS-কে device চালাতে শেখায় |
 | Distribution (distro) | A complete OS built around the Linux kernel | Linux kernel দিয়ে বানানো পুরো OS |
 | Event loop | The cycle that decides which queued code runs next | কোন কাজ কখন চলবে সেই চক্র |
 | Firmware | Software stored permanently inside a hardware chip | hardware-এর chip-এ রাখা software |
+| Flowchart | A diagram that shows an algorithm as standard symbols joined by arrows | symbol আর তীর দিয়ে আঁকা algorithm-এর ছবি |
 | Hardware | The physical parts of a computer | যে অংশ ছোঁয়া যায় |
 | Kernel | The core of an OS; manages CPU, memory (মেমরি), files and devices | OS-এর মূল অংশ |
 | Microtask | A high-priority callback such as a Promise `.then` | বেশি priority-র callback |
@@ -33,5 +36,6 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | sudo | Runs one command with administrator rights | একটা command administrator-এর ক্ষমতায় চালায় |
 | System call | A program's request to the kernel | kernel-কে program-এর অনুরোধ |
 | Task (macrotask) | An ordinary queued callback such as a timer | সাধারণ callback, যেমন timer |
+| Terminator | The oval symbol that marks the Start or End of a flowchart | flowchart-এর শুরু বা শেষের oval চিহ্ন |
 | Trace table | A table of variable values after each step, made by running an algorithm by hand | হাতে চালিয়ে প্রতিটা ধাপের পরে variable-এর মান লেখার table |
 | WSL | Windows Subsystem for Linux: runs Linux inside Windows | Windows-এর ভেতরে Linux চালানোর feature |

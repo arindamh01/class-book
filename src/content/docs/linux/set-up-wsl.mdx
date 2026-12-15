@@ -161,8 +161,8 @@ Installation-এর আগে তিনটা জিনিস দেখো: Wind
 
 | Rule | Example |
 |---|---|
-| The username must start with a **lowercase letter** or underscore | `paulami`, `student1`, `_ravi` |
-| Only **lowercase letters, digits, underscores and dashes**. No capital letters, no spaces, no dots | `Paulami` and `Ravi Kumar` are rejected |
+| The username must start with a **lowercase letter** or underscore | `meera`, `student1`, `_ravi` |
+| Only **lowercase letters, digits, underscores and dashes**. No capital letters, no spaces, no dots | `Meera` and `Ravi Kumar` are rejected |
 | The password is **invisible while you type**: no letters, no dots, no stars. This is normal | Type it and press Enter |
 | This Linux password is **separate from your Windows password** | Choose something you will remember |
 
@@ -295,6 +295,7 @@ flowchart TD
     B -->|Ubuntu opens but never asked for a username| E[Fix C: create a user]
     B -->|uname is not recognized| F[Fix D: wrong window]
     B -->|wsl --install prints help text| G[Fix E: older Windows or missing WSL]
+    B -->|mkdir: Permission denied| H[Fix F: you are in a Windows system folder]
 ```
 
 ### Fix A: "Press any key to continue", then the window closes
@@ -357,7 +358,7 @@ I could not reproduce this error on a Windows machine, so the steps above follow
 
 ### Fix B: "Invalid username"
 
-Ubuntu rejected a name such as `Paulami`. Type it again in lowercase: `paulami`. This is not an installation failure, only a prompt asking again.
+Ubuntu rejected a name such as `Meera`. Type it again in lowercase: `meera`. This is not an installation failure, only a prompt asking again.
 
 ### Fix C: Ubuntu opens but never asked for a username
 
@@ -390,6 +391,46 @@ wsl --install -d Ubuntu
 ```
 
 If the download hangs at 0.0%, try `wsl --install --web-download -d Ubuntu`. If your Windows is older than version 2004, update Windows first.
+
+### Fix F: `mkdir: Permission denied`
+
+A student opened Ubuntu and typed `mkdir SD`:
+
+```text
+student@DESKTOP-AB12CD3:/mnt/c/Windows/system32$ mkdir SD
+mkdir: Permission denied
+```
+
+Read the prompt first. The part after the colon, `/mnt/c/Windows/system32`, is the folder you are in. It is the **Windows system folder**, seen from inside Linux. (`/mnt/c` is your Windows `C:` drive.) WSL opened there because PowerShell was already in `C:\Windows\system32` when you typed `wsl`.
+
+Two things make the command fail:
+
+1. Your Linux user is an ordinary user. It is **not allowed to create things inside a protected folder** that belongs to the system. `Permission denied` is Linux saying "you do not have the right to do that here".
+2. Even with `sudo` you should not create your own files in `system32`. Windows depends on that folder, and your work does not belong there.
+
+The fix is to go to your own **home folder**, where you are always allowed to create things:
+
+```bash
+cd ~
+pwd
+mkdir SD
+ls
+```
+
+```text
+/home/student
+SD
+```
+
+Here `cd ~` means "go home" (`~` is the shortcut for your home folder), `pwd` prints where you are now, `mkdir SD` creates the folder, and `ls` lists it. Check the prompt after `cd ~`: it should now end in `~$`.
+
+**To avoid this next time,** open Ubuntu from the Start menu (it starts in your home folder), or in PowerShell first run `cd ~` (this goes to your Windows user folder), then `wsl`. In Ubuntu, do your practice in `~`.
+
+<Bn>
+
+Prompt-এর কোলনের পরের অংশটা পড়ো: `/mnt/c/Windows/system32`। এটা Windows-এর **system folder**, Linux-এর ভেতর থেকে দেখা। তুমি সাধারণ user, তাই সুরক্ষিত folder-এ কিছু বানাতে পারো না, তাই `Permission denied`। `sudo` দিয়েও এখানে নিজের file রাখা উচিত নয়, কারণ Windows এই folder-এর ওপর নির্ভর করে। সমাধান: `cd ~` দিয়ে নিজের **home folder**-এ যাও, তারপর `mkdir SD`। Home-এ তুমি সবসময় folder বানাতে পারো।
+
+</Bn>
 
 ### Forgot the Linux password
 

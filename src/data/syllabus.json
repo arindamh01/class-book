@@ -62,7 +62,8 @@
             "slug": "it-fundamentals/algorithms-and-pseudo-code"
           },
           {
-            "title": "Flowcharts: Notations, Symbols, Rules and Design"
+            "title": "Flowcharts: Notations, Symbols, Rules and Design",
+            "slug": "it-fundamentals/flowcharts"
           },
           {
             "title": "Compiler & Interpreter, Linking and Loading"

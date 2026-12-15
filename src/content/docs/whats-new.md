@@ -5,7 +5,8 @@ description: What has been added to the book.
 
 ## 15 December 2026
 
-- Linux Class 1: new section [Reading a command](/class-book/linux/introduction-to-linux/#reading-a-command-command-option-argument) explaining options and flags (what `-s`, `-a`, `-d` and `-D` mean and how to look them up); the WSL guide now explains every option it uses
+- New chapter: [Flowcharts: Notations, Symbols, Rules and Design](/class-book/it-fundamentals/flowcharts/)
+- Linux Class 1: new section [Reading a command](/class-book/linux/introduction-to-linux/#reading-a-command-command-option-argument) explaining options and flags (what `-s`, `-a`, `-d` and `-D` mean and how to look them up); the WSL guide now explains every option it uses and fixes `mkdir: Permission denied`
 - New chapter: [Algorithms and Pseudo Code](/class-book/it-fundamentals/algorithms-and-pseudo-code/)
 
 - New: [Set Up Linux on Windows with WSL](/class-book/linux/set-up-wsl/), a step-by-step guide with every command explained, why WSL is used, what `wsl --install` does behind the scenes, and fixes for common install errors

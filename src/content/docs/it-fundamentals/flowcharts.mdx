@@ -1,0 +1,389 @@
+---
+title: "Flowcharts: Notations, Symbols, Rules and Design"
+description: What a flowchart is, the standard symbols, the rules for drawing one, and how to design and read flowcharts for sequence, decision and loop.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A map shows a route better than a paragraph of directions. A **flowchart** does the same for an algorithm: it draws the steps as shapes joined by arrows, so you can *see* where the process starts, where it decides, where it repeats and where it ends.
+
+## What is a flowchart?
+
+A **flowchart** is a diagram that represents an algorithm or process as a set of standard symbols connected by arrows. Each symbol stands for one kind of step, and the arrows show the order in which the steps happen.
+
+Flowcharts are used to plan a program before writing it, to explain logic to other people, and to find mistakes in the logic early. Together with pseudo code, a flowchart is one of the two usual ways to write an algorithm *before* coding it. Pseudo code uses words; a flowchart uses pictures.
+
+<Bn>
+
+**Flowchart** হলো algorithm বা process-কে standard চিহ্ন (symbol) আর তীর (arrow) দিয়ে আঁকা ছবি। প্রতিটা symbol একটা ধরনের ধাপ বোঝায়, আর তীর দেখায় কোনটার পর কোনটা। Program লেখার আগে পরিকল্পনা করতে, অন্যকে logic বোঝাতে, আর logic-এর ভুল আগেই ধরতে এটা কাজে লাগে। Pseudo code শব্দে লেখে, flowchart ছবিতে।
+
+</Bn>
+
+<Explain>
+
+"A flowchart is a picture of an algorithm. Each shape is one kind of step and the arrows show the order. I draw one before I code, because it shows me where the decisions and the loops are, and mistakes in the logic are easy to spot on a diagram."
+
+</Explain>
+
+**Analogy.** An ATM screen flow: insert card, enter PIN, is the PIN correct? If yes, show the menu; if no, ask again. You already think in flowcharts when you follow signs at a railway station.
+
+<Bn>
+
+ATM-এ কার্ড ঢোকানো, PIN দেওয়া, "PIN ঠিক?" দেখা, ঠিক হলে menu, ভুল হলে আবার চাওয়া, এটাই একটা flowchart। রেলস্টেশনে দিকচিহ্ন দেখে চলাও আসলে flowchart পড়া।
+
+</Bn>
+
+## Standard symbols
+
+Each shape has one meaning, so anyone can read your chart. The common set follows the ISO 5807 standard.
+
+| Symbol | Name | Used for | Example text |
+|---|---|---|---|
+| Oval (rounded) | **Terminator** | The **start** and the **end** | `Start`, `End` |
+| Rectangle | **Process** | A calculation or an assignment | `total = total + i` |
+| Parallelogram | **Input / Output** | Reading data in or showing a result | `Read n`, `Print total` |
+| Diamond | **Decision** | A question with two (or more) ways out, usually Yes and No | `n > 0 ?` |
+| Arrow | **Flow line** | The direction and order of the steps | |
+| Small circle | **Connector** | Joins parts of a chart, to avoid long crossing lines | `A` |
+| Rectangle with double side bars | **Predefined process** | A step defined elsewhere, such as a function | `Sort the list` |
+
+Here are the main symbols as they are drawn:
+
+```mermaid
+flowchart LR
+    T([Terminator: Start / End])
+    P[Process: total = total + i]
+    IO[/Input or Output: Read n/]
+    D{"Decision: n > 0 ?"}
+    C((A))
+    S[[Predefined process: sort the list]]
+    T --> P --> IO --> D
+    D -->|Yes| C
+    D -->|No| S
+```
+
+<Bn>
+
+প্রতিটা আকৃতির একটাই মানে, তাই যে কেউ chart পড়তে পারে। **Oval** (terminator) শুরু ও শেষ, **rectangle** (process) হিসাব বা মান বসানো, **parallelogram** input ও output, **diamond** হ্যাঁ/না প্রশ্ন (decision), **তীর** (flow line) ক্রম, **ছোট বৃত্ত** (connector) chart-এর দুই অংশ জোড়া, আর **দুই পাশে দাগওয়ালা rectangle** অন্য জায়গায় সংজ্ঞায়িত ধাপ (যেমন function)।
+
+</Bn>
+
+*Note:* the diagrams in this book are drawn with Mermaid, which follows these shapes closely. On paper, draw the shapes yourself with a ruler.
+
+## Rules for drawing a flowchart
+
+1. **One Start and at least one End.** Every chart begins at a single Start oval.
+2. **Flow runs top to bottom, left to right**, with arrows showing direction.
+3. **Every symbol has the right shape** and short, clear text inside it.
+4. **A decision has one way in and two ways out**, and each way out is labelled (`Yes` and `No`).
+5. **Every path must end.** No arrow may lead nowhere, and no loop may run forever.
+6. **Arrows should not cross.** Use a connector if lines would otherwise tangle.
+7. **Keep it simple.** One idea per symbol. If a chart is too big for one page, split it with connectors or predefined processes.
+
+<Bn>
+
+নিয়মগুলো: (১) একটাই Start, অন্তত একটা End। (২) প্রবাহ ওপর থেকে নিচে, বাঁ থেকে ডানে। (৩) প্রতিটা symbol সঠিক আকৃতির, ভেতরে ছোট পরিষ্কার লেখা। (৪) Decision-এ ঢোকার পথ একটা, বেরোনোর পথ দুটো, আর দুটোতেই Yes/No লেখা। (৫) প্রতিটা পথ কোথাও শেষ হতে হবে, অনন্ত loop চলবে না। (৬) তীর যেন একে অন্যকে না কাটে। (৭) সহজ রাখো, এক symbol-এ এক ধারণা।
+
+</Bn>
+
+## The three building blocks, as flowcharts
+
+Every algorithm uses **sequence**, **selection** and **iteration**, and each has a recognisable shape on a flowchart.
+
+```mermaid
+flowchart LR
+    subgraph Sequence
+      A1([Start]) --> A2[Step 1] --> A3[Step 2] --> A4([End])
+    end
+    subgraph Selection
+      B1{"Condition ?"} -->|Yes| B2[Do this]
+      B1 -->|No| B3[Do that]
+    end
+    subgraph Iteration
+      C1{"More to do ?"} -->|Yes| C2[Do the work]
+      C2 --> C1
+      C1 -->|No| C3[Continue]
+    end
+```
+
+- **Sequence:** a straight line of boxes.
+- **Selection:** a diamond that splits into two paths.
+- **Iteration (a loop):** an arrow that goes **back** to a decision diamond.
+
+<Bn>
+
+তিনটা গঠন flowchart-এ সহজে চেনা যায়: **Sequence** হলো সোজা সারিতে box। **Selection** হলো diamond যা দুই পথে ভাগ হয়। **Iteration (loop)** হলো এমন তীর যা পেছনে একটা decision diamond-এ ফিরে যায়।
+
+</Bn>
+
+## Example 1: even or odd (a decision)
+
+```mermaid
+flowchart TD
+    S([Start]) --> R[/Read n/]
+    R --> D{"n mod 2 = 0 ?"}
+    D -->|Yes| E[/Print even/]
+    D -->|No| O[/Print odd/]
+    E --> X([End])
+    O --> X
+```
+
+The diamond asks one question and the chart splits in two. Both paths meet again at **End**. The same logic in code:
+
+```js
+function parity(n) {
+  if (n % 2 === 0) return "even";
+  return "odd";
+}
+console.log(parity(7));
+console.log(parity(10));
+```
+
+Output:
+
+```text
+odd
+even
+```
+
+## Example 2: grade from marks (decisions in a chain)
+
+<Level level="intermediate" />
+
+When there are more than two outcomes, chain the decisions. Each diamond has its own Yes and No.
+
+```mermaid
+flowchart TD
+    S([Start]) --> R[/Read marks/]
+    R --> D1{"marks >= 90 ?"}
+    D1 -->|Yes| A[/Print A/]
+    D1 -->|No| D2{"marks >= 75 ?"}
+    D2 -->|Yes| B[/Print B/]
+    D2 -->|No| D3{"marks >= 50 ?"}
+    D3 -->|Yes| C[/Print C/]
+    D3 -->|No| F[/Print Fail/]
+    A --> X([End])
+    B --> X
+    C --> X
+    F --> X
+```
+
+The order of the diamonds matters. If you tested `marks >= 50` first, a student with 92 would stop at that test and be given `C`. In code:
+
+```js
+function grade(marks) {
+  if (marks >= 90) return "A";
+  if (marks >= 75) return "B";
+  if (marks >= 50) return "C";
+  return "Fail";
+}
+console.log(grade(92));
+console.log(grade(80));
+console.log(grade(60));
+console.log(grade(30));
+```
+
+Output:
+
+```text
+A
+B
+C
+Fail
+```
+
+<Bn>
+
+দুইয়ের বেশি ফলাফল থাকলে decision-গুলো পরপর জুড়ে দিতে হয়। প্রতিটা diamond-এর নিজের Yes আর No। **Diamond-এর ক্রম গুরুত্বপূর্ণ:** আগে `marks >= 50` দেখলে ৯২ পাওয়া student-ও `C` পেয়ে যেত। তাই সবচেয়ে বড় শর্ত আগে রাখতে হয়।
+
+</Bn>
+
+## Example 3: a loop
+
+The sum of `1` to `n` needs a **loop**: the arrow after `i = i + 1` goes back up to the question `i <= n ?`.
+
+```mermaid
+flowchart TD
+    S([Start]) --> R[/Read n/]
+    R --> I["total = 0, i = 1"]
+    I --> D{"i <= n ?"}
+    D -->|Yes| A["total = total + i"]
+    A --> B["i = i + 1"]
+    B --> D
+    D -->|No| P[/Print total/]
+    P --> X([End])
+```
+
+**Reading it like a computer:** set `total` and `i`, then ask `i <= n ?`. While the answer is Yes, add `i` to `total`, add 1 to `i`, and ask again. When the answer is No, leave the loop and print. The same chart in code:
+
+```js
+const n = 4;
+let total = 0;
+let i = 1;
+while (i <= n) {
+  total = total + i;
+  i = i + 1;
+}
+console.log(total);
+```
+
+Output:
+
+```text
+10
+```
+
+Trace for `n = 4` (a trace table, as in the Algorithms chapter):
+
+| Question `i <= n ?` | `i` | `total` |
+|---|---|---|
+| start | 1 | 0 |
+| `1 <= 4`, Yes | 2 | 1 |
+| `2 <= 4`, Yes | 3 | 3 |
+| `3 <= 4`, Yes | 4 | 6 |
+| `4 <= 4`, Yes | 5 | 10 |
+| `5 <= 4`, No | | prints 10 |
+
+<Bn>
+
+`1` থেকে `n` পর্যন্ত যোগফলে **loop** লাগে: `i = i + 1`-এর পরের তীর ওপরে `i <= n ?` প্রশ্নে ফিরে যায়। Computer-এর মতো পড়ো: `total` আর `i` বসাও, প্রশ্ন করো; উত্তর Yes হলে `total`-এ `i` যোগ করো, `i`-তে ১ যোগ করো, আবার প্রশ্ন করো; No হলে loop থেকে বেরিয়ে print করো। Trace table-এর শেষে `total = 10` আসে, ঠিক program-এর output-এর মতো।
+
+</Bn>
+
+## From flowchart to code
+
+The shapes map almost one to one onto code:
+
+| Flowchart symbol | Becomes in code | Example |
+|---|---|---|
+| Terminator (Start) | The start of the program or function | `function grade(marks) {` |
+| Input parallelogram | Reading a value or a parameter | `marks` as a parameter |
+| Process rectangle | An assignment or calculation | `total = total + i;` |
+| Decision diamond | `if`, or the test of a `while` | `if (marks >= 90)` |
+| Arrow looping back | `while` or `for` | `while (i <= n)` |
+| Output parallelogram | Printing or returning a value | `console.log(total)` |
+| Terminator (End) | The end of the program or `return` | `return "Fail";` |
+
+## Common design mistakes and limits
+
+<Level level="advanced" />
+
+- **A decision with a missing branch.** Every diamond needs *all* its outcomes drawn. A diamond with only a Yes arrow leaves the program stuck when the answer is No.
+- **A loop that cannot finish.** If nothing inside the loop changes `i`, the answer to `i <= n ?` stays Yes forever. This breaks the rule that an algorithm must be finite. Always find the box that moves the loop toward its end.
+- **Several Start symbols or lines that jump into the middle of a loop.** A good flowchart is **structured**: it has one entry and one exit, and it is built from only sequence, selection and iteration. This is what makes it easy to turn into clean code.
+- **Too much detail.** A chart with fifty boxes is hard to read. Draw the big picture first, and give each big step its own chart through a *predefined process* symbol.
+- **Flowcharts do not scale.** For large programs they become hard to draw and to keep up to date when the code changes. Teams use them for key logic, and use other diagrams (and the code itself) for the rest.
+
+<Bn>
+
+সাধারণ ভুল: (১) Decision-এর একটা পথ আঁকতে ভুলে যাওয়া, তখন No হলে program আটকে যায়। (২) এমন loop যার ভেতরে `i` বদলায় না, তাই শর্ত চিরকাল Yes থাকে, algorithm আর finite থাকে না। (৩) একাধিক Start বা loop-এর মাঝখানে লাফিয়ে ঢোকা তীর। ভালো flowchart **structured**: এক প্রবেশ, এক প্রস্থান, শুধু sequence, selection আর iteration দিয়ে গড়া। (৪) অতিরিক্ত খুঁটিনাটি: বড় ধাপকে আলাদা chart-এ ভাগ করো। (৫) বড় program-এ flowchart আঁকা আর হালনাগাদ রাখা কঠিন, তাই মূল logic-এর জন্যই এটা ব্যবহার হয়।
+
+</Bn>
+
+## Lab
+
+**Tools:** paper and pencil with a ruler, or the free [diagrams.net](https://app.diagrams.net) drawing tool in your browser. To draw from text, try [Mermaid Live](https://mermaid.live) and paste any diagram from this chapter.
+
+1. **Read a chart.** Trace the grade flowchart for `marks = 75` and for `marks = 49`.
+
+   **Expected result:** `75` goes Yes at `marks >= 75`, so it prints `B`. `49` answers No three times and prints `Fail`.
+
+2. **Draw one.** On paper, draw a flowchart that reads two numbers and prints the larger one. Use a Start, a Read, one decision, two Prints and an End.
+
+   **Expected result:** one diamond with Yes and No, and both paths joined at a single End. Test it with `(8, 3)` and `(2, 9)`: the output is `8` and then `9`.
+
+3. **Draw a loop.** Draw a flowchart that prints the numbers 1 to 5. Then turn it into code and run it in the browser Console (`F12`; on Mac `Cmd + Option + J`):
+
+   ```js
+   let i = 1;
+   while (i <= 5) {
+     console.log(i);
+     i = i + 1;
+   }
+   ```
+
+   **Expected output:** the numbers 1, 2, 3, 4 and 5, one per line.
+
+4. **Find the bug.** In the loop above, delete the line `i = i + 1;` in your head. What would happen, and which flowchart rule does it break?
+
+   **Expected result:** `i` stays 1, `i <= 5` stays Yes, and `1` prints forever. It breaks the rule that every path must end. (If you test this in a real browser, close the tab to stop it.)
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Using a rectangle for a decision | A decision is a **diamond** |
+| Using a rectangle for Print or Read | Input and output use a **parallelogram** |
+| A diamond with one way out | A diamond needs **Yes and No** ways out |
+| Forgetting Start or End | Every chart begins with Start and finishes with End |
+| Arrows without direction | Every flow line has an **arrowhead** |
+| Writing full sentences inside the shapes | Keep the text short: `total = total + i` |
+| Testing the smaller grade first | Order decisions so the strictest test comes first |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. In a flowchart, which shape shows a decision?
+   a) rectangle  b) oval  c) diamond  d) parallelogram
+2. Which shape marks the Start and End?
+   a) oval (terminator)  b) diamond  c) circle  d) parallelogram
+3. A parallelogram is used for:
+   a) calculation  b) input and output  c) decision  d) connection
+4. A rectangle is used for:
+   a) a process such as a calculation  b) a decision  c) start  d) a connector
+5. Flow lines show:
+   a) the type of data  b) the direction of the flow  c) the colour of a step  d) the speed of a program
+6. A small circle in a flowchart is a:
+   a) terminator  b) connector  c) process  d) decision
+7. A decision symbol normally has how many outgoing paths?
+   a) one  b) two  c) five  d) none
+8. A loop in a flowchart is drawn as:
+   a) an arrow going back to an earlier decision  b) two Start symbols  c) a missing End  d) a parallelogram
+9. What does this print? `total = 0; i = 1; while i <= 3: total = total + i; i = i + 1`
+   a) 3  b) 5  c) 6  d) 9
+10. Which of these is **not** a rule of drawing a flowchart?
+    a) one Start symbol  b) arrows show direction  c) a decision should have only one outgoing path  d) paths must end
+
+## Review questions
+
+**Short**
+
+1. Define a flowchart.
+2. Name five flowchart symbols and what each is used for.
+3. What is the difference between a process and a decision?
+
+**Long**
+
+1. List and explain the rules for drawing a flowchart.
+2. Draw a flowchart to find the largest of three numbers.
+3. Draw a flowchart to print the sum of the first `n` natural numbers, and trace it for `n = 3`.
+4. Draw a flowchart that reads marks and prints `Pass` if they are 40 or more, and `Fail` otherwise.
+5. Compare a flowchart and pseudo code. State one advantage and one limitation of flowcharts.
+
+## Summary
+
+- A **flowchart** draws an algorithm as standard symbols joined by arrows.
+- Core symbols: **terminator** (oval), **process** (rectangle), **input/output** (parallelogram), **decision** (diamond), **flow line** (arrow), **connector** (circle).
+- Rules: one Start, flow top to bottom, a decision has Yes and No, every path ends, keep it simple.
+- **Sequence** is a straight line, **selection** is a diamond, **iteration** is an arrow back to a diamond.
+- Order matters when decisions are chained, and a loop must always move toward its end.
+- A flowchart is the picture of an algorithm; pseudo code is the same algorithm in words.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/flowcharts"
+  items={[
+    'I can define a flowchart and say why we draw one',
+    'I know the six main symbols and what each one means',
+    'I can state the rules for drawing a flowchart',
+    'I can draw sequence, selection and loop flowcharts',
+    'I can turn a simple flowchart into code, and read it back',
+    'I have drawn at least two flowcharts myself and finished the lab',
+  ]}
+/>
