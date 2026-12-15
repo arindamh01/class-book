@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.env*
+.claude/settings.local.json
+# Trainer-only material never belongs in this public repo
+*answer-key*
+*answers*
+sources/

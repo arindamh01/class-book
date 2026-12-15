@@ -1,0 +1,221 @@
+---
+title: JavaScript Event Loop
+description: Call stack, task queue, microtask queue, আর কোন code আগে চলে।
+---
+import Level from '@components/Level.astro';
+import SayIt from '@components/SayIt.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="intermediate" />
+
+*Web · Part 8: JavaScript Runtime and Memory*
+
+**আগে জানা দরকার:** function, `setTimeout`, আর Promise-এর `.then()` দেখতে কেমন।
+
+একটা ধাঁধা দিয়ে শুরু। Output কী হবে?
+
+```js
+console.log("Start");
+setTimeout(() => console.log("Timeout"), 0);
+Promise.resolve().then(() => console.log("Promise"));
+console.log("End");
+```
+
+`0` millisecond দেওয়া থাকলেও `Timeout` আসে **সবার শেষে**। কেন, সেটাই এই chapter।
+
+## সহজ ব্যাখ্যা
+
+JavaScript-এর মূল thread **single-threaded**: একবারে **একটা** কাজ করে। তাহলে ৫ সেকেন্ডের timer বা server-এর data-র জন্য অপেক্ষা করলে কি পুরো page আটকে থাকে? না। অপেক্ষার কাজটা **browser** (বা Node.js) করে, JavaScript অন্য কাজ চালিয়ে যায়।
+
+চারটা জিনিস চিনতে হবে:
+
+| নাম | কী |
+|---|---|
+| **Call stack** | এখন যে function চলছে, তার তালিকা। শেষে যে ঢোকে সে আগে বের হয় |
+| **Web APIs** | Browser-এর অংশ: timer, network request, DOM event-এর অপেক্ষা করে |
+| **Task queue** | অপেক্ষা শেষ হওয়া callback-এর লাইন, যেমন `setTimeout`, click। অনেকে একে *macrotask queue* বলে |
+| **Microtask queue** | বেশি priority-র লাইন: `.then()`, `await`-এর পরের অংশ, `queueMicrotask` |
+
+**Event loop**-এর নিয়ম:
+
+1. Call stack খালি না হওয়া পর্যন্ত চলন্ত code শেষ করো।
+2. তারপর **microtask queue-এর সবগুলো** চালাও (চলতে চলতে নতুন যোগ হলে সেগুলোও)।
+3. দরকার হলে browser screen আঁকে।
+4. Task queue থেকে **একটা** task নাও, তারপর আবার ১ থেকে।
+
+<SayIt>
+
+JavaScript is **single-threaded**. The **event loop** runs the synchronous code first, then all **microtasks** like promise callbacks, and then one **task** like a `setTimeout` callback. So a promise runs before a zero-delay timer.
+
+</SayIt>
+
+## Real-life example
+
+চায়ের দোকানে একজন কর্মী (= single thread)।
+
+- এখন যে চা ঢালছে = **call stack**
+- চুলায় দুধ ফুটছে, নিজে থেকে = **Web API**
+- সামনের customer-এর "আর একটু চিনি" = **microtask**, পরের order নেওয়ার আগেই করে
+- লাইনে দাঁড়ানো পরের customer = **task**, একজন একজন করে
+
+## Diagram
+
+```mermaid
+flowchart TD
+    CS[Call Stack: run sync code] -->|timer, fetch, click| WA[Web APIs]
+    CS -->|promise then, await| MQ[Microtask Queue]
+    WA -->|done| TQ[Task Queue]
+    CS -->|stack empty| M{Microtasks left?}
+    M -->|yes| R1[Run next microtask] --> M
+    M -->|no| RD[Render if needed]
+    RD --> T[Take ONE task] --> CS
+    MQ -.-> R1
+    TQ -.-> T
+```
+
+## Code: ধাঁধার সমাধান
+
+ওপরের code ধাপে ধাপে:
+
+| ধাপ | কী হলো | Output |
+|---|---|---|
+| 1 | Sync line চলল | `Start` |
+| 2 | Timer browser-এর কাছে গেল, পরে callback **task queue**-তে | |
+| 3 | `.then` callback **microtask queue**-তে | |
+| 4 | Sync line চলল | `End` |
+| 5 | Stack খালি, আগে microtask | `Promise` |
+| 6 | তারপর task | `Timeout` |
+
+```text
+Start
+End
+Promise
+Timeout
+```
+
+`setTimeout(fn, 0)` মানে "এখনই" নয়। মানে **"কমপক্ষে ০ ms পরে, যখন সুযোগ হবে"**।
+
+## `async` / `await`
+
+```js
+async function makeTea() {
+  console.log("1: পানি বসাও");
+  await null;
+  console.log("3: চা তৈরি");
+}
+
+makeTea();
+console.log("2: কাপ ধোও");
+```
+
+```text
+1: পানি বসাও
+2: কাপ ধোও
+3: চা তৈরি
+```
+
+`await` পর্যন্ত code **সঙ্গে সঙ্গে** চলে। `await`-এর পরের অংশ **microtask** হয়ে পরে চলে। `await` শুধু ওই function-কে থামায়, পুরো program-কে নয়।
+
+## Advanced
+
+<Level level="advanced" />
+
+```js
+console.log("A");
+setTimeout(() => console.log("B"), 0);
+Promise.resolve().then(() => {
+  console.log("C");
+  setTimeout(() => console.log("D"), 0);
+});
+queueMicrotask(() => console.log("E"));
+console.log("F");
+```
+
+নিজে আগে উত্তর লেখো, তারপর Lab-এ চালিয়ে মিলাও।
+
+**Microtask starvation:** microtask যদি বারবার নতুন microtask যোগ করে, queue কখনও খালি হয় না। তখন timer চলে না, screen-ও আঁকা হয় না।
+
+**Blocking:** লম্বা sync loop চললে click-ও কাজ করে না, কারণ stack খালি হচ্ছে না।
+
+**Node.js আলাদা:** সেখানেও microtask আগে চলে, তবে আরও আছে। `process.nextTick()` (CommonJS file-এ) promise-এর আগে চলে। `setTimeout(fn, 0)` আর `setImmediate(fn)` main script থেকে ডাকলে কোনটা আগে হবে তার **নিশ্চয়তা নেই**; কোনো I/O callback-এর ভেতর থেকে ডাকলে `setImmediate` আগে।
+
+## Lab
+
+**Setup:** Chrome → `F12` (Mac-এ `Cmd + Option + J`) → **Console**। অথবা code `loop.js` file-এ রেখে `node loop.js`।
+
+1. প্রথম ধাঁধাটা চালাও।
+
+   **Expected output:** `Start`, `End`, `Promise`, `Timeout`
+
+2. Blocking দেখো:
+
+   ```js
+   const started = Date.now();
+   setTimeout(() => console.log("timer চলল", Date.now() - started >= 2000), 0);
+   while (Date.now() - started < 2000) {}
+   console.log("loop শেষ");
+   ```
+
+   **Expected output:** প্রায় ২ সেকেন্ড কিছুই হবে না, তারপর
+
+   ```text
+   loop শেষ
+   timer চলল true
+   ```
+
+3. **Advanced**-এর A–F code-এর output আগে কাগজে লেখো, তারপর চালিয়ে দেখো। যে line মিলল না, সেটা কোন queue-তে ছিল খুঁজে বের করো।
+
+## Common mistakes
+
+| ভুল | ঠিক |
+|---|---|
+| "`setTimeout(fn, 0)` সঙ্গে সঙ্গে চলে" | আগে সব sync code আর microtask |
+| "Promise-এর সব code async" | `new Promise(...)`-এর ভেতরের function **sync** চলে; `.then()` পরে |
+| "`await` পুরো program থামায়" | শুধু ওই `async` function |
+| "Event loop JavaScript engine-এর একার" | Browser বা Node.js (runtime) এটা চালায় |
+| Loop-এ `var` দিয়ে timer | সব callback একই `var` দেখে; `let` ব্যবহার করো |
+
+## MCQ practice
+
+উত্তর খাতায় লেখো। Class-এ মিলিয়ে নেওয়া হবে।
+
+1. JavaScript-এর মূল thread একবারে কয়টা কাজ করে?
+   a) 1  b) 2  c) 4  d) যত ইচ্ছা
+2. কোনটা microtask queue-তে যায়?
+   a) `setTimeout` callback  b) `.then` callback  c) click handler  d) `setInterval` callback
+3. Stack খালি হলে আগে কী চলে?
+   a) একটা task  b) সব microtask  c) সব task  d) কিছুই না
+4. `new Promise(fn)`-এর `fn` কখন চলে?
+   a) সঙ্গে সঙ্গে  b) microtask হিসেবে  c) task হিসেবে  d) কখনও না
+5. Timer-এর অপেক্ষা কে করে?
+   a) Call stack  b) Web API  c) Heap  d) CSS
+6. Output কী? `setTimeout(() => console.log(1), 0); console.log(2);`
+   a) 1 2  b) 2 1  c) শুধু 1  d) error
+
+## Exam / interview questions
+
+1. Event loop কী? Diagram সহ ব্যাখ্যা করো।
+2. Microtask আর macrotask-এর পার্থক্য লেখো।
+3. `setTimeout` 0 ms হলেও কেন Promise-এর পরে চলে?
+4. Single-threaded হয়েও JavaScript কীভাবে asynchronous কাজ করে?
+5. ওপরের A–F code-এর output ব্যাখ্যা করো।
+
+## Summary
+
+- একটা thread, একটা **call stack**।
+- অপেক্ষার কাজ **Web APIs**-এর।
+- ক্রম: **sync → সব microtask → (render) → একটা task** → আবার।
+- Promise / `await` = microtask; `setTimeout` / click = task।
+
+## Checklist
+
+<Checklist
+  id="web/javascript-event-loop"
+  items={[
+    'Call stack, task queue আর microtask queue বুঝিয়ে বলতে পারি',
+    'Output-এর ক্রম না চালিয়ে বলতে পারি',
+    'await-এর পরের code কখন চলে জানি',
+    'Lab-এর তিনটা কাজ করেছি',
+    '"Say it in English" না দেখে বলতে পারি',
+  ]}
+/>

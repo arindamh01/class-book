@@ -1,0 +1,266 @@
+---
+title: "Introduction to Linux, History, Unix vs Linux"
+description: Linux আর kernel কী, Unix থেকে Linux-এর ইতিহাস, architecture আর প্রথম command।
+---
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Level from '@components/Level.astro';
+import SayIt from '@components/SayIt.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+*BVWT103 · Unit I · Linux Class 1*
+
+## সহজ ব্যাখ্যা
+
+**Operating System (OS)** হলো সেই software যা computer-এর hardware আর অন্য সব program পরিচালনা করে। Windows আর macOS এক একটা OS।
+
+**Linux**-ও তাই। তবে একটা কথা ঠিক করে বুঝে নাও:
+
+- কড়া অর্থে **Linux হলো একটা kernel**, অর্থাৎ OS-এর মূল অংশ।
+- Linux kernel + অন্য software মিলিয়ে যে পুরো OS পাই, তাকে **Linux distribution** (ছোট করে *distro*) বলে। যেমন Ubuntu, Debian, Fedora, Linux Mint।
+
+**Kernel** হলো hardware আর program-এর মাঝের সেতু। কোন program কখন CPU পাবে, কতটা memory (মেমরি) পাবে, file কোথায় থাকবে, এসব kernel ঠিক করে।
+
+**Open source** মানে program-এর source code সবাই দেখতে পারে, এবং licence-এর শর্ত মেনে বদলাতে ও অন্যকে দিতে পারে। Open source মানেই সব service বিনামূল্যে, এমন নয়।
+
+<SayIt>
+
+**Linux** is an open-source, Unix-like kernel. A **Linux distribution** such as Ubuntu is a complete operating system made with the Linux kernel and other software. The **kernel** manages the hardware and gives services to programs.
+
+</SayIt>
+
+## Real-life example
+
+একটা restaurant ভাবো।
+
+- **তুমি (customer)** = User
+- **Waiter** = **Shell**, তোমার কথা শুনে ভেতরে নিয়ে যায়
+- **Kitchen manager** = **Kernel**, কে কখন চুলা পাবে ঠিক করে
+- **চুলা, fridge, বাসন** = Hardware
+
+তুমি নিজে kitchen-এ ঢোকো না। Order দাও, বাকিটা ভেতরে হয়।
+
+## Linux-এর ইতিহাস
+
+| সাল | ঘটনা |
+|---|---|
+| 1969 | AT&T Bell Labs-এ Ken Thompson, Dennis Ritchie ও সহকর্মীরা **Unix** বানানো শুরু করেন |
+| 1983 | Richard Stallman **GNU Project** ঘোষণা করেন: সম্পূর্ণ free, Unix-like OS বানানো (কাজ শুরু 1984) |
+| 1991 | Finland-এর ছাত্র Linus Torvalds **Linux kernel** লেখা শুরু করেন |
+| 1992 | Linux kernel **GNU GPL** licence-এ আসে |
+| আজ | Server, cloud, supercomputer, router, আর Android phone-এ (Android Linux kernel ব্যবহার করে) |
+
+GNU-র কাছে অনেক tool তৈরি ছিল, কিন্তু নিজেদের kernel ঠিকমতো তৈরি হয়নি। Linux kernel সেই ফাঁকটা পূরণ করে। তাই অনেকে পুরো system-কে **GNU/Linux** বলেন।
+
+## Unix vs Linux vs Windows
+
+| | Unix | Linux | Windows |
+|---|---|---|---|
+| শুরু | 1969 | 1991 (kernel) | 1985 (প্রথম Windows) |
+| Source code | বেশিরভাগ commercial version বন্ধ, কিছু (BSD) open | Kernel open source | মূলত proprietary (বন্ধ) |
+| ব্যবহার | বড় enterprise system | Server, cloud, mobile, desktop | Personal ও office computer |
+| Interface | CLI ও GUI | CLI ও GUI | GUI ও CLI |
+
+**Linux কি Unix?** না। Linux **Unix-like**: Unix-এর মতো আচরণ করে, কিন্তু Unix-এর source code থেকে তৈরি নয়।
+
+## Linux architecture
+
+```mermaid
+flowchart TD
+    U[User] --> A[Utilities and Applications: ls, grep, browser]
+    U --> S[Shell: Bash]
+    S --> A
+    A --> L[System Libraries: glibc]
+    S --> L
+    L -->|system call| K[Kernel]
+    K --> H[Hardware: CPU, RAM, disk]
+```
+
+- **Shell** একটা command interpreter। তুমি command লেখো, সে program চালায়। **Shell আর kernel এক জিনিস নয়।**
+- **System call** হলো kernel-কে অনুরোধ করার দরজা।
+
+### Features
+
+Open source · Multiuser · Multitasking · Portable (x86-64, ARM ইত্যাদি) · File permission দিয়ে security · Stable · Networking · CLI এবং GUI দুটোই।
+
+## Intermediate: `mkdir` লিখলে কী হয়
+
+<Level level="intermediate" />
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant B as Bash (shell)
+    participant M as mkdir program
+    participant K as Kernel
+    U->>B: mkdir students
+    B->>M: mkdir program চালায়
+    M->>K: system call (mkdir)
+    K-->>M: directory তৈরি হয়েছে
+    M-->>B: exit status 0
+    B-->>U: আবার prompt দেখায়
+```
+
+সফল হলে `mkdir` কিছুই print করে না। Linux-এ **চুপ থাকা মানে সাধারণত কাজ হয়ে গেছে।**
+
+## Advanced: kernel-এর design
+
+<Level level="advanced" />
+
+| Kernel design | কী | উদাহরণ |
+|---|---|---|
+| Monolithic | প্রধান service সব kernel space-এ | Linux |
+| Microkernel | খুব অল্প জিনিস kernel space-এ, বাকি user space-এ | MINIX 3 |
+| Hybrid | দুই ধারণার মিশ্রণ | Windows NT |
+
+Linux **monolithic**, কিন্তু **modular**: driver-এর মতো অংশ **kernel module** হিসেবে চলন্ত অবস্থায় load বা remove করা যায়। `lsmod` দিয়ে loaded module দেখা যায়।
+
+## Lab setup
+
+<Tabs>
+<TabItem label="Windows (WSL)">
+
+1. **PowerShell** administrator হিসেবে খোলো।
+2. চালাও, তারপর laptop restart করো:
+
+   ```powershell
+   wsl --install
+   ```
+
+3. Start menu থেকে **Ubuntu** খোলো, একটা username আর password দাও। Password লেখার সময় screen-এ কিছু দেখায় না, এটা স্বাভাবিক।
+
+[Microsoft-এর WSL guide](https://learn.microsoft.com/en-us/windows/wsl/install)
+
+</TabItem>
+<TabItem label="Browser (install ছাড়া)">
+
+[Killercoda Ubuntu playground](https://killercoda.com/playgrounds/scenario/ubuntu) খোলো। সেখানে user সাধারণত `root`, তাই `whoami`-র output `root` হবে।
+
+</TabItem>
+<TabItem label="Mac">
+
+Mac-এর Terminal Linux নয় (এটা macOS-এর)। Killercoda ব্যবহার করো, অথবা [UTM](https://mac.getutm.app/) দিয়ে Ubuntu virtual machine বানাও।
+
+</TabItem>
+</Tabs>
+
+## Code ও Lab: প্রথম command
+
+Command-গুলো একটা একটা করে লেখো।
+
+| Command | কাজ |
+|---|---|
+| `whoami` | তুমি কোন user |
+| `pwd` | এখন কোন directory-তে আছ |
+| `uname -s` | Kernel-এর নাম |
+| `uname -r` | Kernel release |
+| `date` | আজকের তারিখ ও সময় |
+| `ls -a` | সব file, লুকানো (`.` দিয়ে শুরু) সহ |
+
+**Expected output** (username `student` ধরে; তোমার নাম, version আর তারিখ আলাদা হবে):
+
+```console
+$ whoami
+student
+$ pwd
+/home/student
+$ uname -s
+Linux
+```
+
+এবার একটা directory structure বানাও:
+
+```bash
+mkdir linux-class
+cd linux-class
+mkdir unit1 practicals
+touch introduction.txt
+ls -F
+```
+
+**Expected output:**
+
+```text
+introduction.txt  practicals/  unit1/
+```
+
+`ls -F` directory-র নামের শেষে `/` বসায়। শেষে distribution-এর নাম দেখো:
+
+```bash
+grep PRETTY_NAME /etc/os-release
+```
+
+**Expected output** (version আলাদা হতে পারে):
+
+```text
+PRETTY_NAME="Ubuntu 26.04 LTS"
+```
+
+**নিজে করো:** `cd ..` দিয়ে এক ধাপ ওপরে ফিরে যাও, তারপর `pwd` দিয়ে যাচাই করো।
+
+## Common mistakes
+
+| ভুল | ঠিক |
+|---|---|
+| `LS` বা `Pwd` লেখা | Linux **case-sensitive**: `ls`, `pwd` |
+| `mkdir linux class` | এতে দুটো directory হবে। লেখো `mkdir linux-class` |
+| `uname-r` | মাঝে space: `uname -r` |
+| "Linux মানেই Ubuntu" | Ubuntu অনেক distribution-এর একটা |
+| "Shell-ই kernel" | Shell সাধারণ program, kernel OS-এর মূল অংশ |
+
+## MCQ practice
+
+উত্তর খাতায় লেখো। Class-এ মিলিয়ে নেওয়া হবে।
+
+1. Linux kernel লেখা শুরু হয় কোন সালে?
+   a) 1969  b) 1983  c) 1991  d) 2001
+2. GNU Project কে শুরু করেন?
+   a) Linus Torvalds  b) Richard Stallman  c) Dennis Ritchie  d) Steve Jobs
+3. কোনটা Linux distribution?
+   a) Ubuntu  b) Windows 11  c) macOS  d) MS-DOS
+4. Hardware resource পরিচালনা করে:
+   a) Browser  b) Text editor  c) Kernel  d) Shell script
+5. কোনটা shell?
+   a) Bash  b) Chrome  c) MySQL  d) GNOME
+6. বর্তমান directory দেখায়:
+   a) `ls`  b) `pwd`  c) `whoami`  d) `date`
+7. Kernel release দেখায়:
+   a) `uname -r`  b) `mkdir`  c) `touch`  d) `clear`
+8. Linux kernel-এর design:
+   a) Microkernel  b) Monolithic (modular)  c) কোনো kernel নেই  d) শুধু GUI
+
+## Exam questions
+
+**ছোট প্রশ্ন (২ নম্বর)**
+
+1. Operating System কী?
+2. Linux distribution কী? চারটা নাম লেখো।
+3. Shell কী?
+
+**বড় প্রশ্ন (৫–৭ নম্বর)**
+
+1. Linux-এর ইতিহাস লেখো।
+2. Linux-এর feature-গুলো ব্যাখ্যা করো।
+3. Diagram সহ Linux system architecture ব্যাখ্যা করো।
+4. Unix আর Linux-এর পার্থক্য লেখো।
+
+## Summary
+
+- **Linux** একটা kernel; **distribution** হলো পুরো OS।
+- Unix (1969) → GNU (1983) → Linux (1991)।
+- স্তর: Hardware → Kernel → Libraries → Shell ও Utilities → User।
+- প্রথম command: `whoami`, `pwd`, `uname`, `ls`, `mkdir`, `cd`, `touch`।
+
+## Checklist
+
+<Checklist
+  id="linux/introduction-to-linux"
+  items={[
+    'Kernel আর distribution-এর পার্থক্য বলতে পারি',
+    'Unix, GNU আর Linux-এর ইতিহাস সাল সহ বলতে পারি',
+    'Architecture diagram আঁকতে পারি',
+    'Ubuntu (WSL বা Killercoda) চালু করেছি',
+    'Lab-এর সব command নিজে চালিয়েছি',
+  ]}
+/>

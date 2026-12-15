@@ -1,0 +1,44 @@
+---
+/** Table of contents of one subject, generated from src/data/syllabus.json. */
+import { getCollection } from 'astro:content';
+import { Badge } from '@astrojs/starlight/components';
+import syllabus from '@data/syllabus.json';
+
+interface Props { subject: string; }
+const { subject: id } = Astro.props;
+const subject = syllabus.find((s) => s.id === id);
+if (!subject) throw new Error(`Unknown subject "${id}" in syllabus.json`);
+
+// Keep syllabus.json and the chapter files in step: fail the build when they differ.
+type Topic = { title: string; slug?: string };
+const units = subject.units as { title: string; syllabus?: string; topics: Topic[] }[];
+const listed = units.flatMap((u) => u.topics).flatMap((t) => (t.slug ? [t.slug] : []));
+const written = (await getCollection('docs')).map((d) => d.id).filter((d) => d.startsWith(`${id}/`));
+for (const slug of listed) if (!written.includes(slug)) throw new Error(`syllabus.json lists "${slug}", but there is no such chapter`);
+for (const slug of written) if (!listed.includes(slug)) throw new Error(`Chapter "${slug}" is missing from syllabus.json`);
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+let number = 0;
+---
+{units.map((unit) => (
+  <section>
+    <p class="unit" role="heading" aria-level="2">{unit.title}</p>
+    <ol start={number + 1}>
+      {unit.topics.map((topic) => {
+        number++;
+        return (
+          <li>
+            {topic.slug
+              ? <><a href={`${base}/${topic.slug}/`}>{topic.title}</a> <Badge text="Ready" variant="success" size="small" /></>
+              : <><span class="soon">{topic.title}</span> <Badge text="Coming soon" variant="default" size="small" /></>}
+          </li>
+        );
+      })}
+    </ol>
+    {unit.syllabus && <details><summary>University syllabus-এ যা লেখা আছে</summary><p lang="en">{unit.syllabus}</p></details>}
+  </section>
+))}
+<style>
+  .unit { font-size: var(--sl-text-h4); font-weight: 600; color: var(--sl-color-white); margin-top: 2rem; }
+  .soon { color: var(--sl-color-gray-3); }
+</style>

@@ -1,0 +1,17 @@
+---
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import syllabus from '@data/syllabus.json';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<CardGrid>
+  {syllabus.map((s) => {
+    const topics = s.units.flatMap((u) => u.topics as { slug?: string }[]);
+    return (
+      <LinkCard
+        title={s.code === 'Web' ? s.title : `${s.code}: ${s.title}`}
+        href={`${base}/${s.id}/`}
+        description={`${s.blurb} (${topics.filter((t) => t.slug).length}/${topics.length} chapter Ready)`}
+      />
+    );
+  })}
+</CardGrid>

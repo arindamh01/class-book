@@ -1,0 +1,11 @@
+---
+import { Badge } from '@astrojs/starlight/components';
+interface Props { level: 'basic' | 'intermediate' | 'advanced'; }
+const levels = {
+  basic: ['Basic', 'success'],
+  intermediate: ['Intermediate', 'caution'],
+  advanced: ['Advanced', 'danger'],
+} as const;
+const [text, variant] = levels[Astro.props.level];
+---
+<p>Level: <Badge text={text} variant={variant} /></p>

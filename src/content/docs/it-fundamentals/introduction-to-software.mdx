@@ -1,0 +1,209 @@
+---
+title: Introduction to Software
+description: Software কী, hardware-এর সঙ্গে পার্থক্য, System software আর Application software।
+---
+import Level from '@components/Level.astro';
+import SayIt from '@components/SayIt.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+*BVWT102 · Unit III: Software · Class 1*
+
+একটা প্রশ্ন দিয়ে শুরু করি: **তোমার laptop থেকে Windows মুছে দিলে কি laptop চালানো যাবে?**
+
+Laptop-এর power on হবে, কিন্তু তুমি কোনো কাজ করতে পারবে না। অন্য একটা Operating System (যেমন Linux) বসালে আবার কাজ করতে পারবে। অর্থাৎ শুধু যন্ত্র থাকলেই হয়নি, তাকে **কী করতে হবে** সেটা বলে দেওয়ার কিছু লাগে।
+
+## সহজ ব্যাখ্যা
+
+**Hardware** হলো computer-এর যে অংশ **হাত দিয়ে ছোঁয়া যায়**। যেমন keyboard, mouse, monitor, RAM, hard disk।
+
+**Program** হলো computer-এর জন্য ধাপে ধাপে লেখা নির্দেশ (instruction)।
+
+**Software** হলো এক বা অনেক program আর তার দরকারি data, যা hardware-কে বলে কী করতে হবে। Software ছোঁয়া যায় না।
+
+| | Hardware | Software |
+|---|---|---|
+| কী | যন্ত্রের অংশ | নির্দেশ (program) |
+| ছোঁয়া যায়? | হ্যাঁ | না |
+| নষ্ট হয় কীভাবে | পুরোনো হয়, ভেঙে যায় | ক্ষয় হয় না, তবে ভুল (bug) বা virus থাকতে পারে |
+| উদাহরণ | Keyboard, RAM, SSD | Windows, Chrome, VLC |
+
+<SayIt>
+
+**Hardware** is the physical part of a computer that we can touch. **Software** is a set of programs that tells the hardware what to do.
+
+</SayIt>
+
+## Real-life example
+
+রান্নাঘর ভাবো।
+
+- চুলা, কড়াই, ছুরি = **Hardware**
+- রান্নার recipe (ধাপে ধাপে নিয়ম) = **Software**
+
+চুলা-কড়াই থাকলেও recipe না জানলে রান্না হয় না। আবার শুধু recipe দিয়ে, চুলা ছাড়াও রান্না হয় না। দুটোই দরকার।
+
+## Software-এর দুই প্রধান ভাগ
+
+```mermaid
+flowchart TD
+    S[Software] --> SS[System Software]
+    S --> AS[Application Software]
+    SS --> OS[Operating System]
+    SS --> DD[Device Driver]
+    SS --> LT[Language Translator]
+    SS --> UT[Utility Program]
+    AS --> WP[Word Processor]
+    AS --> SP[Spreadsheet]
+    AS --> WB[Web Browser]
+    AS --> MP[Media Player]
+```
+
+### System Software
+
+Computer-কে চালু রাখে আর অন্য software চলার জায়গা তৈরি করে।
+
+| ধরন | কাজ | উদাহরণ |
+|---|---|---|
+| Operating System (OS) | Hardware আর সব program পরিচালনা | Windows, Linux, macOS, Android |
+| Device Driver | OS-কে কোনো নির্দিষ্ট device চালাতে শেখায় | Printer driver, graphics driver |
+| Language Translator | মানুষের লেখা code-কে machine-এর ভাষায় বদলায় | Compiler, Interpreter, Assembler |
+| Utility Program | Computer দেখাশোনার কাজ | Antivirus, Disk Cleanup, backup tool |
+
+### Application Software
+
+**User-এর নিজের কোনো কাজ** করার জন্য। যেমন চিঠি লেখা (MS Word), হিসাব করা (MS Excel), presentation বানানো (PowerPoint), internet দেখা (Chrome), ছবি edit করা (Photoshop)।
+
+**মনে রাখার উপায়:** নিজেকে জিজ্ঞেস করো, "এটা কি computer-কে চালানোর জন্য, নাকি আমার কাজ করার জন্য?" প্রথমটা System, দ্বিতীয়টা Application।
+
+<SayIt>
+
+**System software** runs and manages the computer. **Application software** helps the user do a specific task. An operating system is system software, and a web browser is application software.
+
+</SayIt>
+
+## Intermediate: কাজ করলে ভেতরে কী হয়
+
+<Level level="intermediate" />
+
+তুমি MS Word-এ `A` লিখলে ব্যাপারটা সোজা keyboard থেকে Word-এ যায় না। মাঝে Operating System থাকে।
+
+```mermaid
+flowchart TD
+    U[User] --> A[Application Software]
+    A --> O[Operating System]
+    O --> D[Device Driver]
+    D --> H[Hardware]
+```
+
+Application সরাসরি hardware ছোঁয় না। সে OS-কে অনুরোধ করে, OS driver দিয়ে hardware চালায়। তাই একই Word হাজার রকম printer-এ print করতে পারে।
+
+## Advanced: Firmware কী
+
+<Level level="advanced" />
+
+কিছু software আগে থেকেই hardware-এর ভেতরের chip-এ রাখা থাকে। একে **Firmware** বলে। যেমন motherboard-এর **BIOS / UEFI**, যা power on করার পর সবার আগে চলে এবং OS load হওয়ার ব্যবস্থা করে। Firmware-ও software, তাই "সব software hard disk-এ থাকে" কথাটা ভুল।
+
+আরও একটা কথা: exam-এর বইয়ে software-কে সাধারণত System আর Application, এই দুই ভাগে দেখানো হয়। বাস্তবে সীমা সবসময় পরিষ্কার নয়। যেমন OS-এর সঙ্গে আসা Calculator আসলে application।
+
+## Code: প্রথম ছোট software
+
+একটা program মানে কয়েকটা নির্দেশ। নিচেরটা JavaScript:
+
+```js
+console.log("Hello, students!");
+console.log(5 + 3);
+```
+
+Output:
+
+```text
+Hello, students!
+8
+```
+
+## Lab: নিজের computer-এর software চেনো
+
+**লক্ষ্য:** নিজের computer-এ system আর application software আলাদা করা।
+
+1. **Windows:** `Win + R` চাপো, `winver` লিখে Enter দাও।
+   **Mac:** Apple menu → **About This Mac**।
+2. **Windows:** **Settings → Apps → Installed apps** খোলো।
+   **Mac:** **Applications** folder খোলো।
+3. খাতায় পাঁচটা software-এর নাম লেখো আর পাশে লেখো System না Application।
+4. নিজের প্রথম program চালাও: Chrome-এ `F12` (Mac-এ `Cmd + Option + J`) চেপে **Console** খোলো, ওপরের দুই line code লেখো, Enter দাও।
+
+**Expected output:**
+
+- ধাপ 1-এ একটা window-তে তোমার OS-এর নাম আর version দেখাবে (version একেক computer-এ একেক রকম)।
+- ধাপ 4-এ দেখাবে `Hello, students!` আর `8`। প্রতিটা `console.log`-এর পরে `undefined`-ও দেখাতে পারে, এটা ভুল নয়।
+
+## Common mistakes
+
+| ভুল | ঠিক |
+|---|---|
+| "Softwares" লেখা | English-এ **software**-এর plural হয় না: "two software programs" |
+| "RAM একটা software" | RAM হলো hardware |
+| "Windows ছাড়া computer চলে না" | কোনো একটা OS লাগে, সেটা Windows-ই হতে হবে এমন নয় |
+| "Antivirus application software" | BVWT102-এর মতো বইয়ে একে **Utility**, অর্থাৎ system software ধরা হয় |
+| "Google Chrome একটা Operating System" | Chrome browser (application)। ChromeOS আলাদা জিনিস, সেটা OS |
+
+## MCQ practice
+
+উত্তর খাতায় লেখো। Class-এ মিলিয়ে নেওয়া হবে।
+
+1. কোনটা hardware?
+   a) Windows  b) Mouse  c) Chrome  d) VLC
+2. Software হলো:
+   a) computer-এর বাইরের cover  b) ছোঁয়া যায় এমন অংশ  c) program-এর সমষ্টি  d) একটা cable
+3. কোনটা system software?
+   a) MS Word  b) Photoshop  c) Linux  d) PowerPoint
+4. কোনটা application software?
+   a) Device driver  b) Compiler  c) Operating System  d) MS Excel
+5. Device driver-এর কাজ:
+   a) OS-কে device চালাতে সাহায্য করা  b) চিঠি লেখা  c) ছবি আঁকা  d) website বানানো
+6. Compiler কোন ধরনের software?
+   a) Application  b) Language translator  c) Hardware  d) Media player
+7. BIOS / UEFI কী?
+   a) Application  b) Firmware  c) Spreadsheet  d) Browser
+8. কোনটা utility program?
+   a) Antivirus  b) MS Word  c) VLC  d) Photoshop
+9. User আর hardware-এর মাঝে প্রধান যোগাযোগকারী:
+   a) Operating System  b) Monitor  c) Keyboard  d) Printer
+10. Software-এর দুই প্রধান ভাগ:
+    a) Input ও Output  b) RAM ও ROM  c) System ও Application  d) Windows ও Linux
+
+## Exam questions
+
+**ছোট প্রশ্ন (২ নম্বর)**
+
+1. Software-এর সংজ্ঞা দাও।
+2. Hardware-এর দুটো উদাহরণ দাও।
+3. Utility program কী?
+
+**বড় প্রশ্ন (৫ নম্বর)**
+
+1. Hardware আর software-এর পার্থক্য লেখো।
+2. System software আর application software উদাহরণ দিয়ে ব্যাখ্যা করো।
+3. Diagram এঁকে user, application, OS আর hardware-এর সম্পর্ক দেখাও।
+
+## Summary
+
+- **Hardware** ছোঁয়া যায়, **Software** হলো নির্দেশ।
+- Software দুই ভাগ: **System** (computer চালায়) আর **Application** (user-এর কাজ করে)।
+- System software: OS, device driver, language translator, utility।
+- Application hardware-কে সরাসরি না ছুঁয়ে OS-এর মাধ্যমে কাজ করে।
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/introduction-to-software"
+  items={[
+    'Hardware আর software-এর পার্থক্য বলতে পারি',
+    'System আর application software-এর তিনটা করে উদাহরণ দিতে পারি',
+    'OS আর device driver-এর কাজ বুঝি',
+    'Lab-টা নিজে করেছি',
+    '"Say it in English" দুটো না দেখে বলতে পারি',
+  ]}
+/>

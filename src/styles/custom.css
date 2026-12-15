@@ -1,0 +1,15 @@
+:root {
+  --sl-font: 'Noto Sans Bengali Variable', 'Nirmala UI', system-ui, sans-serif;
+  --sl-line-height: 1.85;
+  --sl-color-accent-low: #ccece8;
+  --sl-color-accent: #0f766e;
+  --sl-color-accent-high: #134e4a;
+}
+:root:not([data-theme='light']) {
+  --sl-color-accent-low: #10403c;
+  --sl-color-accent: #0f8a80;
+  --sl-color-accent-high: #9fe6dc;
+}
+/* Wide tables scroll inside themselves, not the whole page */
+.sl-markdown-content table { display: block; overflow-x: auto; }
+.sl-markdown-content pre.mermaid { overflow-x: auto; text-align: center; }

@@ -1,0 +1,248 @@
+---
+title: "Introduction to DBMS, Historical Perspective"
+description: Data, Information, Database আর DBMS কী, ইতিহাস, আর MySQL-এ প্রথম table।
+---
+import Level from '@components/Level.astro';
+import SayIt from '@components/SayIt.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+*BVDS104 · Unit 1: DBMS Fundamentals · Class 1*
+
+## সহজ ব্যাখ্যা
+
+তিনটা শব্দ আগে পরিষ্কার করি।
+
+- **Data** হলো কাঁচা তথ্য। যেমন `Rahul`, `101`, `85`। আলাদা আলাদা দেখলে পুরো মানে বোঝা যায় না।
+- **Information** হলো সাজানো, অর্থপূর্ণ data। যেমন "Roll 101-এর Rahul exam-এ 85 পেয়েছে।"
+- **Database** হলো সম্পর্কিত data-র সাজানো সংগ্রহ, যাতে সহজে খোঁজা, বদলানো আর রাখা যায়।
+
+**DBMS (Database Management System)** হলো সেই **software** যা দিয়ে database বানানো, data রাখা, খোঁজা, বদলানো, মোছা আর নিরাপদ রাখা হয়।
+
+> **Database** = data যেখানে সাজানো থাকে। **DBMS** = সেটা পরিচালনা করার software।
+
+<SayIt>
+
+**Data** is raw facts. **Information** is data that is processed and meaningful. A **database** is an organised collection of related data, and a **DBMS** is the software we use to create and manage it.
+
+</SayIt>
+
+## Real-life example
+
+Library ভাবো।
+
+- বইগুলো = **Data**
+- তাকে বিষয় অনুযায়ী সাজানো পুরো সংগ্রহ = **Database**
+- Librarian, যিনি বই রাখেন, খুঁজে দেন, কে নিল হিসাব রাখেন = **DBMS**
+
+## DBMS কোথায় বসে
+
+```mermaid
+flowchart LR
+    U[User] --> A[Application: college website]
+    A -->|query| D[DBMS: MySQL]
+    D --> DB[(Database)]
+```
+
+User বা application সরাসরি data file ছোঁয় না। সবাই DBMS-কে বলে, DBMS কাজটা করে।
+
+**DBMS-এর উদাহরণ:** MySQL, PostgreSQL, Oracle, Microsoft SQL Server, SQLite (এগুলো relational), আর MongoDB (document database)। **সব DBMS relational নয়।**
+
+## কেন DBMS লাগে
+
+১০০০ student-এর তথ্য আলাদা আলাদা Excel file-এ রাখলে:
+
+- একই তথ্য অনেক জায়গায় থাকে (**data redundancy**)
+- এক জায়গায় বদলালে অন্য জায়গায় পুরোনো থেকে যায় (**data inconsistency**)
+- একসঙ্গে অনেকে কাজ করলে গোলমাল হয়
+- কে কী দেখবে, সেটা নিয়ন্ত্রণ করা কঠিন
+
+DBMS এই সমস্যাগুলো কমায়। পুরোপুরি মুছে দেয় না: database-এর design খারাপ হলে redundancy থাকবেই। তাই পরে **normalization** শিখব।
+
+## Historical perspective
+
+| সময় | Technology | কী রকম |
+|---|---|---|
+| Computer-এর আগে | Manual records | কাগজ, register, file |
+| 1950–60-এর দশক | File processing system | প্রতিটা program-এর নিজের file |
+| 1960-এর দশক | Hierarchical model (IBM IMS) | Tree-র মতো, এক parent |
+| 1960–70-এর দশক | Network model (CODASYL) | এক record-এর অনেক parent হতে পারে |
+| 1970 | **Relational model** | **Edgar F. Codd** প্রস্তাব দেন: table আর relationship |
+| 1980–90-এর দশক | Commercial RDBMS, SQL standard | Oracle, IBM Db2; পরে MySQL, PostgreSQL |
+| 2000-এর পর | Distributed ও NoSQL | বিশাল আকারের, নানা ধরনের data |
+| 2010-এর পর | Cloud database | Server নিজে না চালিয়ে service হিসেবে |
+
+```mermaid
+flowchart LR
+    F[File system] --> H[Hierarchical] --> N[Network] --> R[Relational] --> M[NoSQL and Cloud]
+```
+
+পুরোনোগুলো সব উঠে যায়নি। Relational database আজও সবচেয়ে বেশি ব্যবহৃত ধরনগুলোর একটা।
+
+## Intermediate: table, row, column
+
+<Level level="intermediate" />
+
+Relational database-এ data থাকে **table**-এ।
+
+| id | name | marks |
+|---|---|---|
+| 1 | Rahul | 85 |
+| 2 | Priya | 90 |
+
+- পুরোটা একটা **table** (theory-তে *relation*)
+- প্রতিটা **row** একজন student (*tuple*)
+- প্রতিটা **column** একটা বৈশিষ্ট্য (*attribute*)
+- `id` হলো **primary key**: প্রতিটা row-কে আলাদা করে চেনায়, দুবার আসতে পারে না
+
+**SQL** হলো relational database-এর সঙ্গে কথা বলার ভাষা। DBMS বিষয়টা হলো theory, SQL হলো তার practice।
+
+## Advanced: DBMS আর কী কী সামলায়
+
+<Level level="advanced" />
+
+- **Transaction:** কয়েকটা কাজ হয় সবটা হবে, নয় কিছুই হবে না। Bank transfer-এ টাকা কাটল কিন্তু অন্যদিকে জমা হলো না, এমন চলবে না।
+- **Concurrency control:** অনেক user একসঙ্গে কাজ করলেও data ঠিক থাকে।
+- **Recovery:** হঠাৎ power চলে গেলেও commit করা data ফিরে পাওয়া যায়।
+- **Access control:** কোন user কী দেখবে বা বদলাবে।
+
+## Code: প্রথম database (MySQL)
+
+```sql
+CREATE DATABASE training_institute;
+USE training_institute;
+
+CREATE TABLE students (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    course VARCHAR(100),
+    marks INT
+);
+
+INSERT INTO students (name, email, course, marks) VALUES
+    ('Rahul', 'rahul@example.com', 'Python', 85),
+    ('Priya', 'priya@example.com', 'Java', 90),
+    ('Amit', 'amit@example.com', 'Web Development', 78);
+
+SELECT * FROM students;
+```
+
+**Output:**
+
+```text
++----+-------+-------------------+-----------------+-------+
+| id | name  | email             | course          | marks |
++----+-------+-------------------+-----------------+-------+
+|  1 | Rahul | rahul@example.com | Python          |    85 |
+|  2 | Priya | priya@example.com | Java            |    90 |
+|  3 | Amit  | amit@example.com  | Web Development |    78 |
++----+-------+-------------------+-----------------+-------+
+```
+
+`SELECT *` মানে **সব column**, তাই `email`-ও আসে। `id` আমরা দিইনি, `AUTO_INCREMENT` নিজে বসিয়েছে।
+
+## Lab
+
+**Setup:** [MySQL Community Server ও Workbench](https://dev.mysql.com/downloads/installer/) install করো। Laptop দুর্বল হলে [SQLBolt](https://sqlbolt.com/)-এ browser-এই SQL practice করা যায় (ওখানকার table আলাদা)।
+
+1. ওপরের code চালাও।
+2. শুধু নাম আর marks দেখো:
+
+   ```sql
+   SELECT name, marks FROM students WHERE marks > 80;
+   ```
+
+   **Expected output:**
+
+   ```text
+   +-------+-------+
+   | name  | marks |
+   +-------+-------+
+   | Rahul |    85 |
+   | Priya |    90 |
+   +-------+-------+
+   ```
+
+3. একই email আবার ঢোকানোর চেষ্টা করো:
+
+   ```sql
+   INSERT INTO students (name, email, course, marks)
+   VALUES ('Sumit', 'rahul@example.com', 'Java', 60);
+   ```
+
+   **Expected output:**
+
+   ```text
+   ERROR 1062 (23000): Duplicate entry 'rahul@example.com' for key 'students.email'
+   ```
+
+   DBMS নিজেই ভুল data আটকাল। Excel এটা নিজে থেকে করত না।
+
+4. **নিজে করো:** `college_db` নামে database বানাও, তার মধ্যে `students` table (id, name, email, department, age)। পাঁচটা record ঢুকিয়ে সব দেখাও।
+
+## Common mistakes
+
+| ভুল | ঠিক |
+|---|---|
+| "Database আর DBMS একই" | Database হলো data, DBMS হলো software |
+| "SQL একটা database" | SQL ভাষা, MySQL হলো DBMS |
+| `USE` না লিখে table বানানো | আগে `USE database_name;` |
+| Statement-এর শেষে `;` না দেওয়া | MySQL পরের line-এর অপেক্ষা করে (`->`) |
+| Text-এ quote না দেওয়া | `'Rahul'` লেখো, `Rahul` নয় |
+
+## MCQ practice
+
+উত্তর খাতায় লেখো। Class-এ মিলিয়ে নেওয়া হবে।
+
+1. DBMS-এর পুরো নাম:
+   a) Data Basic Management System  b) Database Management System  c) Digital Base Management Software  d) Database Machine System
+2. Relational model কে প্রস্তাব করেন?
+   a) Charles Babbage  b) Dennis Ritchie  c) Edgar F. Codd  d) James Gosling
+3. কোনটা DBMS?
+   a) HTML  b) MySQL  c) CSS  d) JavaScript
+4. কাঁচা তথ্যকে বলে:
+   a) Information  b) Data  c) Report  d) Query
+5. Data পড়ার SQL command:
+   a) `INSERT`  b) `DELETE`  c) `SELECT`  d) `UPDATE`
+6. একই data অনেক জায়গায় থাকাকে বলে:
+   a) Integrity  b) Redundancy  c) Recovery  d) Schema
+7. Tree-র মতো data model:
+   a) Relational  b) Hierarchical  c) Object  d) Cloud
+8. কোনটা relational database **নয়**?
+   a) PostgreSQL  b) SQLite  c) MongoDB  d) Oracle
+
+## Exam questions
+
+**ছোট প্রশ্ন (২ নম্বর)**
+
+1. Data আর information-এর সংজ্ঞা দাও।
+2. Database কী?
+3. DBMS-এর চারটা উদাহরণ দাও।
+
+**বড় প্রশ্ন (৫–১০ নম্বর)**
+
+1. DBMS-এর ঐতিহাসিক বিকাশ ব্যাখ্যা করো।
+2. আধুনিক প্রতিষ্ঠানে DBMS-এর গুরুত্ব লেখো।
+3. উদাহরণ দিয়ে data, information আর database-এর পার্থক্য দেখাও।
+
+## Summary
+
+- Data → সাজালে **Information**; সম্পর্কিত data-র সংগ্রহ **Database**।
+- **DBMS** হলো database পরিচালনার software।
+- File system → Hierarchical → Network → **Relational (Codd, 1970)** → NoSQL ও Cloud।
+- MySQL-এ প্রথম কাজ: `CREATE DATABASE`, `CREATE TABLE`, `INSERT`, `SELECT`।
+
+## Checklist
+
+<Checklist
+  id="dbms/introduction-to-dbms"
+  items={[
+    'Data, information, database আর DBMS আলাদা করে বলতে পারি',
+    'DBMS কেন লাগে তার চারটা কারণ বলতে পারি',
+    'ইতিহাসের ধাপগুলো ক্রমে বলতে পারি',
+    'MySQL-এ table বানিয়ে data ঢুকিয়েছি',
+    '"Say it in English" না দেখে বলতে পারি',
+  ]}
+/>
