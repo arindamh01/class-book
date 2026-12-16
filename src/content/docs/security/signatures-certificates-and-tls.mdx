@@ -1,0 +1,203 @@
+---
+title: "Digital Signatures, Certificates, TLS and JWT"
+description: "Signing and verifying, certificate chains, what happens in a TLS connection, and how signed tokens work."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+The browser shows a padlock. What has been checked? A **signature** on a **certificate**, by someone your computer already trusts.
+
+## Digital signature
+
+A **digital signature** is made with a private key over a message and checked with the public key. It proves who signed and that the message is unchanged.
+
+<Bn>
+
+**Digital signature** private key দিয়ে বানানো, public key দিয়ে যাচাই। কে sign করেছে আর message বদলেছে কিনা, দুটোই প্রমাণ হয়।
+
+</Bn>
+
+<Explain>
+
+"A signature proves origin and integrity. A certificate is a signed statement that a public key belongs to a name."
+
+</Explain>
+
+**Analogy.** A passport: the government's seal says this photo and this name belong together.
+
+<Bn>
+
+Passport-এর মতো: সরকারের সীল বলে এই ছবি আর এই নাম একসঙ্গে।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    R[Root CA: already trusted by your system] --> I[Intermediate CA] --> S[Server certificate: example.test]
+```
+
+## Sign and verify
+
+<Level level="intermediate" />
+
+```js
+import { generateKeyPairSync, sign, verify } from 'node:crypto';
+const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+const msg = Buffer.from('release v2.0');
+const sig = sign(null, msg, privateKey);
+console.log(sig.length, 'byte signature');
+console.log(verify(null, msg, publicKey, sig));
+console.log(verify(null, Buffer.from('release v2.1'), publicKey, sig));
+```
+
+Output:
+
+```text
+64 byte signature
+true
+false
+```
+
+Ed25519 has its hash built in, so the algorithm argument is `null`.
+
+<Bn>
+
+Ed25519-এ hash ভেতরেই আছে, তাই algorithm-এর জায়গায় `null`। message একটু বদলালেই যাচাই `false`।
+
+</Bn>
+
+## Certificates
+
+A **certificate** (X.509) holds a name, a public key, validity dates and the issuer's signature. A **certificate authority** (CA) issues it. Your system verifies the chain up to a **root** it already trusts, and checks the name and dates.
+
+```bash
+openssl req -x509 -newkey ed25519 -nodes -days 30 -keyout key.pem -out cert.pem -subj '/CN=example.test' 2>/dev/null
+openssl x509 -in cert.pem -noout -subject -issuer
+openssl verify -CAfile cert.pem cert.pem
+openssl verify cert.pem 2>&1 | grep -o 'self-signed certificate' | head -1
+```
+
+Output:
+
+```text
+subject=CN=example.test
+issuer=CN=example.test
+cert.pem: OK
+self-signed certificate
+```
+
+`req -x509` makes a **self-signed** certificate, `-newkey ed25519` creates the key, `-nodes` leaves the key unencrypted (practice only), `-days` sets validity and `-subj` the name (`CN` is common name). `-noout` hides the encoded form. It verifies only when we explicitly trust it with `-CAfile`.
+
+<Bn>
+
+Certificate-এ নাম, public key, মেয়াদ আর issuer-এর signature থাকে। `-x509` self-signed বানায়, `-nodes` মানে key-তে password নেই (শুধু অনুশীলনে)। Self-signed শুধু তখনই মানা হয় যখন `-CAfile` দিয়ে বিশ্বাস করতে বলো।
+
+</Bn>
+
+## TLS and JWT
+
+<Level level="advanced" />
+
+**TLS 1.3**, in brief: the client sends a key share; the server replies with its share, certificate and a signature over the handshake; both derive session keys with HKDF; the data then flows under AES-GCM or ChaCha20-Poly1305. Every topic in this subject appears in one connection. Never disable certificate verification to "fix" an error.
+
+A **JWT** is `header.payload.signature`, each part Base64URL. The payload is **readable by anyone**; the signature only stops changes.
+
+```js
+import { createHmac, timingSafeEqual } from 'node:crypto';
+const key = 'test-only-secret';
+const enc = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+const mac = s => createHmac('sha256', key).update(s).digest('base64url');
+
+const head = enc({ alg: 'HS256', typ: 'JWT' });
+const body = enc({ sub: 'meera', role: 'student', exp: 2000000000 });
+const token = `${head}.${body}.${mac(head + '.' + body)}`;
+console.log(token);
+console.log(Buffer.from(body, 'base64url').toString());
+
+const forged = `${head}.${enc({ sub: 'meera', role: 'admin', exp: 2000000000 })}.${token.split('.')[2]}`;
+for (const t of [token, forged]) {
+  const [h, p, s] = t.split('.');
+  const a = Buffer.from(mac(h + '.' + p)), b = Buffer.from(s);
+  console.log(a.length === b.length && timingSafeEqual(a, b) ? 'valid' : 'invalid');
+}
+```
+
+Output:
+
+```text
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJtZWVyYSIsInJvbGUiOiJzdHVkZW50IiwiZXhwIjoyMDAwMDAwMDAwfQ.7ueERjLSTy-0s-ZLlHUetdRenkrj70WstZ-fag5dNu0
+{"sub":"meera","role":"student","exp":2000000000}
+valid
+invalid
+```
+
+In real projects use a maintained library, **fix the accepted algorithm on the server** (never trust the `alg` in the token, and reject `none`), check `exp`, issuer and audience, and keep secrets out of the payload.
+
+<Bn>
+
+**JWT**-র payload যে কেউ পড়তে পারে, signature শুধু বদল আটকায়। Server নিজে algorithm ঠিক করবে, `alg: none` বাতিল করবে, আর `exp` যাচাই করবে।
+
+</Bn>
+
+## Lab
+
+**Setup:** Node and `openssl`. Run the blocks.
+
+**Expected result:** `true` then `false`; `cert.pem: OK`; `valid` then `invalid`.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Secrets inside a JWT payload | It is only encoded |
+| `rejectUnauthorized: false` or `curl -k` in production | Fix the certificate chain |
+| Trusting the token's `alg` | Fix it on the server |
+| Committing private keys to Git | Keep them out and rotate if leaked |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A signature is made with the:
+   a) private key  b) public key  c) salt  d) nonce
+2. A certificate binds:
+   a) a name to a public key  b) a password to a salt  c) a file to a CRC  d) nothing
+3. A JWT payload is:
+   a) encrypted by default  b) readable by anyone  c) hashed  d) secret
+4. `curl -k`:
+   a) skips certificate verification  b) creates keys  c) hashes a file  d) signs
+5. Trust in a chain starts at a:
+   a) root CA already on the system  b) random server  c) URL  d) cookie
+
+## Review questions
+
+**Short**
+
+1. What is a self-signed certificate?
+2. Why reject `alg: none`?
+
+**Long**
+
+1. Explain certificate chain verification.
+2. Describe a TLS 1.3 connection in your own words.
+
+## Summary
+
+- Signatures prove origin and integrity; certificates tie names to keys.
+- TLS combines exchange, signatures and symmetric encryption.
+- A JWT is signed, not secret.
+
+## Checklist
+
+<Checklist
+  id="security/signatures-certificates-and-tls"
+  items={[
+    'I can sign and verify a message',
+    'I can explain a certificate chain',
+    'I can verify a JWT safely',
+  ]}
+/>

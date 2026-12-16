@@ -1,0 +1,203 @@
+---
+title: "Hash Algorithms: MD5, SHA, BLAKE and Fast Hashes"
+description: "The families of hash algorithms, which are broken, which to use, and non-cryptographic hashes for data structures."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A code base still calls `md5()`. Is that a bug? It depends entirely on **what the hash is for**. Knowing the families tells you.
+
+## The families
+
+| Algorithm | Digest bits | Status for security |
+|---|---|---|
+| **MD5** | 128 | **Broken**: collisions are practical |
+| **SHA-1** | 160 | **Broken** for collisions (demonstrated in 2017); NIST says phase out by the end of 2030 |
+| **SHA-2**: SHA-256, SHA-512 | 224 to 512 | Secure, the everyday default |
+| **SHA-3** (Keccak) | 224 to 512 | Secure, a different design |
+| **SHAKE128**, **SHAKE256** | Any length you ask | Secure "extendable output" functions |
+| **BLAKE2**, **BLAKE3** | 256 and more | Secure and very fast |
+
+<Bn>
+
+**MD5** আর **SHA-1** নিরাপত্তার কাজে ভাঙা। **SHA-2** (SHA-256) দৈনন্দিন পছন্দ। **SHA-3** আলাদা নকশার বিকল্প। **SHAKE** ইচ্ছেমতো দৈর্ঘ্যের output দেয়। **BLAKE2/3** নিরাপদ ও দ্রুত।
+
+</Bn>
+
+<Explain>
+
+"For security I use SHA-256 or better. MD5 and SHA-1 are only acceptable for non-security checks, and even then a modern choice is better."
+
+</Explain>
+
+**Analogy.** Locks: some old ones still close a garden gate, but you would not put them on a bank.
+
+<Bn>
+
+পুরনো তালা বাগানের gate-এ চললেও bank-এ লাগাবে না।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    Q{What is it for?} -->|Passwords| P[Argon2id, scrypt, bcrypt]
+    Q -->|Authenticity with a shared key| M[HMAC-SHA-256]
+    Q -->|Integrity, signatures| S[SHA-256, SHA-3, BLAKE]
+    Q -->|Hash table or cache key| F[SipHash, xxHash, MurmurHash]
+```
+
+## Running them
+
+<Level level="intermediate" />
+
+```js
+import { createHash } from 'node:crypto';
+for (const a of ['md5', 'sha1', 'sha256', 'sha3-256', 'blake2b512']) {
+  const d = createHash(a).update('abc').digest('hex');
+  console.log(a.padEnd(11), String(d.length * 4).padStart(3), d.slice(0, 40) + (d.length > 40 ? '...' : ''));
+}
+console.log(createHash('shake256', { outputLength: 10 }).update('abc').digest('hex'));
+```
+
+Output:
+
+```text
+md5         128 900150983cd24fb0d6963f7d28e17f72
+sha1        160 a9993e364706816aba3e25717850c26c9cd0d89d
+sha256      256 ba7816bf8f01cfea414140de5dae2223b00361a3...
+sha3-256    256 3a985da74fe225b2045c172d6bd390bd855f086e...
+blake2b512  512 ba80a53f981c4d0d6a2797b69f12f6e94c212f14...
+483366601360a8771c68
+```
+
+The second column is the size in bits (each hex character is 4 bits). Long digests are cut with `...` here only for display. SHAKE needs `outputLength` in bytes.
+
+```bash
+printf 'abc' | md5sum
+printf 'abc' | sha1sum
+printf 'abc' | sha256sum
+printf 'abc' | b2sum | cut -c1-40
+```
+
+Output:
+
+```text
+900150983cd24fb0d6963f7d28e17f72  -
+a9993e364706816aba3e25717850c26c9cd0d89d  -
+ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+ba80a53f981c4d0d6a2797b69f12f6e94c212f14
+```
+
+The `-` in the output means the data came from standard input. `cut -c1-40` keeps characters 1 to 40.
+
+<Bn>
+
+`printf 'abc'` থেকে data সরাসরি যায়, তাই file নামের জায়গায় `-`। `cut -c1-40` প্রথম 40 অক্ষর রাখে।
+
+</Bn>
+
+## Inside the designs
+
+<Level level="advanced" />
+
+- **Merkle–Damgård** (MD5, SHA-1, SHA-2): process fixed blocks one after another, carrying a state. Its digest **is** that state, which allows a **length-extension attack**: knowing `H(secret + message)` and the length, an attacker can compute the hash of a longer message without the secret. Use **HMAC** instead.
+- **Sponge** (SHA-3, SHAKE): absorb input into a large state, then squeeze output. No length extension.
+- **Tree hashing** (BLAKE3): chunks are hashed in parallel on many cores.
+
+**Non-cryptographic hashes** (FNV, MurmurHash, xxHash, CityHash) are very fast and spread values well, for hash tables, caches and sharding. An attacker can create collisions, so never use them for security.
+
+```js
+// FNV-1a, 32-bit: small enough to read in full
+function fnv1a(s) {
+  let h = 0x811c9dc5;
+  for (const byte of Buffer.from(s)) {
+    h ^= byte;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
+}
+for (const k of ['', 'a', 'class book']) console.log(JSON.stringify(k), fnv1a(k), parseInt(fnv1a(k), 16) % 16);
+```
+
+Output:
+
+```text
+"" 811c9dc5 5
+"a" e40c292c 12
+"class book" 7fd86bb0 0
+```
+
+`Math.imul` multiplies as 32-bit integers and `>>> 0` keeps the result unsigned. The last number is the **bucket** in a table of 16.
+
+<Bn>
+
+SHA-2-এর digest-ই তার ভেতরের state, তাই **length extension** সম্ভব: secret না জেনেও লম্বা message-এর hash বানানো যায়। সমাধান **HMAC**। **FNV, xxHash** খুব দ্রুত, hash table-এর জন্য; নিরাপত্তার জন্য নয়।
+
+</Bn>
+
+## Lab
+
+**Setup:** Linux or WSL and Node.
+
+1. Run both blocks.
+
+   **Expected result:** MD5 of `abc` starts with `90015098`, SHA-256 with `ba7816bf`.
+
+2. Change `abc` to `abd`.
+
+   **Expected result:** every digest changes completely.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| MD5 for signatures or passwords | SHA-256 for signatures; Argon2id for passwords |
+| `SHA-256(secret + message)` as a signature | HMAC |
+| xxHash for security | It is not cryptographic |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which is broken for collisions?
+   a) SHA-256  b) SHA-3  c) MD5  d) BLAKE3
+2. SHA-256 gives:
+   a) 128 bits  b) 256 bits  c) 160 bits  d) any length
+3. Which has variable output length?
+   a) SHAKE256  b) SHA-1  c) MD5  d) CRC32
+4. Length extension affects:
+   a) plain SHA-256  b) SHA-3  c) HMAC  d) Base64
+5. A good use of MurmurHash is:
+   a) hash tables  b) passwords  c) signatures  d) certificates
+
+## Review questions
+
+**Short**
+
+1. Why is SHA-1 being retired?
+2. What is a sponge construction?
+
+**Long**
+
+1. Compare SHA-2, SHA-3 and BLAKE3.
+2. Explain the length-extension attack and the fix.
+
+## Summary
+
+- Use SHA-2, SHA-3 or BLAKE for security; MD5 and SHA-1 are broken.
+- Fast hashes are for data structures only.
+
+## Checklist
+
+<Checklist
+  id="security/hash-algorithms"
+  items={[
+    'I know which hash algorithms are broken',
+    'I can choose a hash for a purpose',
+    'I can explain length extension',
+  ]}
+/>

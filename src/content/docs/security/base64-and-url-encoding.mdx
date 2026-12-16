@@ -1,0 +1,185 @@
+---
+title: "Base64, Base32 and URL Encoding"
+description: "Binary-to-text encodings and escaping: hex, Base64, Base64URL, Base32, percent encoding and HTML entities."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+An API expects text, and you have an image. A URL cannot contain a space. **Binary-to-text encodings** and **escaping** solve this. None of them is secret.
+
+## Base64
+
+**Base64** writes every **3 bytes** as **4 characters** from `A-Z a-z 0-9 + /`. `=` pads the end when the input is not a multiple of three. Output is about one third larger.
+
+<Bn>
+
+**Base64** প্রতি 3 byte-কে 4টা অক্ষরে লেখে; শেষে কম পড়লে `=` বসে। আকার প্রায় এক-তৃতীয়াংশ বাড়ে। এটা encryption **নয়**।
+
+</Bn>
+
+<Explain>
+
+"Base64 lets binary data travel through text channels. It is encoding, so anyone can decode it."
+
+</Explain>
+
+**Analogy.** Packing loose items into standard boxes so the courier can carry them. The box is not a safe.
+
+<Bn>
+
+খোলা জিনিস courier-এর জন্য standard বাক্সে ভরা; বাক্সটা সিন্দুক নয়।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    A["3 bytes = 24 bits"] --> B["4 groups of 6 bits"] --> C["4 characters"]
+```
+
+## Variants
+
+<Level level="intermediate" />
+
+| Encoding | Alphabet | Used in |
+|---|---|---|
+| Hex (Base16) | `0-9 a-f` | Hashes, debugging |
+| Base32 | `A-Z 2-7` | Authenticator app secrets |
+| Base64 | `A-Z a-z 0-9 + /` | Email attachments, data URLs |
+| Base64URL | `+` and `/` become `-` and `_` | URLs, JWT |
+
+```js
+const data = Buffer.from([251, 239, 255, 1]);
+console.log('hex      ', data.toString('hex'));
+console.log('base64   ', data.toString('base64'));
+console.log('base64url', data.toString('base64url'));
+
+for (const s of ['M', 'Ma', 'Man']) console.log(s, Buffer.from(s).toString('base64'));
+console.log(Buffer.from('TWVlcmE=', 'base64').toString('utf8'));
+```
+
+Output:
+
+```text
+hex       fbefff01
+base64    ++//AQ==
+base64url --__AQ
+M TQ==
+Ma TWE=
+Man TWFu
+Meera
+```
+
+<Bn>
+
+URL-এ `+` আর `/`-এর আলাদা অর্থ আছে, তাই **Base64URL**-এ `-` আর `_`। এক বা দুই byte বাকি থাকলে `=` padding দেখো।
+
+</Bn>
+
+## Percent encoding and HTML escaping
+
+<Level level="advanced" />
+
+In a URL, a byte that is not allowed is written `%` plus two hex digits: a space is `%20`. In HTML, `<` is written `&lt;` so the browser shows it instead of treating it as a tag. **Escape for the place the data goes into**: URL, HTML, SQL and shell each have their own rules. Using the wrong one is how injection bugs happen.
+
+```js
+const q = 'নাম & age=20';
+console.log(encodeURIComponent(q));
+console.log(new URLSearchParams({ q }).toString());
+
+const esc = s => s.replace(/[&<>"']/g,
+  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+console.log(esc('<script>alert("x")</script>'));
+```
+
+Output:
+
+```text
+%E0%A6%A8%E0%A6%BE%E0%A6%AE%20%26%20age%3D20
+q=%E0%A6%A8%E0%A6%BE%E0%A6%AE+%26+age%3D20
+&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;
+```
+
+`encodeURIComponent` encodes a single value. `URLSearchParams` follows the form rules, where a space becomes `+`. For SQL do not escape by hand: use **parameterised queries**.
+
+<Bn>
+
+URL-এ অনুমোদিত নয় এমন byte `%` + দুই hex digit। HTML-এ `<` হয় `&lt;`। **যেখানে data যাবে, সেই জায়গার নিয়মে escape করো।** SQL-এ হাতে escape না করে **parameterised query** ব্যবহার করো।
+
+</Bn>
+
+## Lab
+
+**Setup:** Linux or WSL.
+
+```bash
+printf 'Meera' | base64
+printf 'TWVlcmE=' | base64 -d; echo
+printf 'Meera' | base32
+```
+
+Output:
+
+```text
+TWVlcmE=
+Meera
+JVSWK4TB
+```
+
+`-d` means **decode**. `echo` only adds a new line so the prompt starts cleanly.
+
+**Expected output:** `TWVlcmE=`, then `Meera`, then the Base32 form.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "The password is safe, it is Base64" | Anyone can decode it |
+| Using Base64 in URLs | Use Base64URL |
+| Encoding a whole URL with `encodeURIComponent` | Encode each value |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Base64 turns 3 bytes into:
+   a) 3 characters  b) 4 characters  c) 6 characters  d) 2 characters
+2. `=` at the end is:
+   a) a key  b) padding  c) an error  d) a checksum
+3. A space in percent encoding is:
+   a) `%20`  b) `%00`  c) `&sp`  d) `=20`
+4. In `base64 -d`, `-d` means:
+   a) delete  b) decode  c) debug  d) directory
+5. JWT parts use:
+   a) Base64URL  b) Base32  c) ASCII art  d) hex only
+
+## Review questions
+
+**Short**
+
+1. Why does Base64URL exist?
+2. Is Base64 encryption?
+
+**Long**
+
+1. Explain how Base64 works.
+2. Explain why escaping depends on the context.
+
+## Summary
+
+- Base64 carries bytes as text; it is reversible by anyone.
+- Use the URL-safe form in URLs, and escape for the destination.
+
+## Checklist
+
+<Checklist
+  id="security/base64-and-url-encoding"
+  items={[
+    'I can encode and decode Base64',
+    'I know when to use Base64URL',
+    'I can explain context-specific escaping',
+  ]}
+/>

@@ -1,0 +1,191 @@
+---
+title: "Message Authentication: HMAC"
+description: "Proving who sent a message and that it did not change: MAC, HMAC, webhooks, constant-time comparison and key derivation."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A payment service calls your server: "order 17 is paid". How do you know it is really the payment service? A plain hash cannot tell you, because anyone can compute it. You need a hash that requires a **secret**.
+
+## MAC and HMAC
+
+A **MAC** (message authentication code) is a tag computed from a message and a **shared secret key**. Only someone with the key can produce or check it. **HMAC** is the standard way to build a MAC from a hash function.
+
+<Bn>
+
+**MAC** হলো message আর **ভাগ করা গোপন key** দিয়ে বানানো tag। **HMAC** হলো hash function দিয়ে MAC বানানোর standard উপায়। Key ছাড়া কেউ সঠিক tag বানাতে পারে না।
+
+</Bn>
+
+| You get | Plain hash | HMAC | Digital signature |
+|---|---|---|---|
+| Integrity | Only with a trusted digest | Yes | Yes |
+| Authenticity | No | Yes, among key holders | Yes |
+| Proof to a third party | No | No: both sides have the key | Yes |
+
+<Explain>
+
+"HMAC proves that a message came from someone who holds the shared key and was not altered. It does not hide the message."
+
+</Explain>
+
+**Analogy.** A wax seal made with a ring that only two friends own.
+
+<Bn>
+
+এমন সীল-আংটি যা শুধু দুই বন্ধুর কাছে আছে। সীল দেখে বোঝা যায় চিঠি আসল, কিন্তু চিঠি লুকানো থাকে না।
+
+</Bn>
+
+```mermaid
+sequenceDiagram
+    participant S as Sender
+    participant R as Receiver
+    S->>R: message + HMAC(key, message)
+    R->>R: compute HMAC again and compare
+```
+
+## Signing and verifying a webhook
+
+<Level level="intermediate" />
+
+```js
+import { createHmac, timingSafeEqual } from 'node:crypto';
+const key = 'test-only-shared-secret';
+const sign = (ts, body) => createHmac('sha256', key).update(`${ts}.${body}`).digest('hex');
+
+function verify(ts, body, tag, now) {
+  if (Math.abs(now - ts) > 300) return 'rejected: too old';
+  const a = Buffer.from(sign(ts, body), 'hex'), b = Buffer.from(tag, 'hex');
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return 'rejected: bad signature';
+  return 'accepted';
+}
+
+const ts = 1000, body = '{"order":17,"status":"paid"}', tag = sign(ts, body);
+console.log(tag);
+console.log(verify(ts, body, tag, 1010));
+console.log(verify(ts, body.replace('17', '18'), tag, 1010));
+console.log(verify(ts, body, tag, 2000));
+```
+
+Output:
+
+```text
+45c5be1930c8666b888af8fdea6706f4927dfb47ce0abaa328525cd21a79373e
+accepted
+rejected: bad signature
+rejected: too old
+```
+
+The timestamp is part of the signed data, so an attacker cannot replay an old message later or change its time. Verify the **raw bytes** you received, before parsing and re-serialising them.
+
+```bash
+printf 'class book' | openssl dgst -sha256 -hmac 'test-only-shared-secret'
+```
+
+Output:
+
+```text
+SHA2-256(stdin)= 903be70480c22d2cc1ffbb879ee076658a94b0f0f9f7f50d313d50b782c0ebfb
+```
+
+`dgst` computes digests, `-sha256` picks the hash and `-hmac` supplies the key. A key on the command line is visible to other users and in history, so this is for learning only.
+
+<Bn>
+
+Timestamp-ও sign করা হয়, তাই পুরনো message আবার পাঠানো (**replay**) ধরা পড়ে। যে **কাঁচা byte** পেয়েছ, সেটাই যাচাই করো। Command line-এ key দেওয়া শুধু শেখার জন্য।
+
+</Bn>
+
+## How HMAC is built, and key derivation
+
+<Level level="advanced" />
+
+`HMAC(K, m) = H((K ⊕ opad) || H((K ⊕ ipad) || m))`. Here `⊕` is XOR, `||` joins byte strings, and `ipad` and `opad` are fixed patterns (bytes `0x36` and `0x5c`). The two layers stop the length-extension attack.
+
+A **key derivation function** turns one secret into separate keys for separate jobs. **HKDF** is built from HMAC and suits **strong** secrets; passwords need PBKDF2, scrypt or Argon2id instead.
+
+```js
+import { hkdfSync } from 'node:crypto';
+const master = 'a-long-random-master-secret-for-testing';
+for (const use of ['encryption', 'signing']) {
+  console.log(use.padEnd(11), Buffer.from(hkdfSync('sha256', master, 'salt-v1', use, 16)).toString('hex'));
+}
+```
+
+Output:
+
+```text
+encryption  6bb5cb1c63b6a269406c6d814db5e921
+signing     779a33c75e7f016e74ed11f89a788861
+```
+
+The arguments are hash, secret, salt, **info** (the purpose) and length in bytes. One master secret, two unrelated keys.
+
+<Bn>
+
+HMAC দুই স্তরের hash, তাই length extension চলে না। **HKDF** একটা শক্ত secret থেকে আলাদা কাজের আলাদা key বানায়; password-এর জন্য HKDF নয়।
+
+</Bn>
+
+## Lab
+
+**Setup:** Node and `openssl`. Run the blocks.
+
+**Expected result:** `accepted`, `rejected: bad signature`, `rejected: too old`.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `SHA-256(key + message)` | HMAC |
+| Comparing tags with `===` | `timingSafeEqual` |
+| No timestamp or message id | Reject replays |
+| One key for everything | Derive one per purpose |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. HMAC needs:
+   a) a shared secret key  b) a public key  c) no key  d) a certificate
+2. HMAC does not provide:
+   a) secrecy of the message  b) integrity  c) authenticity  d) a tag
+3. A timestamp in the signed data helps against:
+   a) replay  b) compression  c) encoding  d) collisions in Base64
+4. HKDF is meant for:
+   a) strong secrets  b) weak passwords  c) images  d) URLs
+5. `timingSafeEqual` prevents:
+   a) timing leaks  b) replay  c) XSS  d) deadlock
+
+## Review questions
+
+**Short**
+
+1. What is a MAC?
+2. Why can HMAC not prove authorship to a third party?
+
+**Long**
+
+1. Design verification for an incoming webhook.
+2. Explain HMAC and why it beats a plain hash with a key.
+
+## Summary
+
+- HMAC gives integrity and authenticity with a shared key.
+- Sign a timestamp, compare in constant time, derive separate keys.
+
+## Checklist
+
+<Checklist
+  id="security/mac-and-hmac"
+  items={[
+    'I can create and verify an HMAC',
+    'I can protect against replay',
+    'I know what HKDF is for',
+  ]}
+/>

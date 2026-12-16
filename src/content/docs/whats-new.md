@@ -3,6 +3,19 @@ title: What's new
 description: What has been added to the book.
 ---
 
+## 17 December 2026
+
+- New chapter: [Text, Bytes and Character Encoding](/class-book/security/text-bytes-and-character-encoding/)
+- New chapter: [Base64, Base32 and URL Encoding](/class-book/security/base64-and-url-encoding/)
+- New chapter: [Hash Functions and Checksums](/class-book/security/hash-functions/)
+- New chapter: [Hash Algorithms: MD5, SHA, BLAKE and Fast Hashes](/class-book/security/hash-algorithms/)
+- New chapter: [Password Hashing: Salt, bcrypt, scrypt and Argon2](/class-book/security/password-hashing/)
+- New chapter: [Message Authentication: HMAC](/class-book/security/mac-and-hmac/)
+- New chapter: [Symmetric Encryption and Decryption](/class-book/security/symmetric-encryption/)
+- New chapter: [Public-Key Cryptography and Key Exchange](/class-book/security/public-key-cryptography/)
+- New chapter: [Digital Signatures, Certificates, TLS and JWT](/class-book/security/signatures-certificates-and-tls/)
+- New chapter: [Hashing and Cryptography in Systems Software](/class-book/security/hashing-in-systems-software/)
+
 ## 16 December 2026
 
 - New chapter: [SQL: Tables, Data Types and Constraints](/class-book/dbms/sql-tables-and-constraints/)

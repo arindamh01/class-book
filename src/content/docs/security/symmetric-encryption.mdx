@@ -1,0 +1,206 @@
+---
+title: "Symmetric Encryption and Decryption"
+description: "One shared key: AES and ChaCha20, block cipher modes, nonces, authenticated encryption and envelope encryption."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A laptop is stolen. If the disk is encrypted, the thief has a brick. If not, they have your files. **Encryption** turns readable **plaintext** into unreadable **ciphertext** using a **key**, and **decryption** reverses it.
+
+## Symmetric encryption
+
+In **symmetric** encryption the **same key** encrypts and decrypts. It is very fast and protects files, disks, databases and network traffic. The common algorithms are **AES** (128 or 256 bit keys) and **ChaCha20**. DES and 3DES are obsolete.
+
+<Bn>
+
+**Symmetric encryption**-এ একই key দিয়ে তালা দেওয়া আর খোলা হয়। খুব দ্রুত। প্রচলিত **AES** আর **ChaCha20**; DES/3DES বাতিল।
+
+</Bn>
+
+<Explain>
+
+"I use authenticated encryption, AES-GCM or ChaCha20-Poly1305, with a fresh nonce for every message, so tampering is detected as well as reading prevented."
+
+</Explain>
+
+**Analogy.** One key locks and unlocks a box. The hard part is giving your friend the key safely.
+
+<Bn>
+
+একই চাবিতে বাক্স বন্ধ আর খোলা। কঠিন অংশ হলো চাবিটা বন্ধুর কাছে নিরাপদে পৌঁছানো।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    P[Plaintext] --> E[Encrypt: key + nonce]
+    E --> C[Ciphertext + tag]
+    C --> D[Decrypt: same key + nonce]
+    D --> P2[Plaintext]
+```
+
+## Block, stream and modes
+
+<Level level="intermediate" />
+
+A **block cipher** such as AES transforms 16-byte blocks. A **mode** says how to handle longer data. A **stream cipher** such as ChaCha20 produces a keystream that is XORed with the data.
+
+| Mode | Note |
+|---|---|
+| **ECB** | Equal blocks give equal ciphertext. **Never use it** |
+| **CBC** | Needs a random IV and padding; detects no tampering by itself |
+| **CTR** | Turns a block cipher into a stream; detects no tampering |
+| **GCM** | CTR plus an authentication tag. Recommended (**AEAD**) |
+
+An **IV** or **nonce** is a value that makes each encryption different. It is not secret. With GCM it must **never repeat** under the same key.
+
+```js
+import { createCipheriv, randomBytes } from 'node:crypto';
+const key = randomBytes(32);
+const text = Buffer.from('ATTACK AT DAWN!!ATTACK AT DAWN!!');   // two equal 16-byte blocks
+
+for (const mode of ['aes-256-ecb', 'aes-256-cbc']) {
+  const c = createCipheriv(mode, key, mode.endsWith('ecb') ? null : randomBytes(16));
+  const out = Buffer.concat([c.update(text), c.final()]);
+  const block = i => out.subarray(i, i + 16).toString('hex');
+  console.log(mode, 'first two blocks equal:', block(0) === block(16));
+}
+```
+
+Output:
+
+```text
+aes-256-ecb first two blocks equal: true
+aes-256-cbc first two blocks equal: false
+```
+
+<Bn>
+
+**Mode** ঠিক করে লম্বা data কীভাবে সামলাবে। **ECB** একই block-কে একই ciphertext করে, তাই নকশা ফাঁস হয়। **GCM** গোপনতার সঙ্গে বদল ধরার **tag** দেয় (**AEAD**)। **Nonce** গোপন নয়, কিন্তু একই key-তে কখনো দুবার নয়।
+
+</Bn>
+
+## AES-GCM: encrypt and decrypt
+
+<Level level="advanced" />
+
+```js
+import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+const key = randomBytes(32);                       // 256-bit key
+
+function encrypt(plain, aad) {
+  const nonce = randomBytes(12);
+  const c = createCipheriv('aes-256-gcm', key, nonce);
+  c.setAAD(Buffer.from(aad));
+  const data = Buffer.concat([c.update(plain, 'utf8'), c.final()]);
+  return { nonce, data, tag: c.getAuthTag() };
+}
+function decrypt({ nonce, data, tag }, aad) {
+  const d = createDecipheriv('aes-256-gcm', key, nonce, { authTagLength: 16 });
+  d.setAAD(Buffer.from(aad));
+  d.setAuthTag(tag);
+  return Buffer.concat([d.update(data), d.final()]).toString('utf8');
+}
+
+const box = encrypt('marks: 91', 'student:3');
+console.log(box.data.toString('hex'), box.data.length, 'bytes');
+console.log(decrypt(box, 'student:3'));
+try { decrypt(box, 'student:4'); } catch (e) { console.log('wrong AAD:', e.message); }
+box.data[0] ^= 1;
+try { decrypt(box, 'student:3'); } catch (e) { console.log('tampered :', e.message); }
+```
+
+Output:
+
+```text
+c3aab2df493927d3b9 9 bytes
+marks: 91
+wrong AAD: Unsupported state or unable to authenticate data
+tampered : Unsupported state or unable to authenticate data
+```
+
+**AAD** (additional authenticated data) is not encrypted but is protected: here it stops someone moving one student's ciphertext to another. Flipping a single bit makes decryption fail. Your ciphertext differs on every run.
+
+Store `nonce`, ciphertext, `tag` and a **key version** together. In large systems use **envelope encryption**: a random **data key** encrypts each object, and a **master key** in a KMS or HSM encrypts the data keys. ChaCha20-Poly1305 is the usual choice where the CPU has no AES instructions.
+
+```bash
+echo 'secret notes' > plain.txt
+openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in plain.txt -out secret.bin -pass pass:test-only
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in secret.bin -pass pass:test-only
+```
+
+Output:
+
+```text
+secret notes
+```
+
+`enc` is the cipher command, `-d` decrypt, `-pbkdf2 -iter` derive the key slowly from the passphrase, `-salt` adds randomness, `-in` and `-out` name files. This CBC form does **not** detect tampering; for real files prefer a tool such as `age` or GnuPG. `-pass pass:` exposes the password and is only for practice.
+
+<Bn>
+
+**AAD** গোপন হয় না, কিন্তু বদলালে ধরা পড়ে। এক bit বদলালেই decrypt ব্যর্থ। বড় system-এ **envelope encryption**: data key দিয়ে data, আর KMS-এর master key দিয়ে data key। `openssl enc`-এর CBC বদল ধরে না, তাই শেখার জন্য।
+
+</Bn>
+
+## Lab
+
+**Setup:** Node and `openssl`. Run all blocks.
+
+**Expected result:** ECB equal `true`, CBC `false`; both decryption attempts with changes are rejected.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| ECB mode | Use GCM or ChaCha20-Poly1305 |
+| Reusing a GCM nonce | Fresh random nonce per message |
+| Key stored beside the data or in Git | Use a secrets manager or KMS |
+| Writing your own cipher | Use a reviewed library |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Symmetric encryption uses:
+   a) one shared key  b) two different keys  c) no key  d) a hash only
+2. Which mode should be avoided?
+   a) GCM  b) ECB  c) CTR with a MAC  d) ChaCha20-Poly1305
+3. A nonce must be:
+   a) secret  b) unique per message under a key  c) equal to the key  d) a password
+4. AEAD gives:
+   a) secrecy and tamper detection  b) compression  c) signatures  d) hashing only
+5. In envelope encryption the master key encrypts:
+   a) data keys  b) every file directly  c) passwords for login  d) nothing
+
+## Review questions
+
+**Short**
+
+1. What is an IV?
+2. What is AAD?
+
+**Long**
+
+1. Compare ECB, CBC and GCM.
+2. Explain envelope encryption and key rotation.
+
+## Summary
+
+- Symmetric: one key, fast. Prefer **AEAD** (AES-GCM, ChaCha20-Poly1305).
+- Never reuse a nonce; protect and rotate keys.
+
+## Checklist
+
+<Checklist
+  id="security/symmetric-encryption"
+  items={[
+    'I can encrypt and decrypt with AES-GCM',
+    'I know why ECB is unsafe',
+    'I can explain nonces and envelope encryption',
+  ]}
+/>

@@ -1,0 +1,184 @@
+---
+title: "Public-Key Cryptography and Key Exchange"
+description: "Key pairs, RSA and elliptic curves, Diffie-Hellman, hybrid encryption and post-quantum algorithms."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You want to send a secret to a server you have never met. With one shared key, how would you deliver the key? Public-key cryptography answers this.
+
+## A key pair
+
+In **asymmetric** (public-key) cryptography each party has a **public key**, which anyone may see, and a **private key**, which never leaves its owner.
+
+| Task | Uses | Then |
+|---|---|---|
+| Encrypt to Meera | Meera's **public** key | Only Meera's **private** key decrypts |
+| Sign as Meera | Meera's **private** key | Anyone verifies with her **public** key |
+
+<Bn>
+
+প্রত্যেকের **public key** (সবাই দেখতে পারে) আর **private key** (শুধু মালিকের)। গোপন পাঠাতে প্রাপকের public key দিয়ে lock করো; sign করতে নিজের private key।
+
+</Bn>
+
+<Explain>
+
+"Public-key cryptography lets two strangers agree on a secret or verify a signature. It is slow, so we use it to set up a symmetric key and encrypt the data with that."
+
+</Explain>
+
+**Analogy.** An open padlock you hand to everyone; only you keep its key.
+
+<Bn>
+
+খোলা তালা সবাইকে দিলে; যে কেউ বাক্সে তালা লাগাতে পারে, খুলতে পারো শুধু তুমি।
+
+</Bn>
+
+```mermaid
+sequenceDiagram
+    participant A as Meera
+    participant B as Arjun
+    A->>B: public key A
+    B->>A: public key B
+    A->>A: private A + public B = secret
+    B->>B: private B + public A = same secret
+```
+
+## The algorithms
+
+<Level level="intermediate" />
+
+| Algorithm | Based on | Used for |
+|---|---|---|
+| **RSA** (2048 bits or more) | Factoring large numbers | Signatures, encrypting small keys (with **OAEP** padding) |
+| **ECDH**, **X25519** | Elliptic curves | Key exchange |
+| **ECDSA**, **Ed25519** | Elliptic curves | Signatures |
+
+Elliptic curve keys are far shorter than RSA keys of similar strength.
+
+```js
+import { generateKeyPairSync, publicEncrypt, privateDecrypt, diffieHellman } from 'node:crypto';
+
+const rsa = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const sealed = publicEncrypt({ key: rsa.publicKey, oaepHash: 'sha256' }, Buffer.from('session-key'));
+console.log(sealed.length, 'bytes');
+console.log(privateDecrypt({ key: rsa.privateKey, oaepHash: 'sha256' }, sealed).toString());
+
+const a = generateKeyPairSync('x25519'), b = generateKeyPairSync('x25519');
+const sa = diffieHellman({ privateKey: a.privateKey, publicKey: b.publicKey });
+const sb = diffieHellman({ privateKey: b.privateKey, publicKey: a.publicKey });
+console.log(sa.length, 'bytes, both sides equal:', sa.equals(sb));
+```
+
+Output:
+
+```text
+256 bytes
+session-key
+32 bytes, both sides equal: true
+```
+
+RSA output is as long as the key (2048 bits = 256 bytes). With X25519 both sides compute the same 32-byte secret, which never crossed the network. Pass it through HKDF before using it as a key.
+
+<Bn>
+
+RSA-র output key-এর সমান লম্বা (256 byte)। X25519-এ দুপাশে একই secret তৈরি হয়, অথচ সেটা network-এ কখনো যায় না।
+
+</Bn>
+
+## Man in the middle, forward secrecy and quantum computers
+
+<Level level="advanced" />
+
+Key exchange alone does not say **who** you are talking to. An attacker in the middle can run one exchange with each side. The fix is authentication by certificates and signatures, covered next.
+
+Using **new (ephemeral) keys for every session** gives **forward secrecy**: stealing the server's long-term key later does not decrypt old traffic.
+
+A large quantum computer would break RSA and elliptic curves. It weakens symmetric ciphers and hashes much less, so AES-256 and SHA-384 remain comfortable choices. In August 2024 NIST published **FIPS 203 (ML-KEM)** for key establishment, **FIPS 204 (ML-DSA)** and **FIPS 205 (SLH-DSA)** for signatures. Migration commonly uses **hybrid** schemes that combine an elliptic curve with ML-KEM.
+
+```js
+import { generateKeyPairSync, encapsulate, decapsulate } from 'node:crypto';
+const { publicKey, privateKey } = generateKeyPairSync('ml-kem-768');
+const { sharedKey, ciphertext } = encapsulate(publicKey);
+console.log(ciphertext.length, 'byte ciphertext,', sharedKey.length, 'byte secret');
+console.log(decapsulate(privateKey, ciphertext).equals(sharedKey));
+```
+
+Output:
+
+```text
+1088 byte ciphertext, 32 byte secret
+true
+```
+
+A **KEM** (key encapsulation mechanism) produces a secret plus a ciphertext that only the private key can open. This needs a recent Node version.
+
+<Bn>
+
+শুধু key exchange বলে না ওপাশে কে; তাই certificate দরকার (**man in the middle**)। প্রতি session-এ নতুন key দিলে **forward secrecy**। Quantum computer RSA/ECC ভাঙতে পারবে, তাই NIST **ML-KEM, ML-DSA, SLH-DSA** প্রকাশ করেছে।
+
+</Bn>
+
+## Lab
+
+**Setup:** recent Node. Run both blocks.
+
+**Expected result:** `256 bytes`, `session-key`, `true`, and for ML-KEM `1088` and `32`.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Encrypting large files with RSA | Hybrid: symmetric data, public-key for the key |
+| Sharing the private key | Never leaves its owner |
+| Unauthenticated key exchange | Authenticate with signatures or certificates |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. To send Meera a secret, use:
+   a) Meera's public key  b) Meera's private key  c) your public key  d) no key
+2. X25519 is used for:
+   a) key exchange  b) hashing passwords  c) encoding  d) checksums
+3. Forward secrecy uses:
+   a) ephemeral keys  b) one key forever  c) Base64  d) CRC
+4. ML-KEM is:
+   a) a post-quantum key encapsulation standard  b) a hash  c) a file system  d) a cipher mode
+5. Public-key encryption is usually used to protect:
+   a) a small key  b) a whole video  c) every packet body  d) nothing
+
+## Review questions
+
+**Short**
+
+1. What is a man-in-the-middle attack?
+2. What does a KEM do?
+
+**Long**
+
+1. Explain Diffie-Hellman key exchange.
+2. Why are real protocols hybrid?
+
+## Summary
+
+- Public key shared, private key kept.
+- Exchange keys, then encrypt symmetrically; authenticate the other side.
+- Post-quantum standards exist; plan migration.
+
+## Checklist
+
+<Checklist
+  id="security/public-key-cryptography"
+  items={[
+    'I can say which key encrypts and which signs',
+    'I can explain key exchange and forward secrecy',
+    'I know what post-quantum means',
+  ]}
+/>

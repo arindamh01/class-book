@@ -1,0 +1,202 @@
+---
+title: "Text, Bytes and Character Encoding"
+description: "How text becomes bytes: binary, hexadecimal, ASCII, Unicode, UTF-8 and byte order."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A name typed in Bengali shows up as `à¦` on another screen. Nothing was lost. The bytes were simply **read with the wrong table**. Every topic in this subject, from hashing to encryption, works on bytes, so start here.
+
+## Bits, bytes and hexadecimal
+
+A **bit** is 0 or 1. A **byte** is 8 bits, so it holds 0 to 255. **Hexadecimal** (base 16, digits `0-9` and `a-f`) writes one byte as exactly two characters: `ff` is 255.
+
+<Bn>
+
+**Bit** মানে 0 বা 1। 8 bit-এ এক **byte** (0 থেকে 255)। **Hexadecimal** (16-ভিত্তিক) এক byte-কে ঠিক দুটো অক্ষরে লেখে, তাই byte দেখাতে সুবিধা।
+
+</Bn>
+
+## Encoding
+
+**Encoding** is a public rule that turns information from one form into another. It hides nothing: anyone who knows the rule can reverse it, and the reverse is called **decoding**.
+
+| Operation | Reversible? | Needs a key? | Purpose |
+|---|---|---|---|
+| Encoding | Yes, by anyone | No | Represent data in a suitable form |
+| Encryption | Yes, with the key | Yes | Keep data secret |
+| Hashing | No | No | Fingerprint data |
+
+<Bn>
+
+**Encoding** হলো প্রকাশ্য নিয়মে রূপ বদল, কিছুই লুকায় না। **Encryption** key দিয়ে গোপন রাখে। **Hashing** data-র আঙুলের ছাপ, উল্টো করা যায় না। এই তিনটে গুলিয়ে ফেলা সবচেয়ে সাধারণ ভুল।
+
+</Bn>
+
+<Explain>
+
+"Encoding changes the format, encryption protects secrecy with a key, and hashing gives a one-way fingerprint."
+
+</Explain>
+
+**Analogy.** Morse code is encoding: anyone with the chart can read it. A locked box is encryption. A fingerprint is hashing.
+
+<Bn>
+
+Morse code হলো encoding (chart থাকলে যে কেউ পড়বে), তালা দেওয়া বাক্স encryption, আর আঙুলের ছাপ hashing।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    A["Characters: A"] -->|charset| B["Code point: U+0041"]
+    B -->|UTF-8| C["Byte: 41"]
+    C -->|storage| D["Bits: 01000001"]
+```
+
+## ASCII, Unicode and UTF-8
+
+<Level level="intermediate" />
+
+**ASCII** defines 128 characters in 7 bits: English letters, digits, punctuation and control codes. **Unicode** gives every character in every script a number called a **code point**, written `U+0985`. **UTF-8** is the rule that stores a code point in 1 to 4 bytes, and it keeps ASCII unchanged.
+
+| Code point range | UTF-8 bytes | Example |
+|---|---|---|
+| U+0000 to U+007F | 1 | `A` |
+| U+0080 to U+07FF | 2 | `é` |
+| U+0800 to U+FFFF | 3 | `অ`, `₹` |
+| U+10000 and above | 4 | most emoji |
+
+```js
+for (const ch of ['A', 'é', 'অ', '😀']) {
+  const bytes = Buffer.from(ch, 'utf8');
+  console.log(ch, 'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'),
+              bytes.length, bytes.toString('hex'));
+}
+console.log('অ'.length, '😀'.length, [...'😀'].length);
+console.log(Buffer.from('অ', 'utf8').toString('latin1'));
+```
+
+Output:
+
+```text
+A U+0041 1 41
+é U+00E9 2 c3a9
+অ U+0985 3 e0a685
+😀 U+1F600 4 f09f9880
+1 2 1
+à¦
+```
+
+`toString(16)` writes a number in base 16 and `padStart(4, '0')` adds leading zeros. JavaScript's `length` counts **UTF-16 units**, not characters, so the emoji reports 2. The last line reads UTF-8 bytes as Latin-1 and produces garbage, called **mojibake**.
+
+<Bn>
+
+**ASCII** 128টা অক্ষর। **Unicode** সব ভাষার প্রতিটা অক্ষরকে একটা সংখ্যা (**code point**) দেয়। **UTF-8** সেই সংখ্যা 1 থেকে 4 byte-এ রাখে। JavaScript-এর `length` অক্ষর নয়, UTF-16 unit গোনে। ভুল নিয়মে পড়লে হিজিবিজি (**mojibake**) আসে।
+
+</Bn>
+
+## Byte order and normalisation
+
+<Level level="advanced" />
+
+A number larger than one byte can be stored biggest byte first (**big-endian**, used by network protocols) or smallest first (**little-endian**, used by x86 and most ARM systems). Unicode text can also look identical and be different bytes: `é` is one code point, or `e` plus a combining accent. **Normalise** (usually to NFC) before comparing or hashing.
+
+```js
+const b = Buffer.alloc(4);
+b.writeUInt32BE(0x01020304); console.log('BE', b.toString('hex'));
+b.writeUInt32LE(0x01020304); console.log('LE', b.toString('hex'));
+
+const one = 'é', two = 'é';
+console.log(one, two, one === two, one === two.normalize('NFC'));
+```
+
+Output:
+
+```text
+BE 01020304
+LE 04030201
+é é false true
+```
+
+<Bn>
+
+বড় সংখ্যা রাখার দুই ক্রম: **big-endian** (network) আর **little-endian** (x86)। একই দেখতে লেখা ভিন্ন byte হতে পারে, তাই তুলনা বা hash-এর আগে **normalise** করো।
+
+</Bn>
+
+## Lab
+
+**Setup:** Linux or WSL.
+
+```bash
+printf 'A অ' | xxd
+printf 'A অ' | wc -c
+```
+
+Output:
+
+```text
+00000000: 4120 e0a6 85                             A ...
+5
+```
+
+`printf` writes text without adding a new line, `|` passes it on, `xxd` shows bytes in hex, and `wc -c` counts **bytes** (`c` here means bytes; `wc -m` counts characters).
+
+**Expected output:** five bytes: `41`, `20` (space) and three for `অ`.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Calling encoding "encryption" | Encoding protects nothing |
+| Assuming one character is one byte | UTF-8 uses 1 to 4 |
+| Not stating the charset | Always declare UTF-8 |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. One byte holds how many different values?
+   a) 8  b) 128  c) 255  d) 256
+2. Which needs a key?
+   a) encoding  b) encryption  c) hashing  d) none
+3. UTF-8 uses how many bytes per code point?
+   a) always 2  b) 1 to 4  c) always 4  d) 1 to 2
+4. The hex of 255 is:
+   a) `ff`  b) `100`  c) `fe`  d) `99`
+5. Network byte order is:
+   a) big-endian  b) little-endian  c) random  d) UTF-8
+
+## Review questions
+
+**Short**
+
+1. What is a code point?
+2. What causes mojibake?
+
+**Long**
+
+1. Explain ASCII, Unicode and UTF-8.
+2. Distinguish encoding, encryption and hashing.
+
+## Summary
+
+- Computers store **bytes**; hex is a readable way to write them.
+- **Unicode** numbers characters, **UTF-8** stores them.
+- Encoding is **not** security.
+
+## Checklist
+
+<Checklist
+  id="security/text-bytes-and-character-encoding"
+  items={[
+    'I can read a byte in hex',
+    'I can explain Unicode and UTF-8',
+    'I can separate encoding, encryption and hashing',
+  ]}
+/>

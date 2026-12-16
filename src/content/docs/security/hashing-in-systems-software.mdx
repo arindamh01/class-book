@@ -1,0 +1,225 @@
+---
+title: "Hashing and Cryptography in Systems Software"
+description: "What a systems developer meets: hash tables and flooding, content addressing, Merkle trees, consistent hashing, randomness and side channels."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Git, package managers, load balancers, databases and operating systems all rely on hashes, often where you do not see them. This page connects the ideas to real systems.
+
+## Content addressing
+
+In **content-addressed storage** the hash of the data **is its name**. Equal content is stored once, and any change gives a new name. Git works this way.
+
+<Bn>
+
+**Content addressing**-এ data-র hash-ই তার নাম। একই content একবারই থাকে, বদলালে নতুন নাম। Git এভাবেই কাজ করে।
+
+</Bn>
+
+```bash
+printf 'class book\n' | git hash-object --stdin
+printf 'blob 11\0class book\n' | sha1sum
+```
+
+Output:
+
+```text
+55776775af3f5d33636e2bf485e376be4d5fda86
+55776775af3f5d33636e2bf485e376be4d5fda86  -
+```
+
+`--stdin` reads the content from the pipe. Git hashes a header (`blob`, the length, a zero byte) followed by the content, so both lines show the same value. Git uses SHA-1 by default with collision detection, and also supports SHA-256 repositories.
+
+<Explain>
+
+"Systems software uses hashes to name content, find data quickly, spread load and detect corruption, and the right hash depends on whether an attacker is involved."
+
+</Explain>
+
+**Analogy.** A library where each book's shelf number is computed from its text.
+
+<Bn>
+
+এমন library যেখানে বইয়ের লেখা থেকেই তার তাক-নম্বর হিসাব হয়।
+
+</Bn>
+
+## Merkle trees
+
+<Level level="intermediate" />
+
+Hash each block, then hash pairs of hashes up to one **root**. Changing any block changes the root, and one block can be verified with only a few hashes. Used in Git-like systems, file system integrity and certificate transparency logs.
+
+```mermaid
+flowchart BT
+    A[hash A] --> AB[hash AB]
+    B[hash B] --> AB
+    C[hash C] --> CD[hash CD]
+    D[hash D] --> CD
+    AB --> R[Root]
+    CD --> R
+```
+
+```js
+import { createHash } from 'node:crypto';
+const h = s => createHash('sha256').update(s).digest('hex');
+const root = blocks => {
+  let level = blocks.map(b => h('\x00' + b));
+  while (level.length > 1) {
+    const next = [];
+    for (let i = 0; i < level.length; i += 2)
+      next.push(i + 1 < level.length ? h('\x01' + level[i] + level[i + 1]) : level[i]);
+    level = next;
+  }
+  return level[0].slice(0, 16);
+};
+console.log(root(['a', 'b', 'c', 'd']));
+console.log(root(['a', 'b', 'X', 'd']));
+```
+
+Output:
+
+```text
+9dc1674ae1ee61c9
+6f44500e96ee454e
+```
+
+The prefixes `00` for leaves and `01` for inner nodes stop one being passed off as the other.
+
+<Bn>
+
+Block-গুলোর hash জোড়ায় জোড়ায় মিলিয়ে একটা **root**। যেকোনো block বদলালে root বদলায়, আর অল্প কটা hash দিয়েই একটা block যাচাই হয়।
+
+</Bn>
+
+## Hash tables, flooding and consistent hashing
+
+<Level level="advanced" />
+
+A hash table puts a key in bucket `hash(key) mod n`. If an attacker can choose keys that all land in one bucket, lookups become slow lists (**hash flooding**, a denial of service). Runtimes defend with a **random seed** and keyed hashes such as **SipHash**.
+
+With `mod n`, adding a server moves most keys. **Consistent hashing** places servers and keys on a ring, so only the keys near the new server move.
+
+```js
+import { createHash } from 'node:crypto';
+const n = s => createHash('sha256').update(s).digest().readUInt32BE(0);
+const keys = Array.from({ length: 10000 }, (_, i) => 'user' + i);
+
+const modMoved = keys.filter(k => n(k) % 4 !== n(k) % 5).length;
+
+const ring = servers => servers
+  .flatMap(s => Array.from({ length: 100 }, (_, i) => [n(`${s}#${i}`), s]))
+  .sort((a, b) => a[0] - b[0]);
+const find = (r, k) => (r.find(([point]) => point >= n(k)) ?? r[0])[1];
+const before = ring(['s1', 's2', 's3', 's4']), after = ring(['s1', 's2', 's3', 's4', 's5']);
+const ringMoved = keys.filter(k => find(before, k) !== find(after, k)).length;
+
+console.log('mod n moved     :', modMoved);
+console.log('consistent moved:', ringMoved);
+```
+
+Output:
+
+```text
+mod n moved     : 8054
+consistent moved: 2001
+```
+
+Each server appears 100 times on the ring (**virtual nodes**) so the load is even. `??` uses the first point when the search runs past the end.
+
+<Bn>
+
+Attacker এমন key বাছলে সব এক bucket-এ পড়ে table ধীর হয় (**hash flooding**); সমাধান random seed আর SipHash। `mod n`-এ server যোগ করলে প্রায় সব key সরে; **consistent hashing**-এ অল্প।
+
+</Bn>
+
+## Randomness, keys and side channels
+
+- Keys, salts, tokens and nonces need a **cryptographically secure** random generator: `crypto.randomBytes` in Node, `getrandom()` or `/dev/urandom` on Linux. `Math.random()` and `rand()` are predictable.
+- **Side channels** leak secrets through timing, cache behaviour or error messages. Use constant-time library functions and return one error for all decryption failures.
+- Clear secrets from memory where the language allows, never log them, and keep them out of command lines and repositories.
+- Disk encryption (LUKS on Linux, BitLocker, FileVault) protects data **at rest** when the machine is off; it does not protect a running, logged-in system.
+- **Secure boot** and signed packages use signatures to check code before running it.
+
+```bash
+head -c 16 /dev/urandom | xxd -p
+openssl rand -hex 16
+```
+
+Output:
+
+```text
+364fa3d3b958f7411dab810289a830e4
+31768c5b4e1efa2d9a1c4dfd2f8c13f5
+```
+
+`head -c 16` takes 16 bytes and `xxd -p` prints plain hex. Your values will differ.
+
+<Bn>
+
+Key, token, nonce-এর জন্য নিরাপদ random (`randomBytes`, `/dev/urandom`); `Math.random()` অনুমান করা যায়। Timing বা error message থেকে secret ফাঁস হতে পারে (**side channel**)। Disk encryption বন্ধ machine-এর data বাঁচায়, চালু login করা system-কে নয়।
+
+</Bn>
+
+## Lab
+
+**Setup:** Node and Git. Run the blocks.
+
+**Expected result:** the two Git values match; the Merkle roots differ; consistent hashing moves far fewer keys than `mod n`.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `Math.random()` for tokens | `crypto.randomBytes` |
+| Unseeded hash for untrusted keys | Seeded or keyed hash |
+| Different error for bad padding and bad tag | One generic failure |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Git names a file's content by:
+   a) its hash  b) its owner  c) its date  d) its size only
+2. A Merkle root changes when:
+   a) any block changes  b) only the first block changes  c) never  d) the file is renamed only
+3. Hash flooding causes:
+   a) slow lookups  b) more security  c) smaller files  d) encryption
+4. Consistent hashing mainly reduces:
+   a) keys moved when servers change  b) key length  c) passwords  d) encryption time
+5. For a session token use:
+   a) a secure random generator  b) `Math.random()`  c) the time  d) the user id
+
+## Review questions
+
+**Short**
+
+1. What is content addressing?
+2. What is a side channel?
+
+**Long**
+
+1. Explain Merkle trees and two uses.
+2. Choose hashes for a password store, a cache, a download check and an API signature, with reasons.
+
+## Summary
+
+- Hashes name content, build Merkle trees and spread keys.
+- With untrusted input, use keyed or cryptographic hashes.
+- Secure randomness and constant-time handling matter as much as the algorithm.
+
+## Checklist
+
+<Checklist
+  id="security/hashing-in-systems-software"
+  items={[
+    'I can explain how Git names content',
+    'I can explain Merkle trees and consistent hashing',
+    'I know how to generate secure random values',
+  ]}
+/>

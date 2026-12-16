@@ -654,5 +654,72 @@
         ]
       }
     ]
+  },
+  {
+    "id": "security",
+    "title": "Hashing, Encoding and Cryptography",
+    "blurb": "Encoding, hashing, encryption, signatures and how systems software uses them.",
+    "units": [
+      {
+        "title": "Data and Encoding",
+        "topics": [
+          {
+            "title": "Text, Bytes and Character Encoding",
+            "slug": "security/text-bytes-and-character-encoding"
+          },
+          {
+            "title": "Base64, Base32 and URL Encoding",
+            "slug": "security/base64-and-url-encoding"
+          }
+        ]
+      },
+      {
+        "title": "Hashing",
+        "topics": [
+          {
+            "title": "Hash Functions and Checksums",
+            "slug": "security/hash-functions"
+          },
+          {
+            "title": "Hash Algorithms: MD5, SHA, BLAKE and Fast Hashes",
+            "slug": "security/hash-algorithms"
+          },
+          {
+            "title": "Password Hashing: Salt, bcrypt, scrypt and Argon2",
+            "slug": "security/password-hashing"
+          },
+          {
+            "title": "Message Authentication: HMAC",
+            "slug": "security/mac-and-hmac"
+          }
+        ]
+      },
+      {
+        "title": "Encryption and Trust",
+        "topics": [
+          {
+            "title": "Symmetric Encryption and Decryption",
+            "slug": "security/symmetric-encryption"
+          },
+          {
+            "title": "Public-Key Cryptography and Key Exchange",
+            "slug": "security/public-key-cryptography"
+          },
+          {
+            "title": "Digital Signatures, Certificates, TLS and JWT",
+            "slug": "security/signatures-certificates-and-tls"
+          }
+        ]
+      },
+      {
+        "title": "Systems Practice",
+        "topics": [
+          {
+            "title": "Hashing and Cryptography in Systems Software",
+            "slug": "security/hashing-in-systems-software"
+          }
+        ]
+      }
+    ]
   }
 ]

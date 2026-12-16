@@ -1,0 +1,212 @@
+---
+title: "Hash Functions and Checksums"
+description: "What a hash is, the properties of a cryptographic hash, checksums and CRC, collisions and the birthday bound."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You download a 4 GB operating system image. How do you know that not a single bit changed on the way? You compare a short **fingerprint**. That fingerprint is a hash.
+
+## Hash function
+
+A **hash function** turns input of any length into an output of fixed length, called the **hash** or **digest**. The same input always gives the same digest.
+
+<Bn>
+
+**Hash function** যেকোনো দৈর্ঘ্যের input থেকে বাঁধা দৈর্ঘ্যের **digest** বানায়। একই input-এ সবসময় একই digest। এটা উল্টো করে input বের করার কিছু নয়, তাই "hash decrypt" কথাটা ভুল।
+
+</Bn>
+
+## Properties of a cryptographic hash
+
+| Property | Meaning |
+|---|---|
+| **Pre-image resistance** | From a digest you cannot find an input |
+| **Second pre-image resistance** | Given an input, you cannot find another with the same digest |
+| **Collision resistance** | You cannot find any two inputs with the same digest |
+| **Avalanche effect** | A tiny change in input changes about half the output bits |
+
+<Bn>
+
+Digest থেকে input বের করা যায় না (**pre-image**), দেওয়া input-এর জোড়া বানানো যায় না (**second pre-image**), যেকোনো দুটো মিল খোঁজা যায় না (**collision**), আর এক অক্ষর বদলালে অর্ধেক bit বদলে যায় (**avalanche**)।
+
+</Bn>
+
+<Explain>
+
+"A hash is a one-way fingerprint of fixed size. We compare digests to check that data has not changed."
+
+</Explain>
+
+**Analogy.** A fingerprint identifies a person, but you cannot build the person from it.
+
+<Bn>
+
+আঙুলের ছাপ দিয়ে মানুষ চেনা যায়, কিন্তু ছাপ থেকে মানুষ বানানো যায় না।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    A[Any amount of data] --> H[Hash function] --> D[Fixed-size digest]
+```
+
+## Seeing it
+
+```js
+import { createHash } from 'node:crypto';
+const sha = s => createHash('sha256').update(s).digest('hex');
+console.log(sha('class book'));
+console.log(sha('class cook'));
+
+let diff = 0n, x = BigInt('0x' + sha('class book')) ^ BigInt('0x' + sha('class cook'));
+while (x) { diff += x & 1n; x >>= 1n; }
+console.log('bits changed:', diff.toString(), 'of 256');
+```
+
+Output:
+
+```text
+1c0faf1c4803437f66bce2d1cd8c378b5e6104212178651c1b86c1e6a6247993
+97f13852ff3ed856837036e042bbf06c5b662b2d4db00269e347e6d4bcc821fa
+bits changed: 135 of 256
+```
+
+`update` feeds data in and `digest('hex')` finishes and returns it as hex. `^` is **XOR** (1 where the bits differ), and the loop counts those ones.
+
+<Bn>
+
+এক অক্ষর বদলেই 256 bit-এর প্রায় অর্ধেক বদলে গেছে। `^` হলো XOR: যেখানে bit আলাদা সেখানে 1।
+
+</Bn>
+
+## Checksum, CRC and hash
+
+<Level level="intermediate" />
+
+| Kind | Detects | Safe against an attacker? |
+|---|---|---|
+| Checksum | Simple accidental errors | No |
+| **CRC** (CRC32) | Accidental errors in storage and networks, very well | **No**: easy to forge |
+| Cryptographic hash | Any change | Yes, if the expected digest comes from a trusted source |
+
+```bash
+printf 'class book' > note.txt
+cksum note.txt
+sha256sum note.txt > note.sha256
+cat note.sha256
+sha256sum -c note.sha256
+printf 'class cook' > note.txt
+sha256sum -c note.sha256
+```
+
+Output:
+
+```text
+1956447467 10 note.txt
+1c0faf1c4803437f66bce2d1cd8c378b5e6104212178651c1b86c1e6a6247993  note.txt
+note.txt: OK
+note.txt: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+```
+
+`>` writes the output into a file. `cksum` prints a CRC and the size in bytes. `-c` means **check**: read digests from the file and verify each named file.
+
+<Bn>
+
+**CRC** দুর্ঘটনাজনিত ভুল ধরে, কিন্তু ইচ্ছে করে জাল করা সহজ। `-c` মানে **check**। মনে রেখো, digest-টা যদি file-এর সঙ্গেই একই অনিরাপদ জায়গা থেকে আসে, attacker দুটোই বদলে দিতে পারে।
+
+</Bn>
+
+## Collisions and the birthday bound
+
+<Level level="advanced" />
+
+Inputs are unlimited and digests are not, so collisions **must exist**. Security means nobody can **find** one. Because any pair counts, a collision appears after about the square root of the number of digests: for an `n`-bit hash, about 2^(n/2) tries. So SHA-256 gives about **128 bits** of collision security.
+
+```js
+import { createHash } from 'node:crypto';
+const short = s => createHash('sha256').update(s).digest('hex').slice(0, 8);
+const seen = new Map();
+for (let i = 0; ; i++) {
+  const d = short('msg' + i);
+  if (seen.has(d)) { console.log(`msg${seen.get(d)} and msg${i} share ${d} after ${i} tries`); break; }
+  seen.set(d, i);
+}
+```
+
+Output:
+
+```text
+msg39097 and msg151340 share 95d17039 after 151340 tries
+```
+
+Keeping only 8 hex characters (32 bits) makes a collision appear after roughly a hundred thousand tries here, far fewer than the four billion possible values.
+
+<Bn>
+
+Input অসীম, digest সীমিত, তাই collision থাকবেই; নিরাপত্তা মানে **খুঁজে না পাওয়া**। `n`-bit hash-এ প্রায় 2^(n/2) চেষ্টায় মিল পাওয়া যায় (**birthday**)। Digest ছেঁটে ছোট করলে বিপদ।
+
+</Bn>
+
+## Lab
+
+**Setup:** Linux or WSL. Run the `sha256sum` block.
+
+**Expected output:** `note.txt: OK`, then `FAILED` with a warning after the change.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Decrypting a hash" | Hashes are not decrypted; attackers **guess** inputs and compare |
+| CRC32 for tamper protection | Use SHA-256, or HMAC with a key |
+| Truncating digests freely | Keep enough bits |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A hash output has:
+   a) fixed length  b) the input's length  c) a random length  d) no length
+2. Finding any two inputs with the same digest breaks:
+   a) collision resistance  b) encoding  c) padding  d) byte order
+3. CRC32 is meant to detect:
+   a) accidental errors  b) attackers  c) passwords  d) users
+4. `sha256sum -c` will:
+   a) check files against stored digests  b) compress  c) create a user  d) encrypt
+5. Collision security of SHA-256 is about:
+   a) 128 bits  b) 256 bits  c) 32 bits  d) 512 bits
+
+## Review questions
+
+**Short**
+
+1. What is the avalanche effect?
+2. Why can a hash not be decrypted?
+
+**Long**
+
+1. Explain the three resistance properties.
+2. Compare checksum, CRC and cryptographic hash.
+
+## Summary
+
+- A hash is a fixed-size, one-way fingerprint.
+- CRC is for accidents; cryptographic hashes are for integrity against attack.
+- Collision strength is half the digest length in bits.
+
+## Checklist
+
+<Checklist
+  id="security/hash-functions"
+  items={[
+    'I can state the properties of a cryptographic hash',
+    'I can verify a file with sha256sum',
+    'I can explain the birthday bound',
+  ]}
+/>
