@@ -5,6 +5,13 @@ description: What has been added to the book.
 
 ## 16 December 2026
 
+- New chapter: [Entity, Entity Sets, Attributes and Keys](/class-book/dbms/entity-attributes-and-keys/)
+- New chapter: [Relationships, Relationship Types and Roles](/class-book/dbms/relationships-and-roles/)
+- New chapter: [Structural Constraints and Cardinality](/class-book/dbms/structural-constraints-and-cardinality/)
+- New chapter: [Weak Entity, ER Diagram and Design Issues](/class-book/dbms/weak-entity-er-diagram-and-design/)
+- New chapter: [ER-to-Relational Table Conversion](/class-book/dbms/er-to-relational-conversion/)
+- New chapter: [Relational Model, Integrity Constraints and Conventional Models](/class-book/dbms/relational-model-and-integrity-constraints/)
+- New chapter: [Relational Algebra: Basic Operations](/class-book/dbms/relational-algebra-basic-operations/)
 - New chapter: [Data Models: Hierarchical, Network, Relational](/class-book/dbms/data-models/)
 - New chapter: [Schemas and Instances](/class-book/dbms/schemas-and-instances/)
 - New chapter: [Three-Schema DBMS Architecture](/class-book/dbms/three-schema-architecture/)

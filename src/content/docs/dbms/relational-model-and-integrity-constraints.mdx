@@ -1,0 +1,219 @@
+---
+title: "Relational Model, Integrity Constraints and Conventional Models"
+description: The terms of the relational model, the four integrity constraints, and how it compares with the network and hierarchical models.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Every table you have built so far rests on a precise, mathematical idea from 1970. Knowing its words and its rules helps you explain why the database refuses certain data.
+
+## Terms
+
+| Relational term | Everyday word | Meaning |
+|---|---|---|
+| **Relation** | Table | A set of tuples with the same attributes |
+| **Tuple** | Row | One record |
+| **Attribute** | Column | A named property |
+| **Domain** | Allowed values | The set of values an attribute may take |
+| **Degree** | Number of columns | |
+| **Cardinality** | Number of rows | |
+| **Relation schema** | Design of a table | `Student(roll, name, city)` |
+
+In the theory a relation is a **set**: no duplicate tuples, and no order of rows. SQL tables are less strict: without a key they can hold duplicate rows.
+
+<Bn>
+
+Relational-এর শব্দ: **relation** = table, **tuple** = row, **attribute** = column, **domain** = অনুমোদিত মান, **degree** = column সংখ্যা, **cardinality** = row সংখ্যা। তত্ত্বে relation একটা **set** (duplicate নেই, ক্রম নেই); SQL table key ছাড়া duplicate রাখতে পারে।
+
+</Bn>
+
+## Integrity constraints
+
+**Integrity constraints** are rules the data must satisfy in every valid state.
+
+| Constraint | Rule | In MySQL |
+|---|---|---|
+| **Domain** | Each value belongs to its domain | data types, `CHECK`, `ENUM` |
+| **Key** | No two tuples share a key value | `PRIMARY KEY`, `UNIQUE` |
+| **Entity integrity** | No part of a primary key is null | primary keys are `NOT NULL` automatically |
+| **Referential integrity** | A foreign key is null or matches an existing key | `FOREIGN KEY` |
+
+<Bn>
+
+চারটে **integrity constraint**: **Domain** (মান অনুমোদিত ধরনের), **Key** (দুই row-র key এক নয়), **Entity integrity** (primary key-র কোনো অংশ null নয়), **Referential integrity** (foreign key হয় null, নয়তো অন্য table-এ থাকা মান)।
+
+</Bn>
+
+<Explain>
+
+"A relation is a table of tuples. Domain constraints limit values, key constraints keep rows unique, entity integrity forbids a null primary key, and referential integrity makes every foreign key point to something real."
+
+</Explain>
+
+**Analogy.** A form that refuses a date in the age box, a repeated registration number, a blank ID, or a course code that does not exist.
+
+<Bn>
+
+একটা form ভাবো যা বয়সের ঘরে তারিখ, একই registration নম্বর, ফাঁকা ID বা অস্তিত্বহীন course code নেয় না।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    I[Insert or update] --> D{Domain ok?} --> K{Key unique and not null?} --> R{Reference exists?} --> A[Accepted]
+    D -->|no| X[Rejected]
+    K -->|no| X
+    R -->|no| X
+```
+
+## All four in action
+
+<Level level="intermediate" />
+
+```sql
+CREATE DATABASE college_ic;
+USE college_ic;
+
+CREATE TABLE courses (code VARCHAR(4) PRIMARY KEY);
+CREATE TABLE students (
+    roll  INT PRIMARY KEY,
+    marks INT CHECK (marks BETWEEN 0 AND 100),
+    code  VARCHAR(4),
+    FOREIGN KEY (code) REFERENCES courses(code)
+);
+INSERT INTO courses VALUES ('DB');
+INSERT INTO students VALUES (1, 80, 'DB');
+```
+
+```sql
+INSERT INTO students VALUES (2, 'abc', 'DB');
+INSERT INTO students VALUES (3, 150, 'DB');
+INSERT INTO students VALUES (1, 70, 'DB');
+INSERT INTO students VALUES (NULL, 70, 'DB');
+INSERT INTO students VALUES (4, 70, 'XX');
+```
+
+Output:
+
+```text
+ERROR 1366 (HY000): Incorrect integer value: 'abc' for column 'marks' at row 1
+ERROR 3819 (HY000): Check constraint 'students_chk_1' is violated.
+ERROR 1062 (23000): Duplicate entry '1' for key 'students.PRIMARY'
+ERROR 1048 (23000): Column 'roll' cannot be null
+ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (`college_ic`.`students`, CONSTRAINT `students_ibfk_1` FOREIGN KEY (`code`) REFERENCES `courses` (`code`))
+```
+
+In order: a wrong type (domain), a value outside the rule (domain), a repeated key, a null primary key (entity integrity) and a missing reference (referential integrity). A null **foreign key** is allowed unless the column is `NOT NULL`.
+
+<Bn>
+
+পাঁচটাই বাতিল: ভুল type আর সীমার বাইরের মান (domain), আবার ব্যবহৃত key, null primary key (entity integrity), আর অস্তিত্বহীন reference (referential)। তবে foreign key `NOT NULL` না হলে null রাখা যায়।
+
+</Bn>
+
+### What happens on delete
+
+| Option | Effect on child rows |
+|---|---|
+| `RESTRICT` / `NO ACTION` | The delete is refused (default) |
+| `CASCADE` | Children are deleted too |
+| `SET NULL` | The foreign key becomes null |
+
+## Conventional data models
+
+<Level level="advanced" />
+
+The **hierarchical** and **network** models came first; [Data Models](/class-book/dbms/data-models/) explains them with diagrams.
+
+| Point | Hierarchical | Network | Relational |
+|---|---|---|---|
+| Structure | Tree | Graph of records and sets | Tables |
+| Link | Parent pointer | Owner and member links | Matching values |
+| Many-to-many | Needs duplication | Through link records | Junction table |
+| Query | Navigate the tree | Navigate the links | Declare what you want |
+| Data independence | Low | Low | Higher |
+
+<Bn>
+
+Hierarchical (গাছ) আর network (graph) আগে এসেছিল। এদের ক্ষেত্রে পথ ধরে ধরে যেতে হয়; relational-এ শুধু **কী** চাই বলতে হয়, তাই data independence বেশি।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the blocks.
+
+   **Expected output:** five errors: `1366`, `3819`, `1062`, `1048` and `1452`.
+
+2. Run `DELETE FROM courses WHERE code = 'DB';`
+
+   **Expected result:** error `1451`, because a student still refers to it.
+
+3. Give the degree and cardinality of `students` after the lab.
+
+   **Expected result:** degree 3, cardinality 1.
+
+4. Clean up: `DROP DATABASE college_ic;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Degree is the number of rows" | Degree is columns; cardinality is rows |
+| "A foreign key can never be null" | It can, unless declared `NOT NULL` |
+| "Rows in a table have a fixed order" | Use `ORDER BY` to get an order |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A row in relational theory is a:
+   a) tuple  b) domain  c) degree  d) schema
+2. The degree of a relation is its number of:
+   a) rows  b) columns  c) keys  d) users
+3. A primary key being non-null is:
+   a) entity integrity  b) referential integrity  c) domain constraint  d) security
+4. A foreign key pointing to a missing row violates:
+   a) referential integrity  b) entity integrity  c) degree  d) cardinality
+5. Allowed values of an attribute form its:
+   a) domain  b) tuple  c) view  d) index
+6. Which `ON DELETE` option removes child rows?
+   a) `RESTRICT`  b) `CASCADE`  c) `SET NULL`  d) `NO ACTION`
+7. The network model links records using:
+   a) sets of owners and members  b) SQL only  c) spreadsheets  d) colours
+
+## Review questions
+
+**Short**
+
+1. Define relation, tuple and attribute.
+2. What is entity integrity?
+
+**Long**
+
+1. Explain the integrity constraints over relations with examples.
+2. Compare the relational, network and hierarchical models.
+
+## Summary
+
+- Relation, tuple, attribute, domain, degree, cardinality.
+- Constraints: **domain, key, entity integrity, referential integrity**.
+- Older models navigate; the relational model declares.
+
+## Checklist
+
+<Checklist
+  id="dbms/relational-model-and-integrity-constraints"
+  items={[
+    'I can use the relational terms correctly',
+    'I can explain the four integrity constraints',
+    'I have seen each violation rejected',
+    'I can compare the relational model with older ones',
+  ]}
+/>

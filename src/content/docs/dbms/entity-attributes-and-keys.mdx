@@ -1,0 +1,238 @@
+---
+title: "Entity, Entity Sets, Attributes and Keys"
+description: "The building blocks of the Entity-Relationship model: entities, their attributes and the keys that identify them."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Before writing `CREATE TABLE`, ask a simpler question: **what things do we need to remember, and what do we need to know about each?** The **Entity-Relationship (ER) model**, introduced by **Peter Chen in 1976**, is the tool for answering it.
+
+## Entity and entity set
+
+An **entity** is a thing in the real world that can be told apart from others: this student, that course. It can be physical (a book) or abstract (an enrolment).
+
+An **entity type** describes a kind of entity and its attributes, such as `Student`. An **entity set** is the collection of all entities of that type at a given moment.
+
+<Bn>
+
+**Entity** হলো বাস্তবের এমন কিছু যাকে অন্যদের থেকে আলাদা করে চেনা যায়: এই student, ওই course। **Entity type** একই ধরনের জিনিসের বর্ণনা (`Student`), আর **entity set** হলো কোনো মুহূর্তে ওই ধরনের সব entity।
+
+</Bn>
+
+## Attributes
+
+An **attribute** is a property of an entity: a student's roll, name and date of birth.
+
+| Kind | Meaning | Example |
+|---|---|---|
+| **Simple** (atomic) | Cannot usefully be split | roll |
+| **Composite** | Made of parts | name: first and last |
+| **Single-valued** | One value per entity | date of birth |
+| **Multivalued** | Several values | phone numbers |
+| **Derived** | Calculated from others | age, from date of birth |
+| **Stored** | Kept as it is | date of birth |
+| **Null** | Unknown or not applicable | middle name |
+
+```mermaid
+flowchart LR
+    S[Student] --- R([<u>roll</u>])
+    S --- N([name])
+    N --- F([first])
+    N --- L([last])
+    S --- P(((phone)))
+    S -.- A([age])
+```
+
+This is **Chen notation**: a rectangle is an entity type, an oval is an attribute, an underlined name is a key, a **double oval** is multivalued, and a **dashed** link marks a derived attribute.
+
+<Bn>
+
+**Attribute** হলো entity-র বৈশিষ্ট্য। **Simple** ভাঙা যায় না, **composite** অংশে ভাঙা যায় (নাম = প্রথম + শেষ), **multivalued**-এর একাধিক মান (ফোন নম্বর), **derived** অন্যটা থেকে হিসাব করা (জন্মতারিখ থেকে বয়স), **null** মানে অজানা বা প্রযোজ্য নয়। **Chen notation**-এ আয়ত = entity, ডিম্বাকৃতি = attribute, নিচে দাগ = key, জোড়া ডিম্বাকৃতি = multivalued, ভাঙা রেখা = derived।
+
+</Bn>
+
+## Keys
+
+A **key** is one or more attributes whose values identify an entity uniquely.
+
+| Term | Meaning |
+|---|---|
+| **Super key** | Any set of attributes that identifies uniquely, even with extras |
+| **Candidate key** | A super key with nothing to spare: remove any attribute and it stops being unique |
+| **Primary key** | The candidate key you choose |
+| **Alternate key** | A candidate key you did not choose |
+| **Composite key** | A key made of more than one attribute |
+
+For students with `roll`, `email` and `name`: `roll` and `email` are candidate keys, `(roll, name)` is only a super key, and `name` alone is not a key, because two students may share it.
+
+<Bn>
+
+**Key** হলো এমন attribute যার মান দিয়ে entity-কে একেবারে আলাদা করা যায়। **Super key**: বাড়তি attribute থাকলেও চলে। **Candidate key**: বাড়তি কিছু নেই। **Primary key**: যেটা তুমি বেছে নাও; বাকিগুলো **alternate key**। একাধিক attribute মিলে হলে **composite key**। নাম key হতে পারে না, দুজনের এক নাম হতে পারে।
+
+</Bn>
+
+<Explain>
+
+"An entity is a distinct thing, attributes describe it, and a key identifies it. A candidate key is a minimal unique set; one of them becomes the primary key."
+
+</Explain>
+
+**Analogy.** A voter card: the person is the entity, the printed details are attributes, and the card number is the key.
+
+<Bn>
+
+ভোটার কার্ড ভাবো: মানুষটা entity, ছাপা তথ্য attribute, আর কার্ড নম্বর key।
+
+</Bn>
+
+## In MySQL
+
+<Level level="intermediate" />
+
+```sql
+CREATE DATABASE college_er;
+USE college_er;
+
+CREATE TABLE students (
+    roll       INT PRIMARY KEY,
+    email      VARCHAR(100) NOT NULL UNIQUE,
+    first_name VARCHAR(50) NOT NULL,
+    last_name  VARCHAR(50) NOT NULL,
+    dob        DATE NOT NULL
+);
+
+INSERT INTO students VALUES
+    (1, 'meera@example.com', 'Meera', 'Das', '2006-03-14'),
+    (2, 'arjun@example.com', 'Arjun', 'Roy', '2005-11-02');
+
+SELECT roll, CONCAT(first_name, ' ', last_name) AS name,
+       TIMESTAMPDIFF(YEAR, dob, '2026-12-01') AS age
+FROM students;
+```
+
+Output:
+
+```text
++------+-----------+------+
+| roll | name      | age  |
++------+-----------+------+
+|    1 | Meera Das |   20 |
+|    2 | Arjun Roy |   21 |
++------+-----------+------+
+```
+
+`CONCAT` joins text. `TIMESTAMPDIFF(YEAR, from, to)` counts complete years, so **age is derived, not stored**. The date is fixed here so that your output matches; real code would use `CURDATE()`, today's date. `UNIQUE` makes `email` an alternate key.
+
+```sql
+INSERT INTO students VALUES (3, 'meera@example.com', 'Nila', 'Sen', '2006-01-01');
+```
+
+Output:
+
+```text
+ERROR 1062 (23000): Duplicate entry 'meera@example.com' for key 'students.email'
+```
+
+<Bn>
+
+Composite নাম দুটো column-এ রাখা, আর `CONCAT` জুড়ে দেখায়। বয়স রাখা হয় না, `TIMESTAMPDIFF` দিয়ে হিসাব হয় (**derived**)। `UNIQUE` দিয়ে `email` alternate key হলো, তাই একই email দ্বিতীয়বার ঢোকে না।
+
+</Bn>
+
+## Choosing a key
+
+<Level level="advanced" />
+
+- Prefer a key that **never changes**. An email can change; a generated id does not.
+- A **natural key** comes from the real world; a **surrogate key** is a number the database makes up, such as `AUTO_INCREMENT`. With a surrogate key, still declare `UNIQUE` on the natural key, or duplicates of the same person can enter.
+- Keep keys small, because other tables copy them.
+- Do not use sensitive data such as government ID numbers as a primary key.
+
+<Bn>
+
+এমন key নাও যা **বদলায় না**। **Natural key** বাস্তব থেকে আসে, **surrogate key** database নিজে বানায় (`AUTO_INCREMENT`); surrogate নিলেও natural key-তে `UNIQUE` দাও। Key ছোট রাখো, আর সংবেদনশীল সরকারি নম্বরকে primary key কোরো না।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the blocks.
+
+   **Expected output:** two rows with ages, then error `1062` for the repeated email.
+
+2. List the candidate keys of a `books` entity with `book_id`, `isbn`, `title`, `shelf`.
+
+   **Expected result:** `book_id` and, if each record is a distinct title, `isbn`. With several copies of one title, `isbn` repeats and is not a key.
+
+3. Classify: address, total marks, hobbies.
+
+   **Expected result:** composite; derived; multivalued.
+
+4. Clean up: `DROP DATABASE college_er;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Entity set and entity type are the same" | Type is the description; set is the collection now |
+| Storing age | Store date of birth and derive age |
+| "Every super key is a candidate key" | Only the minimal ones are |
+| Using a name as primary key | Names repeat |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. The ER model was introduced by:
+   a) E. F. Codd  b) Peter Chen  c) James Gosling  d) Linus Torvalds
+2. An attribute with several values is:
+   a) derived  b) multivalued  c) simple  d) composite
+3. Age calculated from date of birth is:
+   a) derived  b) multivalued  c) composite  d) key
+4. A minimal super key is a:
+   a) foreign key  b) candidate key  c) null key  d) composite attribute
+5. A candidate key not chosen as primary is the:
+   a) alternate key  b) surrogate key  c) weak key  d) super attribute
+6. In Chen notation an entity type is drawn as:
+   a) oval  b) rectangle  c) diamond  d) circle
+7. An address made of street, city and PIN is:
+   a) composite  b) derived  c) multivalued  d) null
+8. A database-generated id is a:
+   a) natural key  b) surrogate key  c) derived attribute  d) view
+
+## Review questions
+
+**Short**
+
+1. Define entity and attribute.
+2. What is a candidate key?
+3. Give an example of a derived attribute.
+
+**Long**
+
+1. Explain the types of attributes with a Chen diagram.
+2. Explain super, candidate, primary, alternate and composite keys with one example.
+
+## Summary
+
+- **Entity**: a distinct thing. **Entity set**: all of one type.
+- Attributes: simple, composite, single, multivalued, derived, stored, null.
+- **Candidate key** is minimal; one becomes the **primary key**.
+
+## Checklist
+
+<Checklist
+  id="dbms/entity-attributes-and-keys"
+  items={[
+    'I can explain entity, entity type and entity set',
+    'I can classify attributes and draw them',
+    'I can find the candidate keys of a table',
+    'I can choose a primary key and give reasons',
+  ]}
+/>

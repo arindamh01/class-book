@@ -11,8 +11,11 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Algorithm | A finite, ordered list of clear steps that solves a problem | সমস্যা সমাধানের সীমিত, পরপর সাজানো, পরিষ্কার ধাপ |
 | Application software | Software that helps a user do a specific task | user-এর নির্দিষ্ট কাজ করার software |
 | Argument | The thing a command works on, such as a file or folder name | command যার ওপর কাজ করে, যেমন file-এর নাম |
+| Attribute | A property of an entity; a column of a table | entity-র বৈশিষ্ট্য; table-এর column |
 | Bottom-up approach | Design that builds and tests small parts first, then combines them | ছোট অংশ আগে বানিয়ে জুড়ে বড় করার design |
 | Call stack | The list of functions currently running | এখন চলা function-গুলোর তালিকা |
+| Candidate key | A minimal set of attributes that identifies rows uniquely | বাড়তি কিছু ছাড়া row চেনার attribute |
+| Cardinality ratio | How many entities on one side relate to one on the other: 1:1, 1:N, M:N | সম্পর্কে কটার সঙ্গে কটা |
 | CHECK constraint | A condition every row must satisfy | প্রতিটা row-কে যে শর্ত মানতে হয় |
 | Connector | A small circle that joins separate parts of a flowchart | flowchart-এর দুই অংশ জোড়ার ছোট বৃত্ত |
 | Data abstraction | Hiding storage details and showing only what is needed | খুঁটিনাটি লুকিয়ে দরকারি অংশ দেখানো |
@@ -28,8 +31,10 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Device driver | Software that lets the OS control a device | OS-কে device চালাতে শেখায় |
 | Distribution (distro) | A complete OS built around the Linux kernel | Linux kernel দিয়ে বানানো পুরো OS |
 | DML | Data Manipulation Language: works on rows | row নিয়ে কাজের SQL |
+| Domain | The set of allowed values of an attribute | attribute-এর অনুমোদিত মানের সেট |
 | Driver | Temporary code that calls a module so it can be tested on its own, used in bottom-up testing | একটা অংশ আলাদাভাবে test করতে তাকে ডাকার সাময়িক code |
 | Economies of scale | Sharing one system costs less than running many separate ones | অনেকগুলোর বদলে একটা ভাগ করে খরচ কমানো |
+| Entity | A distinct real-world thing about which data is stored | আলাদা করে চেনা যায় এমন বাস্তব জিনিস |
 | ETL | Extract, Transform, Load: moving and cleaning data | data তুলে, পরিষ্কার করে, অন্যত্র ভরা |
 | Event loop | The cycle that decides which queued code runs next | কোন কাজ কখন চলবে সেই চক্র |
 | Export | Making a function or value available to other files | অন্য file-কে function বা মান ব্যবহার করতে দেওয়া |
@@ -57,11 +62,16 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Option (flag, switch) | A `-x` or `--word` that changes how a command behaves | `-` বা `--` দিয়ে লেখা, command-এর আচরণ বদলায় |
 | Package manager | A tool that installs and updates software, such as `apt` on Ubuntu | software install আর update করার tool |
 | Parameter | An input a function or module receives | function বা module যে input পায় |
+| Partial key | The attribute that tells apart weak entities of one owner | এক owner-এর weak entity আলাদা করার attribute |
+| Participation | Whether every entity must take part in a relationship (total or partial) | সম্পর্কে থাকা বাধ্যতামূলক কিনা |
 | Placeholder | A ? in a prepared statement, filled safely with a value | statement-এর ?, যেখানে মান নিরাপদে বসে |
 | Port | A numbered door on a computer where a server listens | যে নম্বরের দরজায় server অপেক্ষা করে |
 | Primary key | The column that uniquely identifies each row | প্রতিটা row আলাদা করে চেনার column |
 | Pseudo code | An informal, language-neutral, English-like description of an algorithm | algorithm-কে সহজ English বাক্যে লেখা |
 | Redundancy | The same data stored in more than one place | একই data অনেক জায়গায় থাকা |
+| Referential integrity | A foreign key is null or matches an existing key | foreign key হয় null নয় আসল মান |
+| Relational algebra | Operations on relations that produce relations | relation থেকে relation বানানোর operation |
+| Relationship | An association between entities | entity-দের মধ্যে সম্পর্ক |
 | Return value | The result a function gives back to its caller | function যে ফল ফেরত দেয় |
 | Role | A named set of permissions that can be given to users | অনুমতির নাম-দেওয়া গুচ্ছ |
 | Savepoint | A bookmark inside a transaction to roll back to | transaction-এর ভেতরের bookmark |
@@ -83,7 +93,9 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Top-down approach | Design that starts with the whole problem and breaks it into smaller steps | পুরো সমস্যা থেকে শুরু করে ছোট ধাপে ভাঙার design |
 | Trace table | A table of variable values after each step, made by running an algorithm by hand | হাতে চালিয়ে প্রতিটা ধাপের পরে variable-এর মান লেখার table |
 | Transaction | A group of operations saved completely or not at all | কয়েকটা কাজ, হয় সব নয়তো কিছুই না |
+| Tuple | A row of a relation | relation-এর row |
 | Unstructured programming | A program written as one long block, with copied code and sometimes jumps | একটা লম্বা block-এ লেখা program, copy-paste করা code সহ |
 | View | A saved query used like a table; it stores no copy of the rows | সংরক্ষিত query যা table-এর মতো ব্যবহার হয় |
+| Weak entity | An entity type identified only together with its owner | owner ছাড়া যাকে চেনা যায় না |
 | Write-ahead logging | Writing the log before the data pages so committed work survives | data page-এর আগে log লেখা |
 | WSL | Windows Subsystem for Linux: runs Linux inside Windows | Windows-এর ভেতরে Linux চালানোর feature |

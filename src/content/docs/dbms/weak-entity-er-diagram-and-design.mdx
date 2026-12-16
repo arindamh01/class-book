@@ -1,0 +1,221 @@
+---
+title: "Weak Entity, ER Diagram and Design Issues"
+description: Weak entities, a complete ER diagram for a college, and the common design decisions.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+"Room 101" means nothing until you say **which building**. Some things cannot be identified on their own. That is a weak entity.
+
+## Weak entity
+
+A **weak entity type** has no key of its own. It is identified together with an **owner** (identifying) entity. The attribute that distinguishes it among one owner's entities is the **partial key**.
+
+Example: the *dependents* of an employee. Two employees may each have a child named Ria. The name is only the partial key; the full identity is (employee, name).
+
+In Chen notation a weak entity has a **double rectangle**, its identifying relationship a **double diamond**, and the partial key a **dashed underline**. A weak entity always has **total participation** in the identifying relationship.
+
+```mermaid
+flowchart LR
+    E[Employee] --- H{{has}} === D[[Dependent]]
+    D --- N([name: partial key])
+```
+
+<Bn>
+
+**Weak entity**-র নিজস্ব key নেই; **owner** entity-র সঙ্গে মিলিয়ে চেনা যায়। এক owner-এর ভেতরে আলাদা করার attribute হলো **partial key**। দুই কর্মচারীর দুই মেয়ের নাম Ria হতে পারে, পরিচয় হলো (কর্মচারী, নাম)। Chen-এ জোড়া আয়ত, জোড়া রম্বস, আর partial key-র নিচে ভাঙা দাগ। Weak entity-র participation সবসময় total। (ছবির আকৃতি কাছাকাছি করে আঁকা।)
+
+</Bn>
+
+The diagram tool used here cannot draw exact double borders, so the shapes above only approximate them. On paper, draw them as described.
+
+## A complete ER diagram
+
+<Level level="intermediate" />
+
+**Requirements:** departments offer courses. Students belong to one department and enrol in courses, receiving a grade. Each course has numbered sections.
+
+```mermaid
+erDiagram
+    DEPARTMENT ||--o{ STUDENT : has
+    DEPARTMENT ||--o{ COURSE : offers
+    STUDENT ||--o{ ENROLMENT : makes
+    COURSE ||--o{ ENROLMENT : receives
+    COURSE ||--o{ SECTION : contains
+    STUDENT {
+        int roll PK
+        string name
+    }
+    COURSE {
+        string code PK
+        string title
+    }
+    SECTION {
+        string code PK, FK
+        int sec_no PK
+    }
+    ENROLMENT {
+        int roll PK, FK
+        string code PK, FK
+        string grade
+    }
+```
+
+`PK` is primary key and `FK` is foreign key. `SECTION` is weak: section 1 exists in many courses.
+
+**Steps to design:** (1) list the entities (nouns), (2) list their attributes and keys, (3) find the relationships (verbs), (4) mark cardinality and participation, (5) check it against the requirements with a user.
+
+<Bn>
+
+Design-এর ধাপ: (১) **entity** বের করো (বিশেষ্য), (২) attribute ও key, (৩) **relationship** (ক্রিয়া), (৪) cardinality আর participation, (৫) requirement-এর সঙ্গে মিলিয়ে user-কে দেখাও। এখানে `SECTION` weak, কারণ অনেক course-এই section 1 আছে।
+
+</Bn>
+
+<Explain>
+
+"A weak entity has no key of its own, so it borrows its owner's key and adds a partial key. To draw an ER diagram I pick out the entities, their attributes and keys, the relationships and their constraints, then check it against the requirements."
+
+</Explain>
+
+**Analogy.** A flat number is only meaningful together with the building's address.
+
+<Bn>
+
+Flat নম্বর একা অর্থহীন, বাড়ির ঠিকানার সঙ্গে তবেই চেনা যায়।
+
+</Bn>
+
+## Design issues
+
+<Level level="advanced" />
+
+| Question | Guideline |
+|---|---|
+| Attribute or entity? | If it has its own attributes or relationships, or repeats, make it an entity |
+| Entity or relationship? | A thing with identity is an entity; an action between things is a relationship |
+| Relationship attribute or entity attribute? | If it depends on the pair, it belongs to the relationship |
+| Binary or ternary? | Use ternary only when the three facts cannot be split |
+| Redundant relationship? | If it can be derived from others, leave it out |
+
+<Bn>
+
+Design-এর প্রশ্ন: নিজের attribute বা সম্পর্ক থাকলে বা বারবার এলে **entity** করো; পরিচয় থাকলে entity, কাজ হলে relationship; জোড়ার ওপর নির্ভর করলে relationship-এর attribute; সত্যিই না ভাঙা গেলে তবেই ternary; যে relationship অন্যগুলো থেকে বের হয় সেটা বাদ দাও।
+
+</Bn>
+
+## A weak entity in MySQL
+
+```sql
+CREATE DATABASE hr_weak;
+USE hr_weak;
+
+CREATE TABLE employees (emp_id INT PRIMARY KEY, name VARCHAR(30));
+CREATE TABLE dependents (
+    emp_id INT,
+    name   VARCHAR(30),
+    PRIMARY KEY (emp_id, name),
+    FOREIGN KEY (emp_id) REFERENCES employees(emp_id) ON DELETE CASCADE
+);
+
+INSERT INTO employees VALUES (1, 'Sara'), (2, 'Ravi');
+INSERT INTO dependents VALUES (1, 'Ria'), (2, 'Ria');
+
+DELETE FROM employees WHERE emp_id = 1;
+SELECT * FROM dependents;
+```
+
+Output:
+
+```text
++--------+------+
+| emp_id | name |
++--------+------+
+|      2 | Ria  |
++--------+------+
+```
+
+The key is (owner key, partial key), so the two Rias are different rows. `ON DELETE CASCADE` removes the dependents automatically when the owner is deleted, because they cannot exist alone.
+
+<Bn>
+
+Key হলো (owner-এর key, partial key), তাই দুই Ria আলাদা row। `ON DELETE CASCADE` মানে owner মুছলে তার dependent-ও আপনাআপনি মুছে যাবে, কারণ তারা একা থাকতে পারে না।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL, and paper.
+
+1. Run the block.
+
+   **Expected output:** one row, employee 2's Ria.
+
+2. Run `INSERT INTO dependents VALUES (2, 'Ria');`
+
+   **Expected result:** error `1062`: the same owner cannot have the same partial key twice.
+
+3. On paper, draw an ER diagram for a library: books, copies, members and loans. Say which is weak.
+
+   **Expected result:** *Copy* is weak, identified by (book, copy number); a loan links a member and a copy.
+
+4. Clean up: `DROP DATABASE hr_weak;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Giving a weak entity its own primary key in the ER model | It has only a partial key |
+| Drawing every noun as an entity | Some are attributes |
+| Skipping cardinality | A diagram without it is incomplete |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A weak entity type:
+   a) has no key of its own  b) has no attributes  c) cannot be related  d) is never stored
+2. The distinguishing attribute of a weak entity is the:
+   a) partial key  b) super key  c) alternate key  d) foreign table
+3. A weak entity's participation in its identifying relationship is:
+   a) total  b) partial  c) none  d) optional
+4. In Chen notation a weak entity is drawn as a:
+   a) double rectangle  b) oval  c) single diamond  d) circle
+5. `ON DELETE CASCADE` on dependents means:
+   a) delete them with the owner  b) stop the delete  c) set them to zero  d) copy them
+6. The first step in ER design is usually to:
+   a) identify entities  b) write indexes  c) create users  d) take backups
+7. A relationship that can be derived from others is:
+   a) redundant  b) weak  c) ternary  d) total
+
+## Review questions
+
+**Short**
+
+1. What is a weak entity?
+2. What is a partial key?
+
+**Long**
+
+1. Explain weak entity types with a diagram and table design.
+2. Draw an ER diagram for a hospital and explain it.
+3. Discuss common ER design issues.
+
+## Summary
+
+- A **weak entity** is identified by its owner's key plus a **partial key**.
+- Design: entities, attributes, keys, relationships, constraints, check.
+
+## Checklist
+
+<Checklist
+  id="dbms/weak-entity-er-diagram-and-design"
+  items={[
+    'I can identify a weak entity and its partial key',
+    'I can draw a complete ER diagram from requirements',
+    'I can discuss at least three design choices',
+  ]}
+/>

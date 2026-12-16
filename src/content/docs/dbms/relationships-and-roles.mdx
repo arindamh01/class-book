@@ -1,0 +1,221 @@
+---
+title: "Relationships, Relationship Types and Roles"
+description: How entities are connected, the degree of a relationship, roles, and recursive relationships.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Students and courses are not much use as two separate lists. The interesting fact is **who takes what**. That connection is a relationship.
+
+## Relationship, type and set
+
+A **relationship** is an association between entities: *Meera takes DBMS*. A **relationship type** is the general form: *Student takes Course*. A **relationship set** is all such pairs at a given moment.
+
+In Chen notation a relationship type is a **diamond**.
+
+```mermaid
+flowchart LR
+    S[Student] --- T{takes} --- C[Course]
+    T --- G([grade])
+```
+
+A relationship can have **its own attributes**. A `grade` belongs neither to the student alone nor to the course alone, but to the pair.
+
+<Bn>
+
+**Relationship** হলো entity-দের মধ্যে সম্পর্ক (*Meera DBMS নিয়েছে*)। **Relationship type** তার সাধারণ রূপ (*Student takes Course*), **relationship set** সব জোড়া। Chen notation-এ **রম্বস** (diamond)। Relationship-এর নিজের attribute থাকতে পারে: `grade` student একার নয়, course একার নয়, জোড়াটার।
+
+</Bn>
+
+## Degree
+
+The **degree** is the number of entity types taking part.
+
+| Degree | Name | Example |
+|---|---|---|
+| 1 | **Unary** (recursive) | Employee *supervises* Employee |
+| 2 | **Binary** | Student *takes* Course |
+| 3 | **Ternary** | Supplier *supplies* Part *to* Project |
+
+Binary is by far the most common. A ternary relationship is not always equal to three binary ones: knowing that a supplier supplies a part, that the part is used in a project and that the supplier serves the project does not tell you the supplier supplies **that** part to **that** project.
+
+<Bn>
+
+**Degree** মানে কটা entity type যুক্ত: ১ (**unary** বা recursive), ২ (**binary**, সবচেয়ে বেশি), ৩ (**ternary**)। একটা ternary সবসময় তিনটে binary-র সমান নয়: supplier part দেয়, part project-এ লাগে, supplier project-এ কাজ করে, এতে বোঝা যায় না supplier **ওই** part **ওই** project-এ দেয় কিনা।
+
+</Bn>
+
+## Roles
+
+A **role name** says what part an entity plays in a relationship. It is essential when the same entity type appears twice, as in supervision: one employee is the **supervisor**, the other the **supervisee**.
+
+<Explain>
+
+"A relationship connects entities, its degree is how many entity types take part, and role names say who plays which part, which matters when an entity type relates to itself."
+
+</Explain>
+
+**Analogy.** A cricket team: the same kind of thing, a player, appears as captain and as team member. The role tells them apart.
+
+<Bn>
+
+**Role name** বলে কে কী ভূমিকায়। একই entity type দুবার এলে (supervisor আর supervisee) এটা না দিলে বোঝা যায় না। ক্রিকেট দলে একজন player captain, অন্যজন সদস্য।
+
+</Bn>
+
+## A recursive relationship in MySQL
+
+<Level level="intermediate" />
+
+```sql
+CREATE DATABASE company_rel;
+USE company_rel;
+
+CREATE TABLE employees (
+    emp_id     INT PRIMARY KEY,
+    name       VARCHAR(50) NOT NULL,
+    manager_id INT,
+    FOREIGN KEY (manager_id) REFERENCES employees(emp_id)
+);
+
+INSERT INTO employees VALUES
+    (1, 'Sara', NULL), (2, 'Ravi', 1), (3, 'Nila', 1), (4, 'Arjun', 2);
+
+SELECT e.name AS supervisee, m.name AS supervisor
+FROM employees AS e
+JOIN employees AS m ON m.emp_id = e.manager_id
+ORDER BY e.emp_id;
+```
+
+Output:
+
+```text
++------------+------------+
+| supervisee | supervisor |
++------------+------------+
+| Ravi       | Sara       |
+| Nila       | Sara       |
+| Arjun      | Ravi       |
++------------+------------+
+```
+
+The table is joined **to itself**. The aliases `e` and `m` are the two **roles**. Sara is missing because an ordinary `JOIN` keeps only matching rows, and Sara has no manager.
+
+```sql
+SELECT e.name AS supervisee, m.name AS supervisor
+FROM employees AS e
+LEFT JOIN employees AS m ON m.emp_id = e.manager_id
+ORDER BY e.emp_id;
+```
+
+Output:
+
+```text
++------------+------------+
+| supervisee | supervisor |
++------------+------------+
+| Sara       | NULL       |
+| Ravi       | Sara       |
+| Nila       | Sara       |
+| Arjun      | Ravi       |
++------------+------------+
+```
+
+`LEFT JOIN` keeps every row of the left table and shows `NULL` where there is no match.
+
+<Bn>
+
+একই table নিজের সঙ্গে join হচ্ছে, আর `e`, `m` হলো দুটো **role**। সাধারণ `JOIN`-এ Sara নেই, কারণ তার manager নেই। `LEFT JOIN` বাঁদিকের সব row রাখে, মিল না পেলে `NULL` দেখায়।
+
+</Bn>
+
+## Relationship or attribute?
+
+<Level level="advanced" />
+
+If an "attribute" of one entity is really the identity of another entity, model it as a relationship. `department_name` typed into each student is a sign that `Department` should be an entity and *belongs to* a relationship.
+
+<Bn>
+
+কোনো attribute আসলে অন্য entity-র পরিচয় হলে সেটাকে relationship করো। প্রতি student-এ `department_name` টাইপ করা মানে `Department` আলাদা entity হওয়া উচিত।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the blocks.
+
+   **Expected output:** three pairs, then four rows with `NULL` for Sara.
+
+2. Run `INSERT INTO employees VALUES (5, 'Ivy', 99);`
+
+   **Expected result:** error `1452`, no such manager.
+
+3. Name the degree and the roles: a doctor treats a patient; a person is married to a person.
+
+   **Expected result:** binary, doctor and patient; unary, spouse and spouse.
+
+4. Clean up: `DROP DATABASE company_rel;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Drawing a relationship as a rectangle | It is a diamond |
+| "Degree is the number of attributes" | It is the number of participating entity types |
+| Replacing a ternary with three binaries without checking | Information can be lost |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A relationship type is drawn as:
+   a) rectangle  b) diamond  c) oval  d) triangle
+2. The degree of *Employee supervises Employee* is:
+   a) 1  b) 2  c) 3  d) 0
+3. The most common degree is:
+   a) unary  b) binary  c) ternary  d) quaternary
+4. A `grade` on *takes* is:
+   a) a relationship attribute  b) a key  c) an entity  d) a role
+5. Role names matter most when:
+   a) the same entity type appears more than once  b) there are no keys  c) tables are empty  d) there is one attribute
+6. Which join keeps unmatched left rows?
+   a) `JOIN`  b) `LEFT JOIN`  c) `CROSS JOIN` only  d) `GRANT`
+7. A relationship between three entity types is:
+   a) binary  b) ternary  c) recursive  d) unary
+
+## Review questions
+
+**Short**
+
+1. What is a relationship set?
+2. What is a recursive relationship?
+
+**Long**
+
+1. Explain relationship types, degree and roles with examples.
+2. Show how a recursive relationship is stored in a table.
+
+## Summary
+
+- A **relationship** associates entities and may have attributes.
+- **Degree**: unary, binary, ternary.
+- **Roles** name each participant.
+
+## Checklist
+
+<Checklist
+  id="dbms/relationships-and-roles"
+  items={[
+    'I can explain relationship type and set',
+    'I can find the degree of a relationship',
+    'I can use role names',
+    'I have joined a table to itself',
+  ]}
+/>
