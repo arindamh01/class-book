@@ -1,0 +1,222 @@
+---
+title: "SQL: Tables, Data Types and Constraints"
+description: "Creating tables well: choosing data types, adding constraints, and changing a table later."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A column that should hold money is created as text. Months later, `'500'` sorts after `'4000'` and totals go wrong. Most data problems are prevented at the moment the table is created.
+
+## CREATE TABLE
+
+`CREATE TABLE` defines a table: each column has a **name**, a **data type** and optional **constraints**.
+
+<Bn>
+
+`CREATE TABLE` table বানায়: প্রতিটা column-এর একটা **নাম**, **data type** আর ইচ্ছেমতো **constraint** (নিয়ম)।
+
+</Bn>
+
+## Choosing data types
+
+| Type | Holds | Use it for |
+|---|---|---|
+| `INT` | Whole numbers | Ids, counts |
+| `DECIMAL(10,2)` | Exact decimals: 10 digits, 2 after the point | **Money** |
+| `FLOAT`, `DOUBLE` | Approximate decimals | Scientific measurements |
+| `CHAR(n)` | Exactly `n` characters | Fixed codes such as `DB` |
+| `VARCHAR(n)` | Up to `n` characters | Names, emails |
+| `TEXT` | Long text | Descriptions |
+| `DATE`, `DATETIME` | A date; a date with time | Birthdays; events |
+| `BOOLEAN` | Stored as a tiny number, 0 or 1 | Yes or no |
+
+Never store money in `FLOAT`: approximate types can gain or lose tiny amounts. Store phone numbers and PIN codes as text, because you do not calculate with them and a leading zero matters.
+
+<Bn>
+
+টাকার জন্য `DECIMAL` (নির্ভুল), কখনো `FLOAT` নয় (আনুমানিক)। বাঁধা দৈর্ঘ্যের code-এ `CHAR`, নাম-email-এ `VARCHAR`, লম্বা লেখায় `TEXT`। ফোন আর PIN লেখা হিসেবে রাখো: হিসাব করো না, আর শুরুর শূন্য গুরুত্বপূর্ণ।
+
+</Bn>
+
+## Constraints
+
+| Constraint | Meaning |
+|---|---|
+| `PRIMARY KEY` | Unique and not null; identifies the row |
+| `UNIQUE` | No repeats |
+| `NOT NULL` | A value is required |
+| `DEFAULT x` | Use `x` when no value is given |
+| `CHECK (...)` | The condition must be true |
+| `FOREIGN KEY ... REFERENCES` | The value must exist in another table |
+| `AUTO_INCREMENT` | MySQL generates the next number |
+
+<Explain>
+
+"I choose a type that matches the meaning of the data, such as DECIMAL for money, and add constraints so that the database itself rejects wrong values."
+
+</Explain>
+
+**Analogy.** A form with boxes that only accept digits, a required field marked with a star, and a pre-filled country.
+
+<Bn>
+
+এমন form-এর মতো, যেখানে কিছু ঘরে শুধু সংখ্যা, কিছু ঘর বাধ্যতামূলক, আর কিছুতে আগে থেকেই মান বসানো।
+
+</Bn>
+
+## A table with everything
+
+<Level level="intermediate" />
+
+```sql
+CREATE DATABASE sql_tables;
+USE sql_tables;
+
+CREATE TABLE products (
+    id      INT PRIMARY KEY AUTO_INCREMENT,
+    name    VARCHAR(50) NOT NULL UNIQUE,
+    price   DECIMAL(8,2) NOT NULL CHECK (price > 0),
+    stock   INT NOT NULL DEFAULT 0,
+    added   DATE NOT NULL
+);
+
+INSERT INTO products (name, price, added) VALUES
+    ('Notebook', 45.50, '2026-01-10'),
+    ('Pen', 10.00, '2026-02-01');
+
+SELECT * FROM products;
+```
+
+Output:
+
+```text
++----+----------+-------+-------+------------+
+| id | name     | price | stock | added      |
++----+----------+-------+-------+------------+
+|  1 | Notebook | 45.50 |     0 | 2026-01-10 |
+|  2 | Pen      | 10.00 |     0 | 2026-02-01 |
++----+----------+-------+-------+------------+
+```
+
+We did not give `id` or `stock`, yet both have values. Naming the columns in `INSERT` lets you skip those that fill themselves.
+
+<Bn>
+
+`id` আর `stock` দিইনি, তবু মান আছে (`AUTO_INCREMENT` আর `DEFAULT`)। `INSERT`-এ column-এর নাম লিখলে যেগুলো নিজে ভরে সেগুলো বাদ দেওয়া যায়।
+
+</Bn>
+
+## Changing a table
+
+<Level level="advanced" />
+
+```sql
+ALTER TABLE products ADD COLUMN brand VARCHAR(30);
+ALTER TABLE products MODIFY COLUMN name VARCHAR(80) NOT NULL;
+ALTER TABLE products RENAME COLUMN stock TO quantity;
+
+DESCRIBE products;
+```
+
+Output:
+
+```text
++----------+--------------+------+-----+---------+----------------+
+| Field    | Type         | Null | Key | Default | Extra          |
++----------+--------------+------+-----+---------+----------------+
+| id       | int          | NO   | PRI | NULL    | auto_increment |
+| name     | varchar(80)  | NO   | UNI | NULL    |                |
+| price    | decimal(8,2) | NO   |     | NULL    |                |
+| quantity | int          | NO   |     | 0       |                |
+| added    | date         | NO   |     | NULL    |                |
+| brand    | varchar(30)  | YES  |     | NULL    |                |
++----------+--------------+------+-----+---------+----------------+
+```
+
+`ADD` adds a column, `MODIFY` changes its definition (write the **whole** definition again, or `NOT NULL` is lost), and `RENAME COLUMN` renames it. `DESCRIBE` shows the structure; `Key` shows `PRI` for the primary key and `UNI` for unique. On a large live table, a change can take a long time, so test it first on a copy.
+
+<Bn>
+
+`ALTER TABLE` দিয়ে পরে বদলানো যায়। `MODIFY`-তে **পুরো** সংজ্ঞা আবার লেখো, নাহলে `NOT NULL` হারিয়ে যায়। `DESCRIBE` গঠন দেখায়। বড় চালু table-এ বদল অনেক সময় নিতে পারে, আগে copy-তে পরীক্ষা করো।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run all the blocks.
+
+   **Expected output:** two products, then the table structure with `quantity` and `brand`.
+
+2. Run `INSERT INTO products (name, price, added) VALUES ('Eraser', -5, '2026-03-01');`
+
+   **Expected result:** error `3819`, the price check.
+
+3. Run `INSERT INTO products (name, price, added) VALUES ('Pen', 12, '2026-03-01');`
+
+   **Expected result:** error `1062`, the name is already used.
+
+4. Clean up: `DROP DATABASE sql_tables;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Money in `FLOAT` | Use `DECIMAL` |
+| Phone numbers in `INT` | Use text |
+| `MODIFY` without repeating `NOT NULL` | Write the full definition |
+| Dates typed as `10/01/2026` | Use `'2026-01-10'` (year, month, day) |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which type suits money?
+   a) `FLOAT`  b) `DECIMAL`  c) `TEXT`  d) `DATE`
+2. In `DECIMAL(8,2)`, the 2 means:
+   a) two rows  b) two digits after the point  c) two columns  d) two keys
+3. Which supplies a value when none is given?
+   a) `UNIQUE`  b) `DEFAULT`  c) `CHECK`  d) `DROP`
+4. `AUTO_INCREMENT` is used for:
+   a) generating numbers  b) deleting rows  c) sorting  d) backups
+5. Which command shows a table's structure?
+   a) `DESCRIBE`  b) `GRANT`  c) `JOIN`  d) `COMMIT`
+6. The correct date format is:
+   a) `'2026-01-10'`  b) `'10-01-26'`  c) `10/01/2026`  d) `Jan10`
+7. Which statement adds a column?
+   a) `ALTER TABLE ... ADD COLUMN`  b) `INSERT COLUMN`  c) `UPDATE TABLE`  d) `CREATE ROW`
+
+## Review questions
+
+**Short**
+
+1. Name three constraints.
+2. Why not store money in `FLOAT`?
+
+**Long**
+
+1. Design a table for library books with suitable types and constraints.
+2. Explain `ALTER TABLE` with three examples.
+
+## Summary
+
+- Match the **type** to the meaning; use `DECIMAL` for money and `YYYY-MM-DD` dates.
+- **Constraints** make the database reject bad data.
+- `ALTER TABLE` changes the design later.
+
+## Checklist
+
+<Checklist
+  id="dbms/sql-tables-and-constraints"
+  items={[
+    'I can choose a suitable data type',
+    'I can write a table with constraints',
+    'I can change a table with ALTER TABLE',
+    'I have seen a constraint reject bad data',
+  ]}
+/>

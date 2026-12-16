@@ -1,0 +1,274 @@
+---
+title: "SQL: JOINs"
+description: "Combining rows from several tables: inner, left, right, cross and self joins, and the traps."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Names are in one table, marks in another, course titles in a third. "Who scored what in which course?" needs all three at once. That is a **join**.
+
+## What a join does
+
+A **join** combines rows from two tables using a condition, usually that a foreign key equals a primary key.
+
+| Join | Keeps |
+|---|---|
+| `INNER JOIN` (or `JOIN`) | Only matching rows |
+| `LEFT JOIN` | All rows of the left table, plus matches |
+| `RIGHT JOIN` | All rows of the right table, plus matches |
+| `CROSS JOIN` | Every combination |
+
+```mermaid
+flowchart LR
+    S[students] -->|roll| E[enrolments]
+    C[courses] -->|code| E
+```
+
+<Bn>
+
+**Join** দুই table-এর row জোড়ে, সাধারণত foreign key = primary key শর্তে। **INNER** শুধু মিল থাকা row, **LEFT** বাঁ table-এর সব, **RIGHT** ডান table-এর সব, **CROSS** সব সম্ভাব্য জোড়া।
+
+</Bn>
+
+## Sample data
+
+Run this first. It builds a small training institute that this page uses.
+
+```sql
+CREATE DATABASE sql_join;
+USE sql_join;
+
+CREATE TABLE students (roll INT PRIMARY KEY, name VARCHAR(30) NOT NULL, city VARCHAR(30) NOT NULL);
+CREATE TABLE courses  (code CHAR(2) PRIMARY KEY, title VARCHAR(40) NOT NULL, fee INT NOT NULL);
+CREATE TABLE enrolments (
+    roll INT, code CHAR(2), marks INT,
+    PRIMARY KEY (roll, code),
+    FOREIGN KEY (roll) REFERENCES students(roll),
+    FOREIGN KEY (code) REFERENCES courses(code)
+);
+
+INSERT INTO students VALUES
+    (1,'Meera','Kolkata'), (2,'Arjun','Howrah'), (3,'Nila','Kolkata'),
+    (4,'Ravi','Durgapur'), (5,'Sara','Howrah');
+INSERT INTO courses VALUES
+    ('DB','Databases',5000), ('MA','Mathematics',3000),
+    ('WD','Web Design',4000), ('OS','Operating Systems',4500);
+INSERT INTO enrolments VALUES
+    (1,'DB',88), (1,'MA',76), (2,'DB',54), (2,'WD',67),
+    (3,'DB',91), (3,'MA',NULL), (5,'WD',39);
+```
+
+## Inner join
+
+```sql
+SELECT s.name, c.title, e.marks
+FROM enrolments AS e
+JOIN students AS s ON s.roll = e.roll
+JOIN courses  AS c ON c.code = e.code
+ORDER BY s.name, c.title;
+```
+
+Output:
+
+```text
++-------+-------------+-------+
+| name  | title       | marks |
++-------+-------------+-------+
+| Arjun | Databases   |    54 |
+| Arjun | Web Design  |    67 |
+| Meera | Databases   |    88 |
+| Meera | Mathematics |    76 |
+| Nila  | Databases   |    91 |
+| Nila  | Mathematics |  NULL |
+| Sara  | Web Design  |    39 |
++-------+-------------+-------+
+```
+
+`ON` states which rows belong together. `s`, `c` and `e` are short table aliases. Ravi does not appear, because Ravi has no enrolment.
+
+<Explain>
+
+"An inner join returns only matching pairs. A left join keeps every row from the first table and fills NULL where there is no match, which is how I find what is missing."
+
+</Explain>
+
+**Analogy.** Matching a list of guests with a list of gifts: an inner join shows guests who brought a gift; a left join shows every guest, with blank where none.
+
+<Bn>
+
+অতিথি আর উপহারের তালিকা মেলানো: inner join-এ শুধু যারা উপহার এনেছে; left join-এ সব অতিথি, উপহার না থাকলে ফাঁকা।
+
+</Bn>
+
+## Left join, and finding what is missing
+
+<Level level="intermediate" />
+
+```sql
+SELECT s.name, e.code
+FROM students AS s
+LEFT JOIN enrolments AS e ON e.roll = s.roll
+ORDER BY s.roll, e.code;
+
+SELECT c.title AS course_without_students
+FROM courses AS c
+LEFT JOIN enrolments AS e ON e.code = c.code
+WHERE e.roll IS NULL;
+```
+
+Output:
+
+```text
++-------+------+
+| name  | code |
++-------+------+
+| Meera | DB   |
+| Meera | MA   |
+| Arjun | DB   |
+| Arjun | WD   |
+| Nila  | DB   |
+| Nila  | MA   |
+| Ravi  | NULL |
+| Sara  | WD   |
++-------+------+
++-------------------------+
+| course_without_students |
++-------------------------+
+| Operating Systems       |
++-------------------------+
+```
+
+Ravi appears with `NULL`. The second query keeps only the unmatched courses: "left join, then `IS NULL`" is the standard way to find things with **no** partner.
+
+<Bn>
+
+Ravi `NULL` সহ আসে। দ্বিতীয় query-তে **LEFT JOIN + `IS NULL`** দিয়ে যাদের কোনো জোড়া নেই তাদের বের করা হয়, খুব কাজের কৌশল।
+
+</Bn>
+
+## The ON versus WHERE trap
+
+<Level level="advanced" />
+
+With a left join, a condition on the right table behaves differently in `ON` and in `WHERE`.
+
+```sql
+SELECT s.name, e.marks
+FROM students AS s
+LEFT JOIN enrolments AS e ON e.roll = s.roll AND e.code = 'DB'
+ORDER BY s.roll;
+
+SELECT s.name, e.marks
+FROM students AS s
+LEFT JOIN enrolments AS e ON e.roll = s.roll
+WHERE e.code = 'DB'
+ORDER BY s.roll;
+```
+
+Output:
+
+```text
++-------+-------+
+| name  | marks |
++-------+-------+
+| Meera |    88 |
+| Arjun |    54 |
+| Nila  |    91 |
+| Ravi  |  NULL |
+| Sara  |  NULL |
++-------+-------+
++-------+-------+
+| name  | marks |
++-------+-------+
+| Meera |    88 |
+| Arjun |    54 |
+| Nila  |    91 |
++-------+-------+
+```
+
+The first keeps **all five** students and shows marks only for DB. The second throws away students without DB, because `WHERE` runs after the join and `NULL = 'DB'` is not true. It has silently become an inner join.
+
+A **self join** joins a table to itself, as shown in [Relationships and Roles](/class-book/dbms/relationships-and-roles/). Also, forgetting `ON` in a `CROSS JOIN` situation multiplies rows: 5 students × 4 courses = 20 rows.
+
+<Bn>
+
+Left join-এ ডান table-এর শর্ত `ON`-এ দিলে সব student থাকে; `WHERE`-এ দিলে যাদের DB নেই তারা বাদ পড়ে, অর্থাৎ চুপচাপ inner join হয়ে যায়। কারণ `WHERE` join-এর পরে চলে। আর শর্ত ছাড়া cross করলে row গুণ হয় (৫ × ৪ = ২০)।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the sample data and queries.
+
+   **Expected output:** seven rows for the inner join; `Operating Systems` as the course without students.
+
+2. Write: names of students enrolled in Web Design.
+
+   **Expected result:** `Arjun` and `Sara`.
+
+3. Run `SELECT COUNT(*) FROM students CROSS JOIN courses;`
+
+   **Expected result:** `20`.
+
+4. Clean up: `DROP DATABASE sql_join;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Missing `ON` condition | Rows multiply; always give the condition |
+| Filtering the right table in `WHERE` after a left join | Put it in `ON` |
+| Ambiguous column name error | Prefix with the table alias |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which join keeps only matches?
+   a) `INNER JOIN`  b) `LEFT JOIN`  c) `RIGHT JOIN`  d) `CROSS JOIN`
+2. A `LEFT JOIN` shows unmatched right columns as:
+   a) 0  b) `NULL`  c) empty table  d) error
+3. 3 rows cross joined with 4 rows gives:
+   a) 7  b) 12  c) 4  d) 3
+4. The join condition is written after:
+   a) `ON`  b) `AS`  c) `LIMIT`  d) `SET`
+5. To find courses with no students use:
+   a) left join with `IS NULL`  b) inner join  c) cross join  d) `LIMIT`
+6. A table joined to itself is a:
+   a) self join  b) view  c) union  d) trigger
+7. A right-table filter in `WHERE` after a left join can:
+   a) turn it into an inner join  b) add rows  c) create a key  d) do nothing ever
+
+## Review questions
+
+**Short**
+
+1. What is a join?
+2. Difference between inner and left join?
+
+**Long**
+
+1. Explain the types of join with examples.
+2. Explain the `ON` versus `WHERE` difference in a left join.
+
+## Summary
+
+- **Inner** matches only; **left/right** keep one side; **cross** all combinations.
+- Left join plus `IS NULL` finds missing partners.
+
+## Checklist
+
+<Checklist
+  id="dbms/sql-joins"
+  items={[
+    'I can join three tables',
+    'I can use a left join to find missing rows',
+    'I can explain the ON and WHERE difference',
+  ]}
+/>

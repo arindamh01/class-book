@@ -1,0 +1,212 @@
+---
+title: "SQL: Transactions and Isolation Levels"
+description: "COMMIT and ROLLBACK in practice, what two sessions see of each other, isolation levels, row locks and deadlocks."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Two people book the last seat at the same moment. Without rules, both get it. **Transactions** and **isolation** are those rules.
+
+## Transaction and ACID
+
+A **transaction** is a unit of work: all or nothing. Its guarantees are **ACID**: Atomicity, Consistency, Isolation, Durability.
+
+<Bn>
+
+**Transaction** = সব নয়তো কিছুই না। গুণগুলো **ACID**: Atomicity, Consistency, Isolation, Durability।
+
+</Bn>
+
+## A money transfer
+
+```sql
+CREATE DATABASE sql_tx;
+USE sql_tx;
+CREATE TABLE accounts (id INT PRIMARY KEY, name VARCHAR(20), balance INT CHECK (balance >= 0));
+INSERT INTO accounts VALUES (1,'Meera',1000), (2,'Arjun',500);
+
+START TRANSACTION;
+UPDATE accounts SET balance = balance - 300 WHERE id = 1;
+UPDATE accounts SET balance = balance + 300 WHERE id = 2;
+COMMIT;
+
+START TRANSACTION;
+UPDATE accounts SET balance = balance + 900 WHERE id = 2;
+UPDATE accounts SET balance = balance - 900 WHERE id = 1;
+ROLLBACK;
+
+SELECT * FROM accounts;
+```
+
+Output:
+
+```text
+ERROR 3819 (HY000): Check constraint 'accounts_chk_1' is violated.
++----+-------+---------+
+| id | name  | balance |
++----+-------+---------+
+|  1 | Meera |     700 |
+|  2 | Arjun |     800 |
++----+-------+---------+
+```
+
+The first transfer was kept. In the second, the debit broke the `CHECK` rule, so we rolled back and the credit of 900 disappeared too. **A failed statement does not roll back the transaction by itself**: your program must catch the error and call `ROLLBACK`.
+
+<Bn>
+
+দ্বিতীয় transfer-এ debit `CHECK` ভাঙল, তাই `ROLLBACK`-এ ৯০০ credit-ও মুছে গেল। মনে রেখো, একটা statement ব্যর্থ হলে transaction **নিজে নিজে rollback হয় না**; program-কে error ধরে `ROLLBACK` দিতে হয়।
+
+</Bn>
+
+<Explain>
+
+"A transaction groups statements so they succeed or fail together. The isolation level decides how much one transaction sees of others' changes."
+
+</Explain>
+
+**Analogy.** A shared notebook: do others see your pencil writing before you ink it?
+
+<Bn>
+
+সবার একটা খাতা: তুমি পাকা করার আগে অন্যরা তোমার pencil-লেখা দেখবে কিনা, সেটাই isolation।
+
+</Bn>
+
+## What can go wrong between sessions
+
+<Level level="intermediate" />
+
+| Problem | Meaning |
+|---|---|
+| **Dirty read** | Reading another's uncommitted change |
+| **Non-repeatable read** | Reading a row twice and getting different values |
+| **Phantom** | Running a query twice and seeing new rows appear |
+
+| Level | Dirty | Non-repeatable | Phantom |
+|---|---|---|---|
+| `READ UNCOMMITTED` | possible | possible | possible |
+| `READ COMMITTED` | no | possible | possible |
+| `REPEATABLE READ` (MySQL default) | no | no | possible by the SQL standard; InnoDB prevents it for ordinary reads |
+| `SERIALIZABLE` | no | no | no |
+
+<Bn>
+
+তিন সমস্যা: **dirty read** (অন্যের commit না করা বদল পড়া), **non-repeatable read** (একই row দুবার পড়ে দুই মান), **phantom** (একই query-তে নতুন row হাজির)। MySQL-এর default **REPEATABLE READ**।
+
+</Bn>
+
+## Try it with two terminals
+
+Open **two** `mysql` windows, A and B, both using `USE sql_tx;`.
+
+| Step | Session A | Session B |
+|---|---|---|
+| 1 | `START TRANSACTION;` | |
+| 2 | `SELECT balance FROM accounts WHERE id = 2;` shows **800** | |
+| 3 | | `UPDATE accounts SET balance = 100 WHERE id = 2;` |
+| 4 | `SELECT balance FROM accounts WHERE id = 2;` still **800** | |
+| 5 | `COMMIT;` then select again: **100** | |
+
+A keeps seeing its **snapshot** until it commits. Now run `SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;` in A and repeat (set the balance back to 800 first): at step 4 A sees **100**.
+
+<Bn>
+
+`REPEATABLE READ`-এ A নিজের **snapshot** দেখতে থাকে, B commit করলেও। `READ COMMITTED`-এ step 4-এই নতুন মান দেখে।
+
+</Bn>
+
+## Locks and deadlocks
+
+<Level level="advanced" />
+
+`SELECT ... FOR UPDATE` locks the rows it reads until the transaction ends. This is how you read a seat or a balance and then safely change it.
+
+| Step | Session A | Session B |
+|---|---|---|
+| 1 | `START TRANSACTION;` | |
+| 2 | `SELECT balance FROM accounts WHERE id = 1 FOR UPDATE;` | |
+| 3 | | `UPDATE accounts SET balance = 0 WHERE id = 1;` **waits** |
+| 4 | `COMMIT;` | the update now runs |
+
+If A waits too long, B gets `ERROR 1205 (HY000): Lock wait timeout exceeded` (the default wait is 50 seconds). A **deadlock** happens when two transactions each hold a lock the other needs; InnoDB detects it and rolls one back with error `1213`. Keep transactions short, touch rows in the same order, and be ready to retry.
+
+<Bn>
+
+`FOR UPDATE` পড়া row-গুলো transaction শেষ পর্যন্ত **lock** করে। অন্য session অপেক্ষা করে; বেশি হলে error `1205`। দুজন দুজনের lock-এর জন্য আটকালে **deadlock**, InnoDB একজনকে rollback করে (`1213`)। Transaction ছোট রাখো, একই ক্রমে row ধরো, আর retry-র জন্য তৈরি থাকো।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)) and two terminals.
+
+1. Run the transfer block.
+
+   **Expected output:** error `3819`, then Meera `700` and Arjun `800`.
+
+2. Do the snapshot steps with two terminals.
+
+   **Expected result:** `800`, `800`, `100`.
+
+3. Do the lock steps, with `SET SESSION innodb_lock_wait_timeout = 5;` in B and do not commit in A.
+
+   **Expected result:** B gets error `1205` after about five seconds.
+
+4. Clean up: `DROP DATABASE sql_tx;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Assuming an error rolls everything back | Call `ROLLBACK` |
+| Long transactions while waiting for user input | Keep them short |
+| Read then write without a lock | Use `FOR UPDATE` |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. MySQL's default isolation level is:
+   a) `READ UNCOMMITTED`  b) `REPEATABLE READ`  c) `READ COMMITTED`  d) `SERIALIZABLE`
+2. Reading uncommitted data is a:
+   a) dirty read  b) phantom  c) deadlock  d) savepoint
+3. Which locks rows being read?
+   a) `FOR UPDATE`  b) `LIMIT`  c) `ORDER BY`  d) `DESCRIBE`
+4. Two transactions waiting on each other is a:
+   a) deadlock  b) join  c) view  d) rollup
+5. The strictest level is:
+   a) `SERIALIZABLE`  b) `READ COMMITTED`  c) `REPEATABLE READ`  d) `READ UNCOMMITTED`
+6. The I in ACID stands for:
+   a) Index  b) Isolation  c) Integer  d) Import
+
+## Review questions
+
+**Short**
+
+1. What is a non-repeatable read?
+2. What is a deadlock?
+
+**Long**
+
+1. Explain ACID with a bank transfer.
+2. Compare the isolation levels.
+
+## Summary
+
+- `START TRANSACTION`, `COMMIT`, `ROLLBACK`; handle errors yourself.
+- Isolation level decides what you see; `FOR UPDATE` locks; deadlocks need a retry.
+
+## Checklist
+
+<Checklist
+  id="dbms/sql-transactions-and-isolation"
+  items={[
+    'I can write a safe transfer',
+    'I have seen a snapshot with two sessions',
+    'I can explain isolation levels and deadlock',
+  ]}
+/>

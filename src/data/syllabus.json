@@ -440,8 +440,45 @@
             "slug": "dbms/big-data-revision-and-final-assessment"
           }
         ]
-      }
-    ]
+      },
+        {
+          "title": "SQL in Practice",
+          "topics": [
+            {
+              "title": "SQL: Tables, Data Types and Constraints",
+              "slug": "dbms/sql-tables-and-constraints"
+            },
+            {
+              "title": "SQL: SELECT, WHERE, ORDER BY and LIMIT",
+              "slug": "dbms/sql-select-where-order-limit"
+            },
+            {
+              "title": "SQL: JOINs",
+              "slug": "dbms/sql-joins"
+            },
+            {
+              "title": "SQL: GROUP BY and Aggregate Functions",
+              "slug": "dbms/sql-group-by-and-aggregates"
+            },
+            {
+              "title": "SQL: Subqueries and Views",
+              "slug": "dbms/sql-subqueries-and-views"
+            },
+            {
+              "title": "SQL: Indexes and Query Performance",
+              "slug": "dbms/sql-indexes-and-performance"
+            },
+            {
+              "title": "SQL: Transactions and Isolation Levels",
+              "slug": "dbms/sql-transactions-and-isolation"
+            },
+            {
+              "title": "SQL: Users, Permissions and Backup",
+              "slug": "dbms/sql-users-permissions-and-backup"
+            }
+          ]
+        }
+      ]
   },
   {
     "id": "web",

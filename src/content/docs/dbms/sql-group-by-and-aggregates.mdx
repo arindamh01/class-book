@@ -1,0 +1,231 @@
+---
+title: "SQL: GROUP BY and Aggregate Functions"
+description: "Counting, adding and averaging, grouping rows, filtering groups with HAVING, and how NULL is treated."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Nobody wants to read ten thousand rows to learn the average mark. **Aggregate functions** reduce many rows to one answer.
+
+## Aggregate functions
+
+| Function | Gives |
+|---|---|
+| `COUNT(*)` | Number of rows |
+| `COUNT(col)` | Number of rows where `col` is not `NULL` |
+| `SUM(col)` | Total |
+| `AVG(col)` | Average of the non-null values |
+| `MIN(col)`, `MAX(col)` | Smallest, largest |
+
+<Bn>
+
+**Aggregate function** অনেক row থেকে একটা উত্তর দেয়: `COUNT` গোনে, `SUM` যোগ, `AVG` গড়, `MIN`/`MAX` ছোট-বড়। `COUNT(*)` সব row, `COUNT(col)` শুধু `NULL` নয় এমন।
+
+</Bn>
+
+## Sample data
+
+Run this first. It builds a small training institute that this page uses.
+
+```sql
+CREATE DATABASE sql_group;
+USE sql_group;
+
+CREATE TABLE students (roll INT PRIMARY KEY, name VARCHAR(30) NOT NULL, city VARCHAR(30) NOT NULL);
+CREATE TABLE courses  (code CHAR(2) PRIMARY KEY, title VARCHAR(40) NOT NULL, fee INT NOT NULL);
+CREATE TABLE enrolments (
+    roll INT, code CHAR(2), marks INT,
+    PRIMARY KEY (roll, code),
+    FOREIGN KEY (roll) REFERENCES students(roll),
+    FOREIGN KEY (code) REFERENCES courses(code)
+);
+
+INSERT INTO students VALUES
+    (1,'Meera','Kolkata'), (2,'Arjun','Howrah'), (3,'Nila','Kolkata'),
+    (4,'Ravi','Durgapur'), (5,'Sara','Howrah');
+INSERT INTO courses VALUES
+    ('DB','Databases',5000), ('MA','Mathematics',3000),
+    ('WD','Web Design',4000), ('OS','Operating Systems',4500);
+INSERT INTO enrolments VALUES
+    (1,'DB',88), (1,'MA',76), (2,'DB',54), (2,'WD',67),
+    (3,'DB',91), (3,'MA',NULL), (5,'WD',39);
+```
+
+## One answer for the whole table
+
+```sql
+SELECT COUNT(*) AS all_rows, COUNT(marks) AS with_marks,
+       AVG(marks) AS average, MIN(marks) AS lowest, MAX(marks) AS highest
+FROM enrolments;
+```
+
+Output:
+
+```text
++----------+------------+---------+--------+---------+
+| all_rows | with_marks | average | lowest | highest |
++----------+------------+---------+--------+---------+
+|        7 |          6 | 69.1667 |     39 |      91 |
++----------+------------+---------+--------+---------+
+```
+
+Seven rows, but only six have marks. The average divides by **six**: `NULL` values are ignored, not counted as zero.
+
+<Bn>
+
+সাতটা row, marks আছে ছটার। গড় **ছয়** দিয়ে ভাগ হয়; `NULL` শূন্য ধরা হয় না, বাদ যায়।
+
+</Bn>
+
+## GROUP BY
+
+<Level level="intermediate" />
+
+`GROUP BY` makes **one result row for each group**.
+
+```sql
+SELECT c.title, COUNT(e.roll) AS students, ROUND(AVG(e.marks), 1) AS average
+FROM courses AS c
+LEFT JOIN enrolments AS e ON e.code = c.code
+GROUP BY c.code, c.title
+ORDER BY students DESC, c.title;
+```
+
+Output:
+
+```text
++-------------------+----------+---------+
+| title             | students | average |
++-------------------+----------+---------+
+| Databases         |        3 |    77.7 |
+| Mathematics       |        2 |    76.0 |
+| Web Design        |        2 |    53.0 |
+| Operating Systems |        0 |    NULL |
++-------------------+----------+---------+
+```
+
+The left join keeps the course with no students; `COUNT(e.roll)` gives `0` for it (`COUNT(*)` would wrongly give 1). `ROUND(x, 1)` keeps one decimal place. Every column in `SELECT` must be in `GROUP BY` or inside an aggregate, otherwise MySQL rejects the query.
+
+<Explain>
+
+"GROUP BY puts rows into groups and returns one row per group. WHERE filters rows before grouping, HAVING filters the groups afterwards."
+
+</Explain>
+
+**Analogy.** Sorting answer sheets into piles by course, then writing one summary on each pile.
+
+<Bn>
+
+উত্তরপত্র course অনুযায়ী আলাদা করে প্রতিটা গাদার ওপর একটা সারাংশ লেখা।
+
+</Bn>
+
+## HAVING: filtering groups
+
+```sql
+SELECT s.city, COUNT(*) AS enrolments
+FROM enrolments AS e
+JOIN students AS s ON s.roll = e.roll
+WHERE e.marks >= 50
+GROUP BY s.city
+HAVING COUNT(*) >= 2
+ORDER BY s.city;
+```
+
+Output:
+
+```text
++---------+------------+
+| city    | enrolments |
++---------+------------+
+| Howrah  |          2 |
+| Kolkata |          3 |
++---------+------------+
+```
+
+First `WHERE` drops rows with low or missing marks, then the rows are grouped by city, then `HAVING` drops cities with fewer than two.
+
+<Level level="advanced" />
+
+Logical order: `FROM` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `ORDER BY` → `LIMIT`. You cannot use an aggregate in `WHERE`, because the groups do not exist yet.
+
+<Bn>
+
+`WHERE` আগে row ছাঁটে, তারপর group হয়, তারপর `HAVING` group ছাঁটে। `WHERE`-এ aggregate লেখা যায় না, কারণ তখনও group তৈরি হয়নি।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the sample data and queries.
+
+   **Expected output:** as printed above.
+
+2. Write: total fee of the courses each student has joined.
+
+   **Expected result:** Meera `8000`, Arjun `9000`, Nila `8000`, Sara `4000`.
+
+3. Try `SELECT name, COUNT(*) FROM students;`
+
+   **Expected result:** error `1140`, mixing a plain column with an aggregate without `GROUP BY`.
+
+4. Clean up: `DROP DATABASE sql_group;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `WHERE COUNT(*) > 1` | Use `HAVING` |
+| Treating `NULL` marks as zero in `AVG` | They are ignored |
+| `COUNT(*)` after a left join to count matches | Count a column from the right table |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which counts all rows?
+   a) `COUNT(*)`  b) `SUM(*)`  c) `AVG(*)`  d) `MAX(*)`
+2. `AVG` treats `NULL` values as:
+   a) zero  b) ignored  c) one  d) error
+3. Which filters groups?
+   a) `WHERE`  b) `HAVING`  c) `LIMIT`  d) `ON`
+4. `GROUP BY city` returns:
+   a) one row per city  b) one row per student  c) one row in total  d) no rows
+5. An aggregate in `WHERE` is:
+   a) not allowed  b) required  c) faster  d) optional always
+6. `ROUND(7.26, 1)` gives:
+   a) 7  b) 7.3  c) 7.26  d) 8
+
+## Review questions
+
+**Short**
+
+1. Name four aggregate functions.
+2. `WHERE` against `HAVING`?
+
+**Long**
+
+1. Explain `GROUP BY` and `HAVING` with an example.
+2. Explain the logical order of a query.
+
+## Summary
+
+- Aggregates summarise; `GROUP BY` summarises per group.
+- `WHERE` filters rows, `HAVING` filters groups. `NULL` is ignored by aggregates.
+
+## Checklist
+
+<Checklist
+  id="dbms/sql-group-by-and-aggregates"
+  items={[
+    'I can use COUNT, SUM, AVG, MIN and MAX',
+    'I can group rows and filter groups',
+    'I know how NULL affects aggregates',
+  ]}
+/>

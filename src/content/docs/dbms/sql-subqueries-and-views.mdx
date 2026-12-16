@@ -1,0 +1,255 @@
+---
+title: "SQL: Subqueries and Views"
+description: "Queries inside queries, correlated subqueries, EXISTS, common table expressions and views."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+"Which students scored above the class average?" You first need the average, then compare each mark with it. SQL lets one query use the result of another.
+
+## Subquery
+
+A **subquery** is a query written inside another query, in brackets.
+
+<Bn>
+
+**Subquery** হলো একটা query-র ভেতরে আরেকটা query, bracket-এর মধ্যে।
+
+</Bn>
+
+## Sample data
+
+```sql
+CREATE DATABASE sql_sub;
+USE sql_sub;
+
+CREATE TABLE students (roll INT PRIMARY KEY, name VARCHAR(30));
+CREATE TABLE results (roll INT, subject VARCHAR(10), marks INT, PRIMARY KEY (roll, subject));
+INSERT INTO students VALUES (1,'Meera'), (2,'Arjun'), (3,'Nila'), (4,'Ravi');
+INSERT INTO results VALUES (1,'DB',88), (1,'MA',76), (2,'DB',54), (2,'MA',67), (3,'DB',91);
+```
+
+## Three places a subquery goes
+
+```sql
+-- one value
+SELECT roll, subject, marks FROM results
+WHERE marks > (SELECT AVG(marks) FROM results)
+ORDER BY marks DESC;
+
+-- a list
+SELECT name FROM students
+WHERE roll IN (SELECT roll FROM results WHERE subject = 'MA')
+ORDER BY name;
+
+-- a table, which needs a name
+SELECT MAX(total) AS best_total
+FROM (SELECT roll, SUM(marks) AS total FROM results GROUP BY roll) AS t;
+```
+
+Output:
+
+```text
++------+---------+-------+
+| roll | subject | marks |
++------+---------+-------+
+|    3 | DB      |    91 |
+|    1 | DB      |    88 |
+|    1 | MA      |    76 |
++------+---------+-------+
++-------+
+| name  |
++-------+
+| Arjun |
+| Meera |
++-------+
++------------+
+| best_total |
++------------+
+|        164 |
++------------+
+```
+
+A subquery used with `=` or `>` must return **one** value. One used with `IN` may return many. One used in `FROM` is a **derived table** and must have an alias.
+
+<Bn>
+
+`=` বা `>`-এর সঙ্গে subquery-কে **একটাই মান** দিতে হবে, `IN`-এ অনেক চলে, আর `FROM`-এ দিলে (**derived table**) তার **নাম** দিতেই হবে।
+
+</Bn>
+
+<Explain>
+
+"A subquery lets a query use another query's result, as a single value, a list, or a temporary table."
+
+</Explain>
+
+**Analogy.** Before judging who is tall, you first measure the average height.
+
+<Bn>
+
+কে লম্বা বলার আগে গড় উচ্চতা মাপতে হয়।
+
+</Bn>
+
+## Correlated subqueries and EXISTS
+
+<Level level="intermediate" />
+
+A **correlated** subquery refers to the row of the outer query, so it is conceptually evaluated once per outer row.
+
+```sql
+-- each student's marks compared with that subject's average
+SELECT r.roll, r.subject, r.marks FROM results AS r
+WHERE r.marks > (SELECT AVG(marks) FROM results WHERE subject = r.subject)
+ORDER BY r.roll, r.subject;
+
+SELECT name FROM students AS s
+WHERE NOT EXISTS (SELECT 1 FROM results AS r WHERE r.roll = s.roll);
+```
+
+Output:
+
+```text
++------+---------+-------+
+| roll | subject | marks |
++------+---------+-------+
+|    1 | DB      |    88 |
+|    1 | MA      |    76 |
+|    3 | DB      |    91 |
++------+---------+-------+
++------+
+| name |
++------+
+| Ravi |
++------+
+```
+
+`EXISTS` is true if the subquery returns at least one row; `SELECT 1` is used because only existence matters. Beware of `NOT IN` when the list contains a `NULL`: it then matches nothing. `NOT EXISTS` does not have that trap.
+
+<Bn>
+
+**Correlated subquery** বাইরের row-র ওপর নির্ভর করে, ধারণাগতভাবে প্রতিটা row-র জন্য একবার চলে। `EXISTS` অন্তত একটা row থাকলে সত্য। `NOT IN`-এর তালিকায় `NULL` থাকলে কিছুই মেলে না; `NOT EXISTS`-এ এই ফাঁদ নেই।
+
+</Bn>
+
+## CTE and view
+
+<Level level="advanced" />
+
+A **common table expression** (`WITH`) names a subquery so it can be read top to bottom. A **view** saves a query permanently in the database.
+
+```sql
+WITH totals AS (
+    SELECT roll, SUM(marks) AS total FROM results GROUP BY roll
+)
+SELECT s.name, t.total
+FROM totals AS t JOIN students AS s ON s.roll = t.roll
+ORDER BY t.total DESC;
+
+CREATE VIEW toppers AS
+    SELECT subject, MAX(marks) AS top FROM results GROUP BY subject;
+
+SELECT * FROM toppers ORDER BY subject;
+```
+
+Output:
+
+```text
++-------+-------+
+| name  | total |
++-------+-------+
+| Meera |   164 |
+| Arjun |   121 |
+| Nila  |    91 |
++-------+-------+
++---------+------+
+| subject | top  |
++---------+------+
+| DB      |   91 |
+| MA      |   76 |
++---------+------+
+```
+
+A CTE lasts only for that statement. A view stays until dropped and stores no rows of its own. A view with `GROUP BY` cannot be updated.
+
+<Bn>
+
+**CTE** (`WITH`) subquery-র নাম দেয়, শুধু সেই statement-এর জন্য। **View** স্থায়ী, নিজের কোনো row রাখে না। `GROUP BY`-ওয়ালা view update করা যায় না।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run all the blocks.
+
+   **Expected output:** as printed above.
+
+2. Write: names of students who scored more than 80 in any subject, using `IN`.
+
+   **Expected result:** `Meera` and `Nila`.
+
+3. Insert `(4,'DB',60)` into `results` and select from `toppers`.
+
+   **Expected result:** the same top marks, because 60 is not higher.
+
+4. Clean up: `DROP DATABASE sql_sub;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Subquery with `=` returning many rows | Use `IN` |
+| Derived table without alias | Add `AS t` |
+| `NOT IN` with nulls | Use `NOT EXISTS` |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A subquery is written:
+   a) inside brackets  b) after `;`  c) in a comment  d) in a file only
+2. A correlated subquery:
+   a) refers to the outer row  b) never runs  c) has no `SELECT`  d) creates a table
+3. `EXISTS` is true when the subquery returns:
+   a) at least one row  b) zero rows  c) exactly two  d) only numbers
+4. `WITH` introduces a:
+   a) CTE  b) trigger  c) constraint  d) role
+5. A view stores:
+   a) a query  b) a copy of rows  c) a backup  d) a password
+6. A derived table must have:
+   a) an alias  b) an index  c) a primary key  d) a trigger
+
+## Review questions
+
+**Short**
+
+1. What is a correlated subquery?
+2. CTE against view?
+
+**Long**
+
+1. Explain subqueries in `WHERE` and `FROM` with examples.
+2. Explain views, their benefits and limits.
+
+## Summary
+
+- Subqueries give a value, a list or a table.
+- `EXISTS` tests existence. `WITH` names a step. A **view** saves a query.
+
+## Checklist
+
+<Checklist
+  id="dbms/sql-subqueries-and-views"
+  items={[
+    'I can write subqueries returning a value, a list and a table',
+    'I can use EXISTS and NOT EXISTS',
+    'I can write a CTE and a view',
+  ]}
+/>

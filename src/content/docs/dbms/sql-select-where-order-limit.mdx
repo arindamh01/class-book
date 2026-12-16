@@ -1,0 +1,292 @@
+---
+title: "SQL: SELECT, WHERE, ORDER BY and LIMIT"
+description: "Reading exactly the rows and columns you need: filtering, searching text, sorting and limiting."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A table with a lakh of rows is useless if you cannot ask it a precise question. `SELECT` is that question, and it is the statement you will write more than any other.
+
+## The shape of a query
+
+```text
+SELECT columns
+FROM table
+WHERE condition
+ORDER BY column
+LIMIT number;
+```
+
+Only `SELECT` and `FROM` are needed here. The others narrow and arrange the result.
+
+<Bn>
+
+`SELECT` কোন column, `FROM` কোন table, `WHERE` কোন row, `ORDER BY` কী ক্রমে, আর `LIMIT` কতগুলো। প্রথম দুটোই এখানে জরুরি।
+
+</Bn>
+
+## Sample data
+
+Run this first. It builds a small training institute that this page uses.
+
+```sql
+CREATE DATABASE sql_select;
+USE sql_select;
+
+CREATE TABLE students (roll INT PRIMARY KEY, name VARCHAR(30) NOT NULL, city VARCHAR(30) NOT NULL);
+CREATE TABLE courses  (code CHAR(2) PRIMARY KEY, title VARCHAR(40) NOT NULL, fee INT NOT NULL);
+CREATE TABLE enrolments (
+    roll INT, code CHAR(2), marks INT,
+    PRIMARY KEY (roll, code),
+    FOREIGN KEY (roll) REFERENCES students(roll),
+    FOREIGN KEY (code) REFERENCES courses(code)
+);
+
+INSERT INTO students VALUES
+    (1,'Meera','Kolkata'), (2,'Arjun','Howrah'), (3,'Nila','Kolkata'),
+    (4,'Ravi','Durgapur'), (5,'Sara','Howrah');
+INSERT INTO courses VALUES
+    ('DB','Databases',5000), ('MA','Mathematics',3000),
+    ('WD','Web Design',4000), ('OS','Operating Systems',4500);
+INSERT INTO enrolments VALUES
+    (1,'DB',88), (1,'MA',76), (2,'DB',54), (2,'WD',67),
+    (3,'DB',91), (3,'MA',NULL), (5,'WD',39);
+```
+
+## Filtering with WHERE
+
+```sql
+SELECT name, city FROM students WHERE city = 'Howrah';
+
+SELECT name FROM students WHERE city IN ('Kolkata', 'Durgapur') ORDER BY name;
+
+SELECT roll, code, marks FROM enrolments
+WHERE marks BETWEEN 50 AND 80 ORDER BY marks DESC;
+```
+
+Output:
+
+```text
++-------+--------+
+| name  | city   |
++-------+--------+
+| Arjun | Howrah |
+| Sara  | Howrah |
++-------+--------+
++-------+
+| name  |
++-------+
+| Meera |
+| Nila  |
+| Ravi  |
++-------+
++------+------+-------+
+| roll | code | marks |
++------+------+-------+
+|    1 | MA   |    76 |
+|    2 | WD   |    67 |
+|    2 | DB   |    54 |
++------+------+-------+
+```
+
+| Operator | Meaning |
+|---|---|
+| `=`, `<>` | Equal, not equal |
+| `<`, `<=`, `>`, `>=` | Comparisons |
+| `IN (...)` | Any of the listed values |
+| `BETWEEN a AND b` | From `a` to `b`, both included |
+| `AND`, `OR`, `NOT` | Combine conditions. `AND` binds tighter than `OR`, so use brackets |
+| `IS NULL`, `IS NOT NULL` | Test for missing values |
+
+`DESC` means descending (high to low). `ASC`, ascending, is the default.
+
+<Bn>
+
+`IN` তালিকার যেকোনোটা, `BETWEEN` দুই প্রান্ত সহ, `DESC` বড় থেকে ছোট (default `ASC`)। `AND` আগে কাজ করে, তাই `OR` মেশালে **bracket** দাও।
+
+</Bn>
+
+## Searching text
+
+<Level level="intermediate" />
+
+```sql
+SELECT name FROM students WHERE name LIKE 'M%';
+SELECT name FROM students WHERE name LIKE '_a%';
+SELECT title FROM courses WHERE title LIKE '%data%';
+```
+
+Output:
+
+```text
++-------+
+| name  |
++-------+
+| Meera |
++-------+
++------+
+| name |
++------+
+| Ravi |
+| Sara |
++------+
++-----------+
+| title     |
++-----------+
+| Databases |
++-----------+
+```
+
+With `LIKE`, `%` matches **any number** of characters and `_` matches **exactly one**. So `'_a%'` means "second letter a". Text comparison is case-insensitive with MySQL's default settings, which is why `data` finds `Databases`.
+
+<Bn>
+
+`LIKE`-এ `%` যেকোনো সংখ্যক অক্ষর, `_` ঠিক একটা। `'_a%'` মানে দ্বিতীয় অক্ষর a। MySQL-এর default-এ বড়-ছোট হাতের অক্ষরে তফাত ধরে না।
+
+</Bn>
+
+## Sorting, limiting, distinct, names
+
+```sql
+SELECT title, fee FROM courses ORDER BY fee DESC LIMIT 2;
+SELECT title, fee FROM courses ORDER BY fee DESC LIMIT 2 OFFSET 2;
+SELECT DISTINCT city FROM students ORDER BY city;
+SELECT name AS student, UPPER(city) AS town FROM students ORDER BY roll LIMIT 2;
+```
+
+Output:
+
+```text
++-------------------+------+
+| title             | fee  |
++-------------------+------+
+| Databases         | 5000 |
+| Operating Systems | 4500 |
++-------------------+------+
++-------------+------+
+| title       | fee  |
++-------------+------+
+| Web Design  | 4000 |
+| Mathematics | 3000 |
++-------------+------+
++----------+
+| city     |
++----------+
+| Durgapur |
+| Howrah   |
+| Kolkata  |
++----------+
++---------+---------+
+| student | town    |
++---------+---------+
+| Meera   | KOLKATA |
+| Arjun   | HOWRAH  |
++---------+---------+
+```
+
+`LIMIT 2 OFFSET 2` skips two rows and returns the next two, which is how pages of results work. `DISTINCT` removes repeats. `AS` renames a result column, and `UPPER` is a **function** that converts to capitals.
+
+<Explain>
+
+"I select only the columns I need, filter rows with WHERE, sort with ORDER BY and cap the result with LIMIT. Without ORDER BY the order is not guaranteed."
+
+</Explain>
+
+**Analogy.** Shopping online: choose a filter, sort by price, and look at one page at a time.
+
+<Bn>
+
+Online shopping-এর মতো: filter দাও, দাম অনুযায়ী সাজাও, এক পাতা করে দেখো।
+
+</Bn>
+
+## Order of execution
+
+<Level level="advanced" />
+
+The written order is not the order of work. MySQL logically does: `FROM` → `WHERE` → `SELECT` → `ORDER BY` → `LIMIT`. That is why you **cannot** use a column alias from `SELECT` inside `WHERE`, but you **can** use it in `ORDER BY`. Without `ORDER BY`, never assume any row order.
+
+<Bn>
+
+লেখার ক্রম আর কাজের ক্রম আলাদা: `FROM` → `WHERE` → `SELECT` → `ORDER BY` → `LIMIT`। তাই `SELECT`-এর alias `WHERE`-এ চলে না, `ORDER BY`-তে চলে। `ORDER BY` না দিলে ক্রমের ভরসা নেই।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the sample data and queries.
+
+   **Expected output:** as printed above.
+
+2. Write: students not from Kolkata, sorted by name.
+
+   **Expected result:** `Arjun`, `Ravi`, `Sara`.
+
+3. Write: enrolments with no marks yet.
+
+   **Expected result:** one row, roll `3`, course `MA`.
+
+4. Clean up: `DROP DATABASE sql_select;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `WHERE marks = NULL` | `WHERE marks IS NULL` |
+| Mixing `AND` and `OR` without brackets | Add brackets |
+| Double quotes for text | Use single quotes `'Howrah'` |
+| Relying on the default row order | Add `ORDER BY` |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which filters rows?
+   a) `WHERE`  b) `ORDER BY`  c) `LIMIT`  d) `AS`
+2. In `LIKE`, `%` matches:
+   a) exactly one character  b) any number of characters  c) a digit only  d) a space only
+3. `ORDER BY fee DESC` sorts:
+   a) low to high  b) high to low  c) randomly  d) by name
+4. `DISTINCT` removes:
+   a) columns  b) duplicate rows in the result  c) tables  d) keys
+5. `LIMIT 3 OFFSET 3` returns:
+   a) rows 4 to 6  b) rows 1 to 3  c) three random rows  d) nothing
+6. Which finds missing values?
+   a) `IS NULL`  b) `= 0`  c) `= ''`  d) `LIKE NULL`
+7. `BETWEEN 1 AND 5` includes:
+   a) 1 and 5  b) neither  c) only 1  d) only 5
+
+## Review questions
+
+**Short**
+
+1. What does `LIKE 'A_'` match?
+2. What is an alias?
+
+**Long**
+
+1. Explain `WHERE` operators with examples.
+2. Explain sorting and pagination.
+
+## Summary
+
+- `SELECT` columns, `WHERE` rows, `ORDER BY` order, `LIMIT` count.
+- `%` and `_` in `LIKE`. `IS NULL` for missing values.
+
+## Checklist
+
+<Checklist
+  id="dbms/sql-select-where-order-limit"
+  items={[
+    'I can filter rows with several conditions',
+    'I can search text with LIKE',
+    'I can sort and paginate results',
+    'I know why aliases do not work in WHERE',
+  ]}
+/>

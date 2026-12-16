@@ -8,6 +8,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Term | Meaning | বাংলা |
 |---|---|---|
 | ACID | Atomicity, Consistency, Isolation, Durability | transaction-এর চারটি গুণ |
+| Aggregate function | A function that turns many rows into one value, such as COUNT | অনেক row থেকে একটা মান দেয় যে function |
 | Algorithm | A finite, ordered list of clear steps that solves a problem | সমস্যা সমাধানের সীমিত, পরপর সাজানো, পরিষ্কার ধাপ |
 | ALU | The part of the CPU that does arithmetic and logic | হিসাব ও যুক্তির অংশ |
 | Anomaly | A problem with updating, inserting or deleting caused by redundancy | redundancy থেকে হওয়া update, insert, delete-এর সমস্যা |
@@ -16,6 +17,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | ASCII | A 7-bit code that gives numbers to English characters | ইংরেজি অক্ষরের ৭ bit-এর code |
 | Assembler | A program that translates assembly language into machine code | assembly থেকে machine code |
 | Attribute | A property of an entity; a column of a table | entity-র বৈশিষ্ট্য; table-এর column |
+| Backup | A copy of data kept so it can be restored | ফিরিয়ে আনার জন্য data-র copy |
 | Bandwidth | The amount of data a link can carry per second | প্রতি সেকেন্ডে বহন ক্ষমতা |
 | BCC | Recipients hidden from other recipients | অন্যদের কাছে লুকানো প্রাপক |
 | BCNF | Every determinant is a super key | প্রতিটা determinant super key |
@@ -40,6 +42,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Copyright | The right over original expression such as text, art or code | প্রকাশিত সৃষ্টির ওপর অধিকার |
 | Coupling | How much modules depend on each other | module-গুলোর পারস্পরিক নির্ভরতা |
 | CPU | Central processing unit: carries out instructions | নির্দেশ চালানোর অংশ |
+| CTE | Common table expression: a named subquery written with WITH | WITH দিয়ে নাম দেওয়া subquery |
 | Data abstraction | Hiding storage details and showing only what is needed | খুঁটিনাটি লুকিয়ে দরকারি অংশ দেখানো |
 | Data independence | Changing one schema level without changing the level above | এক স্তর বদলালেও ওপরের স্তর না বদলানো |
 | Data integration | Combining data from different sources into one consistent whole | নানা উৎসের data এক করা |
@@ -52,6 +55,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | DCL | Data Control Language: permissions | অনুমতির SQL |
 | DDL | Data Definition Language: defines structure | গঠন সংজ্ঞার SQL |
 | DDR | Double data rate memory: two transfers per clock cycle | প্রতি cycle-এ দুই transfer |
+| Deadlock | Two transactions each waiting for the other’s lock | দুই transaction একে অন্যের lock-এর অপেক্ষায় |
 | Debugging | Finding and fixing the cause of a defect | ভুলের কারণ বের করে সারানো |
 | Decision | A diamond symbol that asks a question with two or more outcomes | হ্যাঁ/না প্রশ্নের diamond চিহ্ন |
 | Decision table | A table of all condition combinations and their actions | শর্তের সব সমাবেশ ও কাজের table |
@@ -88,7 +92,9 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Intellectual property | Legal rights over creations of the mind | সৃষ্টির ওপর আইনি অধিকার |
 | Interpreter | Executes a program while reading it | পড়তে পড়তে চালায় |
 | IP address | A number that identifies a device on a network | network-এ যন্ত্রের ঠিকানা |
+| Isolation level | How much one transaction sees of others’ changes | এক transaction অন্যের বদল কতটা দেখে |
 | ISP | Internet Service Provider | internet সেবাদাতা |
+| Join | Combining rows from tables using a condition | শর্ত দিয়ে দুই table-এর row জোড়া |
 | Junction table | A table that links two tables in a many-to-many relationship | many-to-many জোড়ার মাঝের table |
 | Kernel | The core of an OS; manages CPU, memory (মেমরি), files and devices | OS-এর মূল অংশ |
 | Kiosk | A self-service computer terminal | নিজে ব্যবহারের terminal |
@@ -131,6 +137,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Program counter | The register that holds the address of the next instruction | পরের নির্দেশের address রাখে |
 | Protocol | Agreed rules for communication | যোগাযোগের নিয়ম |
 | Pseudo code | An informal, language-neutral, English-like description of an algorithm | algorithm-কে সহজ English বাক্যে লেখা |
+| Query plan | The steps the database chooses to run a query | query চালানোর বাছাই করা ধাপ |
 | RAID | Combining several disks for speed or safety | অনেক disk একসাথে |
 | Ransomware | Malware that locks files and demands money | file আটকে টাকা চাওয়া |
 | RDBMS | A DBMS based on the relational model | relational model-ভিত্তিক DBMS |
@@ -156,6 +163,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Star schema | A fact table surrounded by dimension tables | মাঝে fact table, চারপাশে dimension |
 | Stepwise refinement | Another name for top-down design: repeatedly splitting a task into smaller steps | ধাপে ধাপে কাজ ভেঙে সূক্ষ্ম করা |
 | Stub | A temporary placeholder function that returns a fake value, used in top-down testing | নকল মান ফেরত দেওয়া সাময়িক function |
+| Subquery | A query written inside another query | query-র ভেতরের query |
 | sudo | Runs one command with administrator rights | একটা command administrator-এর ক্ষমতায় চালায় |
 | Supercomputer | A very large machine for heavy calculation | ভারী হিসাবের বিশাল computer |
 | Switch | A device that connects devices within a LAN | LAN-এর ভেতরে জোড়ে |

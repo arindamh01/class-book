@@ -1,0 +1,222 @@
+---
+title: "SQL: Indexes and Query Performance"
+description: "How an index speeds up searching, how to read a query plan, and when an index is not used."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Finding a name in a phone book takes seconds. Finding who owns a given number means reading every page. The difference is that the book is **sorted** on names. An index does that sorting for your table.
+
+## What an index is
+
+An **index** is a separate sorted structure (in InnoDB, a **B+ tree**) that lets the database jump to matching rows without reading the whole table. The primary key is indexed automatically.
+
+<Bn>
+
+**Index** হলো আলাদা সাজানো কাঠামো (InnoDB-তে **B+ tree**), যা দিয়ে পুরো table না পড়ে সরাসরি মিল থাকা row-তে যাওয়া যায়। Primary key-তে আপনাআপনি index থাকে।
+
+</Bn>
+
+<Explain>
+
+"An index makes searching fast by keeping values sorted, but it costs space and slows writes. I check with EXPLAIN whether a query actually uses it."
+
+</Explain>
+
+**Analogy.** The index at the back of a textbook: look up the word, jump to the page.
+
+<Bn>
+
+বইয়ের পেছনের সূচি: শব্দ খোঁজো, সোজা সেই পাতায় যাও।
+
+</Bn>
+
+## A table with twenty thousand rows
+
+<Level level="intermediate" />
+
+```sql
+CREATE DATABASE sql_index;
+USE sql_index;
+
+CREATE TABLE members (id INT PRIMARY KEY, city VARCHAR(20), joined DATE);
+
+SET SESSION cte_max_recursion_depth = 20000;
+INSERT INTO members
+WITH RECURSIVE n AS (SELECT 1 AS i UNION ALL SELECT i + 1 FROM n WHERE i < 20000)
+SELECT i,
+       CONCAT('city', i % 100),
+       DATE_ADD('2020-01-01', INTERVAL i % 2000 DAY)
+FROM n;
+
+ANALYZE TABLE members;
+```
+
+Output:
+
+```text
++-------------------+---------+----------+----------+
+| Table             | Op      | Msg_type | Msg_text |
++-------------------+---------+----------+----------+
+| sql_index.members | analyze | status   | OK       |
++-------------------+---------+----------+----------+
+```
+
+The recursive query produces the numbers 1 to 20000; the raised limit allows that many steps. `i % 100` is the remainder, giving 100 different cities. `ANALYZE TABLE` updates the statistics the optimizer uses.
+
+<Bn>
+
+Recursive query দিয়ে ১ থেকে ২০০০০ সংখ্যা বানানো হয়; `i % 100` ভাগশেষ, তাই ১০০টা শহর। `ANALYZE TABLE` optimizer-এর পরিসংখ্যান হালনাগাদ করে।
+
+</Bn>
+
+## Before and after
+
+```sql
+EXPLAIN FORMAT=TREE SELECT id FROM members WHERE city = 'city7';
+CREATE INDEX idx_city ON members(city);
+EXPLAIN FORMAT=TREE SELECT id FROM members WHERE city = 'city7';
+```
+
+Output:
+
+```text
++------------------------------------------------------------------------------------------------------------------+
+| EXPLAIN                                                                                                          |
++------------------------------------------------------------------------------------------------------------------+
+| -> Filter: (members.city = 'city7')  (cost=2009 rows=1985)
+    -> Table scan on members  (cost=2009 rows=19845)
+ |
++------------------------------------------------------------------------------------------------------------------+
++----------------------------------------------------------------------------------------+
+| EXPLAIN                                                                                |
++----------------------------------------------------------------------------------------+
+| -> Covering index lookup on members using idx_city (city='city7')  (cost=23 rows=200)
+ |
++----------------------------------------------------------------------------------------+
+```
+
+Before: a **table scan** of all rows. After: a lookup that expects about 200. The word **covering** means the index alone holds everything the query asked for, so the table itself is not read. Cost numbers are estimates and vary.
+
+<Bn>
+
+আগে পুরো table scan, পরে index দিয়ে প্রায় ২০০ row। **covering** মানে query যা চেয়েছে সব index-এই আছে, table ছুঁতেই হয় না।
+
+</Bn>
+
+## When an index is not used
+
+<Level level="advanced" />
+
+```sql
+CREATE INDEX idx_joined ON members(joined);
+
+EXPLAIN FORMAT=TREE SELECT * FROM members WHERE YEAR(joined) = 2021;
+EXPLAIN FORMAT=TREE SELECT * FROM members
+WHERE joined >= '2021-01-01' AND joined < '2021-01-15';
+```
+
+Output:
+
+```text
++------------------------------------------------------------------------------------------------------------------------+
+| EXPLAIN                                                                                                                |
++------------------------------------------------------------------------------------------------------------------------+
+| -> Filter: (year(members.joined) = 2021)  (cost=2009 rows=19845)
+    -> Table scan on members  (cost=2009 rows=19845)
+ |
++------------------------------------------------------------------------------------------------------------------------+
++---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| EXPLAIN                                                                                                                                                                                                                   |
++---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| -> Index range scan on members using idx_joined over ('2021-01-01' <= joined < '2021-01-15'), with index condition: ((members.joined >= DATE'2021-01-01') and (members.joined < DATE'2021-01-15'))  (cost=63.3 rows=140)
+ |
++---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+```
+
+Wrapping the column in a function (`YEAR(joined)`) hides it from the index; write a **range** on the bare column instead. Similar cases: `LIKE '%abc'` (leading wildcard), and a condition matching a large share of the table, where scanning is cheaper.
+
+**Composite index.** `CREATE INDEX i ON members(city, joined);` helps searches on `city`, or `city` and `joined`, but **not** on `joined` alone: the **leftmost prefix** rule.
+
+Every index costs disk space and makes inserts and updates slower, so index the columns you search, join and sort on, not every column.
+
+<Bn>
+
+Column-কে function-এ মুড়লে (`YEAR(joined)`) index কাজে লাগে না; column-এ সরাসরি **range** লেখো। `LIKE '%abc'`-ও index ব্যবহার করে না। **Composite index** `(city, joined)` শুধু `joined` দিয়ে খুঁজলে কাজে আসে না (**leftmost prefix**)। প্রতিটা index জায়গা নেয় আর লেখা ধীর করে, তাই দরকারি column-এই দাও।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the blocks.
+
+   **Expected result:** the plans change as shown; your cost numbers may differ.
+
+2. Run `SHOW INDEX FROM members;`
+
+   **Expected result:** `PRIMARY`, `idx_city` and `idx_joined`.
+
+3. Run `EXPLAIN FORMAT=TREE SELECT * FROM members WHERE id = 5;`
+
+   **Expected result:** the row is fetched through the primary key, not by a scan.
+
+4. Clean up: `DROP DATABASE sql_index;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Indexing every column | Index what you search and join on |
+| Function on an indexed column | Compare the bare column with a range |
+| Judging speed on five rows | Test with realistic data |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. An index mainly speeds up:
+   a) searching  b) deleting the database  c) typing  d) backups only
+2. InnoDB indexes are built as:
+   a) B+ trees  b) linked text files  c) stacks  d) images
+3. Which shows the query plan?
+   a) `EXPLAIN`  b) `GRANT`  c) `TRUNCATE`  d) `DESCRIBE USER`
+4. An index on `(city, joined)` does not help a search on:
+   a) `city`  b) `city` and `joined`  c) `joined` alone  d) none of these
+5. A cost of adding indexes is:
+   a) slower writes  b) faster writes  c) no storage  d) fewer rows
+6. `YEAR(joined) = 2021` often:
+   a) cannot use the index on `joined`  b) uses it best  c) deletes rows  d) creates an index
+
+## Review questions
+
+**Short**
+
+1. What is an index?
+2. What is the leftmost prefix rule?
+
+**Long**
+
+1. Explain indexes, their benefits and costs.
+2. Show with `EXPLAIN` how a query changes after indexing.
+
+## Summary
+
+- Index searched and joined columns; check with `EXPLAIN`.
+- Functions on columns and leading wildcards defeat indexes.
+
+## Checklist
+
+<Checklist
+  id="dbms/sql-indexes-and-performance"
+  items={[
+    'I can create an index and read a query plan',
+    'I know why a function can prevent index use',
+    'I can explain the cost of an index',
+  ]}
+/>

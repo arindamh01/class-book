@@ -1,0 +1,203 @@
+---
+title: "SQL: Users, Permissions and Backup"
+description: "Creating users with limited rights, taking a backup with mysqldump, and proving that it restores."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Someone runs `DELETE FROM students;` without a `WHERE`. What saves you is not skill. It is a **backup** you have already tested, and permissions that stop most people from doing it at all.
+
+## Users and permissions
+
+A MySQL account is `'name'@'host'`. `GRANT` gives rights and `REVOKE` removes them. See [Database Users and Their Roles](/class-book/dbms/database-users-and-roles/) for roles.
+
+<Bn>
+
+MySQL account হলো `'নাম'@'host'`। `GRANT` অনুমতি দেয়, `REVOKE` ফিরিয়ে নেয়।
+
+</Bn>
+
+```sql
+CREATE DATABASE sql_admin;
+USE sql_admin;
+CREATE TABLE students (roll INT PRIMARY KEY, name VARCHAR(20));
+
+CREATE USER 'webapp'@'localhost' IDENTIFIED BY 'ChangeThis#2026';
+GRANT SELECT, INSERT ON sql_admin.* TO 'webapp'@'localhost';
+GRANT UPDATE ON sql_admin.students TO 'webapp'@'localhost';
+REVOKE INSERT ON sql_admin.* FROM 'webapp'@'localhost';
+
+SHOW GRANTS FOR 'webapp'@'localhost';
+```
+
+Output:
+
+```text
++----------------------------------------------------------------+
+| Grants for webapp@localhost                                    |
++----------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `webapp`@`localhost`                     |
+| GRANT SELECT ON `sql_admin`.* TO `webapp`@`localhost`          |
+| GRANT UPDATE ON `sql_admin`.`students` TO `webapp`@`localhost` |
++----------------------------------------------------------------+
+```
+
+`sql_admin.*` means every table in the database. The application account can read and update students but cannot delete or drop anything.
+
+<Bn>
+
+`sql_admin.*` মানে ওই database-এর সব table। Application account পড়তে ও বদলাতে পারে, মুছতে পারে না।
+
+</Bn>
+
+<Explain>
+
+"I give each user only the rights they need, and I take regular backups and actually restore one to check that it works."
+
+</Explain>
+
+**Analogy.** A house: not everyone gets the master key, and you keep a spare copy of important papers elsewhere.
+
+<Bn>
+
+সবার হাতে master চাবি দাও না, আর জরুরি কাগজের একটা copy অন্য জায়গায় রাখো।
+
+</Bn>
+
+## Backup with mysqldump
+
+<Level level="intermediate" />
+
+`mysqldump` writes a database out as SQL statements. Run these in the **terminal**, not inside `mysql`.
+
+```bash
+mysqldump -u root -p --single-transaction school > school.sql
+```
+
+| Part | Meaning |
+|---|---|
+| `-u root` | Sign in as `root` |
+| `-p` | Ask for the password |
+| `--single-transaction` | Take a consistent picture of InnoDB tables without locking them for the whole dump |
+| `school` | The database to back up |
+| `> school.sql` | Save the output in a file |
+
+The file contains statements like these:
+
+```text
+CREATE TABLE `students` (
+INSERT INTO `students` VALUES (1,'Meera'),(2,'Arjun');
+```
+
+<Bn>
+
+`mysqldump` database-কে SQL statement হিসেবে file-এ লেখে। `--single-transaction` InnoDB table আটকে না রেখে একটা সামঞ্জস্যপূর্ণ ছবি নেয়। `>` output file-এ পাঠায়। এই command **terminal**-এ দাও, `mysql`-এর ভেতরে নয়।
+
+</Bn>
+
+## Restore, and test it
+
+```bash
+mysql -u root -p -e "CREATE DATABASE school_restored;"
+mysql -u root -p school_restored < school.sql
+```
+
+**Where to run these.** On Ubuntu, `root` signs in through the Linux administrator, so write `sudo mysqldump school > school.sql` and `sudo mysql ...` without `-u root -p`. On Windows, use **Command Prompt**, not PowerShell: PowerShell does not support `<`.
+
+`<` feeds the file into `mysql`. Restore into a **new** database first, then compare row counts. A backup that has never been restored is only a hope.
+
+<Bn>
+
+`<` file-এর statement `mysql`-এ ঢোকায়। আগে **নতুন** database-এ restore করে row সংখ্যা মেলাও। যে backup কখনো restore করা হয়নি, সেটা শুধু আশা।
+
+</Bn>
+
+## A backup plan
+
+<Level level="advanced" />
+
+- **How much data can you lose?** That sets how often to back up. **How long can you be down?** That sets how you restore.
+- Keep copies on **another machine or place**, and protect them: a dump contains all the data in readable text.
+- A dump is a **logical** backup, simple but slow for very large databases. **Physical** backup tools copy the data files. The **binary log** records changes, allowing recovery to a moment between backups.
+- Put the password in a protected option file for automated jobs, never on the command line.
+
+<Bn>
+
+কতটা data হারানো চলবে তা দিয়ে backup-এর ঘনত্ব, আর কতক্ষণ বন্ধ থাকা চলবে তা দিয়ে restore-এর উপায় ঠিক হয়। Copy অন্য জায়গায় রাখো ও সুরক্ষিত করো (dump-এ সব data পড়া যায়)। Dump হলো **logical** backup; বড় database-এ **physical** tool আর **binary log** কাজে লাগে।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the SQL block.
+
+   **Expected output:** `USAGE`, `SELECT` on `sql_admin.*`, and `UPDATE` on `students`.
+
+2. Create a database `school` with a `students` table and two rows. Back it up, restore into `school_restored`, and select from it.
+
+   **Expected result:** the same two rows.
+
+3. Sign in as `webapp` and try `DELETE FROM sql_admin.students;`
+
+   **Expected result:** error `1142`.
+
+4. Clean up: `DROP DATABASE sql_admin; DROP DATABASE school; DROP DATABASE school_restored; DROP USER 'webapp'@'localhost';`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Applications connecting as `root` | A limited account per application |
+| Never testing a restore | Restore into a new database regularly |
+| Backup on the same disk only | Keep a copy elsewhere |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which tool exports a MySQL database as SQL?
+   a) `mysqldump`  b) `mysqladmin ping`  c) `ls`  d) `ping`
+2. The symbol `<` in the restore command:
+   a) feeds the file into the program  b) deletes the file  c) compares  d) renames
+3. A backup is proven only when:
+   a) it has been restored successfully  b) the file exists  c) it is large  d) it is new
+4. Which removes a permission?
+   a) `REVOKE`  b) `GRANT`  c) `SHOW`  d) `USE`
+5. `sql_admin.*` means:
+   a) all tables in `sql_admin`  b) all databases  c) one row  d) all users
+6. An application should connect with:
+   a) a limited account  b) `root`  c) no password  d) a shared personal account
+
+## Review questions
+
+**Short**
+
+1. What does `mysqldump` do?
+2. Why restore a backup to a new database?
+
+**Long**
+
+1. Explain permissions with `GRANT` and `REVOKE`.
+2. Design a backup plan for a college database.
+
+## Summary
+
+- Limited accounts, `GRANT` and `REVOKE`.
+- `mysqldump` to back up, `mysql <` to restore, **test** the restore.
+
+## Checklist
+
+<Checklist
+  id="dbms/sql-users-permissions-and-backup"
+  items={[
+    'I can create a limited user',
+    'I have taken a backup and restored it',
+    'I can describe a simple backup plan',
+  ]}
+/>

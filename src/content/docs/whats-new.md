@@ -5,6 +5,14 @@ description: What has been added to the book.
 
 ## 16 December 2026
 
+- New chapter: [SQL: Tables, Data Types and Constraints](/class-book/dbms/sql-tables-and-constraints/)
+- New chapter: [SQL: SELECT, WHERE, ORDER BY and LIMIT](/class-book/dbms/sql-select-where-order-limit/)
+- New chapter: [SQL: JOINs](/class-book/dbms/sql-joins/)
+- New chapter: [SQL: GROUP BY and Aggregate Functions](/class-book/dbms/sql-group-by-and-aggregates/)
+- New chapter: [SQL: Subqueries and Views](/class-book/dbms/sql-subqueries-and-views/)
+- New chapter: [SQL: Indexes and Query Performance](/class-book/dbms/sql-indexes-and-performance/)
+- New chapter: [SQL: Transactions and Isolation Levels](/class-book/dbms/sql-transactions-and-isolation/)
+- New chapter: [SQL: Users, Permissions and Backup](/class-book/dbms/sql-users-permissions-and-backup/)
 - New chapter: [Program Concept, Characteristics and Stages in Program Development](/class-book/it-fundamentals/program-concept-and-development-stages/)
 - New chapter: [Tips for Program Designing and Programming Aids](/class-book/it-fundamentals/program-design-tips-and-programming-aids/)
 - New chapter: [Compiler & Interpreter, Linking and Loading](/class-book/it-fundamentals/compiler-interpreter-linking-and-loading/)
