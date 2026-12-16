@@ -5,6 +5,13 @@ description: What has been added to the book.
 
 ## 16 December 2026
 
+- New chapter: [Functional Dependencies and Decomposition](/class-book/dbms/functional-dependencies-and-decomposition/)
+- New chapter: [Desirable Properties of Decomposition](/class-book/dbms/desirable-properties-of-decomposition/)
+- New chapter: [First Normal Form (1NF) and Second Normal Form (2NF)](/class-book/dbms/first-and-second-normal-form/)
+- New chapter: [Third Normal Form (3NF) and BCNF](/class-book/dbms/third-normal-form-and-bcnf/)
+- New chapter: [RDBMS Terminology and Codd's 12 Rules](/class-book/dbms/rdbms-terminology-and-codds-rules/)
+- New chapter: [Data Mining and Applications; Data Warehouse Architecture](/class-book/dbms/data-mining-and-data-warehouse/)
+- New chapter: [Introduction to Big Data, Revision and Final Assessment](/class-book/dbms/big-data-revision-and-final-assessment/)
 - New chapter: [Entity, Entity Sets, Attributes and Keys](/class-book/dbms/entity-attributes-and-keys/)
 - New chapter: [Relationships, Relationship Types and Roles](/class-book/dbms/relationships-and-roles/)
 - New chapter: [Structural Constraints and Cardinality](/class-book/dbms/structural-constraints-and-cardinality/)

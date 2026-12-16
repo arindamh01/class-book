@@ -1,0 +1,215 @@
+---
+title: "RDBMS Terminology and Codd's 12 Rules"
+description: "The words of relational systems and the rules Codd proposed for calling a system truly relational."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Many products in the 1980s called themselves "relational". **E. F. Codd**, who proposed the model, wrote down a test. It is known as his **12 rules**, although there are **13**, numbered **0 to 12**. He published them in 1985.
+
+## RDBMS terminology
+
+An **RDBMS** (Relational Database Management System) is a DBMS based on the relational model: MySQL, PostgreSQL, Oracle Database, SQL Server and SQLite.
+
+| Theory | RDBMS word |
+|---|---|
+| Relation | Table |
+| Tuple | Row, record |
+| Attribute | Column, field |
+| Domain | Data type and constraints |
+| Degree | Column count |
+| Cardinality | Row count |
+| Schema | Table and database definitions |
+
+<Bn>
+
+**RDBMS** হলো relational model-এর ওপর গড়া DBMS (MySQL, PostgreSQL, Oracle ইত্যাদি)। Codd relational বলে দাবি করার পরীক্ষা হিসেবে **১২টা নিয়ম** দিয়েছিলেন; আসলে **১৩টা**, **০ থেকে ১২** নম্বর।
+
+</Bn>
+
+## The rules
+
+| No. | Name | In plain words |
+|---|---|---|
+| 0 | Foundation | The system must manage data entirely through its relational abilities |
+| 1 | Information | All information is stored as values in tables |
+| 2 | Guaranteed access | Every value can be reached by table name, primary key and column name |
+| 3 | Systematic treatment of nulls | `NULL` means missing or inapplicable, handled consistently |
+| 4 | Dynamic online catalog | The description of the database is itself queryable as tables |
+| 5 | Comprehensive data sublanguage | At least one language covers definition, manipulation, views, integrity, permissions and transactions |
+| 6 | View updating | Every view that can logically be updated must be updatable by the system |
+| 7 | High-level insert, update, delete | Operate on sets of rows, not one row at a time |
+| 8 | Physical data independence | Storage changes do not affect programs |
+| 9 | Logical data independence | Information-preserving table changes do not affect programs |
+| 10 | Integrity independence | Rules are stored in the catalog, not in application code |
+| 11 | Distribution independence | Programs work the same if the data is distributed |
+| 12 | Non-subversion | A low-level interface cannot be used to bypass the rules |
+
+<Bn>
+
+নিয়মগুলো সহজে: সব তথ্য table-এ; প্রতিটা মান table, primary key আর column নাম দিয়ে পাওয়া যায়; `NULL` একইভাবে সামলানো; catalog নিজেও table; একটা পূর্ণ ভাষা; updatable view বদলানো যায়; একসঙ্গে অনেক row-র কাজ; physical ও logical data independence; নিয়ম catalog-এ থাকে; data ছড়ানো থাকলেও program একই; আর নিচের স্তর দিয়ে নিয়ম এড়ানো যায় না।
+
+</Bn>
+
+<Explain>
+
+"Codd's rules are a yardstick for how relational a system really is: data only in tables, a queryable catalog, a complete language, independence from storage and structure, and rules that cannot be bypassed."
+
+</Explain>
+
+**Analogy.** A food safety checklist: a kitchen can be good without meeting every line, but the list tells you exactly where it falls short.
+
+<Bn>
+
+খাদ্য-নিরাপত্তা checklist-এর মতো: সব লাইন না মিললেও রান্নাঘর ভালো হতে পারে, কিন্তু কোথায় কম পড়ছে তা বোঝা যায়। কোনো বাণিজ্যিক DBMS সব নিয়ম পুরোপুরি মানে না বলেই ধরা হয়।
+
+</Bn>
+
+## Checking some rules in MySQL
+
+<Level level="intermediate" />
+
+```sql
+CREATE DATABASE college_codd;
+USE college_codd;
+CREATE TABLE students (roll INT PRIMARY KEY, name VARCHAR(30), phone CHAR(10));
+INSERT INTO students VALUES (1,'Meera',NULL), (2,'Arjun','9000000001');
+
+-- rule 2: guaranteed access
+SELECT name FROM students WHERE roll = 1;
+
+-- rule 3: nulls
+SELECT name FROM students WHERE phone = NULL;
+SELECT name FROM students WHERE phone IS NULL;
+
+-- rule 4: the catalog is queryable
+SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'college_codd';
+
+-- rule 7: one statement changes a set of rows
+UPDATE students SET name = UPPER(name);
+SELECT * FROM students ORDER BY roll;
+```
+
+Output:
+
+```text
++-------+
+| name  |
++-------+
+| Meera |
++-------+
++-------+
+| name  |
++-------+
+| Meera |
++-------+
++------------+
+| TABLE_NAME |
++------------+
+| students   |
++------------+
++------+-------+------------+
+| roll | name  | phone      |
++------+-------+------------+
+|    1 | MEERA | NULL       |
+|    2 | ARJUN | 9000000001 |
++------+-------+------------+
+```
+
+`= NULL` returns **nothing**, because `NULL` means *unknown*, and unknown is not equal to anything. Use `IS NULL`.
+
+<Bn>
+
+`phone = NULL` কিছুই ফেরত দেয় না, কারণ `NULL` মানে **অজানা**, আর অজানা কিছুর সমান নয়। তাই `IS NULL` লেখো।
+
+</Bn>
+
+## How far real systems go
+
+<Level level="advanced" />
+
+No widely used product satisfies every rule completely. View updating (rule 6) is the usual example: [Data Independence](/class-book/dbms/data-independence/) showed MySQL refusing to insert through a join view. Treat the rules as a way to **evaluate** and discuss systems, not as a certificate.
+
+<Bn>
+
+কোনো বহুল ব্যবহৃত system সব নিয়ম পুরোপুরি মানে না। Rule 6 (view updating) তার ভালো উদাহরণ: join view দিয়ে MySQL insert নিতে পারেনি। নিয়মগুলো সার্টিফিকেট নয়, বিচার করার মাপকাঠি।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the block.
+
+   **Expected output:** the `= NULL` query prints nothing; `IS NULL` returns `Meera`; names end in capitals.
+
+2. Run `SELECT COUNT(phone), COUNT(*) FROM students;`
+
+   **Expected result:** `1` and `2`: `COUNT(column)` skips nulls.
+
+3. Name the rule broken if an application, not the database, checks that marks are below 100.
+
+   **Expected result:** rule 10, integrity independence.
+
+4. Clean up: `DROP DATABASE college_codd;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "There are exactly 12 rules" | 13, numbered 0 to 12 |
+| "`NULL` is zero or an empty string" | It means unknown or not applicable |
+| Comparing with `= NULL` | Use `IS NULL` |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Codd's rules are numbered:
+   a) 1 to 12  b) 0 to 12  c) 1 to 13  d) 0 to 11
+2. The rule that the catalog is queryable is:
+   a) rule 4  b) rule 1  c) rule 8  d) rule 12
+3. `NULL` means:
+   a) zero  b) unknown or inapplicable  c) false  d) empty table
+4. Rules stored in the database, not in programs, is:
+   a) integrity independence  b) distribution independence  c) view updating  d) guaranteed access
+5. Which finds missing phone numbers?
+   a) `= NULL`  b) `IS NULL`  c) `== NULL`  d) `NOT 0`
+6. Rule 2 uses table name, column name and:
+   a) primary key  b) password  c) port  d) index name
+7. Non-subversion concerns:
+   a) bypassing rules through low-level access  b) backups  c) fonts  d) sorting
+
+## Review questions
+
+**Short**
+
+1. What is an RDBMS?
+2. What does rule 1 state?
+
+**Long**
+
+1. Explain Codd's rules.
+2. How far does MySQL satisfy them? Give examples.
+
+## Summary
+
+- An **RDBMS** follows the relational model.
+- Codd gave rules **0 to 12** as a yardstick. `NULL` is *unknown*.
+
+## Checklist
+
+<Checklist
+  id="dbms/rdbms-terminology-and-codds-rules"
+  items={[
+    'I can use RDBMS terms correctly',
+    'I can list Codd’s rules in my own words',
+    'I can explain how NULL behaves',
+    'I can give an example of a rule MySQL does not fully meet',
+  ]}
+/>
