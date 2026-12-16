@@ -52,7 +52,7 @@ flowchart TD
     S --> AS[Application software]
 ```
 
-The two trees below show each branch with real examples.
+Below, each branch is shown with real examples, and then the whole tree in one picture.
 
 **System software, with examples**
 
@@ -103,9 +103,52 @@ flowchart LR
     AS3 --> AS31(["Windows Media Player"])
 ```
 
+**The whole tree in one picture**
+
+```mermaid
+flowchart LR
+    S[Software] --> SS[System software]
+    SS --> SS0[Operating system]
+    SS0 --> SS00(["Windows"])
+    SS0 --> SS01(["Linux"])
+    SS0 --> SS02(["macOS"])
+    SS0 --> SS03(["Android"])
+    SS --> SS1[Device driver]
+    SS1 --> SS10(["Printer driver"])
+    SS1 --> SS11(["Graphics driver"])
+    SS1 --> SS12(["Sound driver"])
+    SS1 --> SS13(["Wi-Fi driver"])
+    SS --> SS2[Language translator]
+    SS2 --> SS20(["Compiler: GCC"])
+    SS2 --> SS21(["Interpreter: CPython"])
+    SS2 --> SS22(["Assembler: NASM"])
+    SS --> SS3[Utility program]
+    SS3 --> SS30(["Antivirus"])
+    SS3 --> SS31(["Backup tool"])
+    SS3 --> SS32(["Disk cleanup"])
+    SS3 --> SS33(["File compression: 7-Zip"])
+    S[Software] --> AS[Application software]
+    AS --> AS0[Word processor]
+    AS0 --> AS00(["MS Word"])
+    AS0 --> AS01(["LibreOffice Writer"])
+    AS0 --> AS02(["Google Docs"])
+    AS --> AS1[Spreadsheet]
+    AS1 --> AS10(["MS Excel"])
+    AS1 --> AS11(["LibreOffice Calc"])
+    AS1 --> AS12(["Google Sheets"])
+    AS --> AS2[Web browser]
+    AS2 --> AS20(["Chrome"])
+    AS2 --> AS21(["Firefox"])
+    AS2 --> AS22(["Safari"])
+    AS2 --> AS23(["Edge"])
+    AS --> AS3[Media player]
+    AS3 --> AS30(["VLC"])
+    AS3 --> AS31(["Windows Media Player"])
+```
+
 <Bn>
 
-প্রথম ছবিতে software-এর দুই ভাগ। পরের দুটো গাছে প্রতিটা ভাগের নিচে ধরন, আর ধরনের নিচে আসল উদাহরণ। যেমন **Operating system**: Windows, Linux; **Device driver**: printer driver, graphics driver। বাঁ থেকে ডানে পড়ো।
+প্রথম ছবিতে software-এর দুই ভাগ। পরের দুটো গাছে প্রতিটা ভাগের নিচে ধরন, আর ধরনের নিচে আসল উদাহরণ; শেষেরটায় পুরো গাছ একসাথে। যেমন **Operating system**: Windows, Linux; **Device driver**: printer driver, graphics driver। বাঁ থেকে ডানে পড়ো।
 
 </Bn>
 
