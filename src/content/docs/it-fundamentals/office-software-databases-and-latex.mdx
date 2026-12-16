@@ -1,0 +1,232 @@
+---
+title: "Databases, Word Processor, Spreadsheet, Presentation and LaTeX"
+description: "The everyday application software: databases, word processors, spreadsheets, presentations, and an introduction to LaTeX."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A college keeps marks in a spreadsheet, writes notices in a word processor, and shows them on slides. When the data grows to thousands of students, the spreadsheet starts to fail. Which tool for which job?
+
+## Database
+
+A **database** is an organised collection of related data, managed by a **DBMS** such as MySQL or PostgreSQL. It enforces rules, handles many users together and answers questions written in **SQL**. See [Introduction to DBMS](/class-book/dbms/introduction-to-dbms/).
+
+<Bn>
+
+**Database** সম্পর্কিত data-র সাজানো সংগ্রহ; **DBMS** চালায়; **SQL**-এ প্রশ্ন করা যায়।
+
+</Bn>
+
+## Word processor
+
+A **word processor** (Microsoft Word, LibreOffice Writer, Google Docs) creates and formats text documents. Important features: **styles** (headings applied consistently), tables, **mail merge** (one letter, many names), spell check, track changes, and export to PDF.
+
+<Bn>
+
+**Word processor**-এ document বানানো। **Style** দিয়ে heading এক রকম রাখা, **mail merge** এক চিঠি অনেক নামে, **track changes**।
+
+</Bn>
+
+## Spreadsheet
+
+A **spreadsheet** (Excel, LibreOffice Calc, Google Sheets) is a grid of **cells** named by column letter and row number, such as `B3`. A **formula** starts with `=`, for example `=SUM(B2:B11)`. A **relative** reference (`B2`) changes when copied; an **absolute** one (`$B$2`) does not. Charts and pivot tables summarise data.
+
+<Bn>
+
+**Spreadsheet** cell-এর জাল (`B3`)। Formula `=` দিয়ে শুরু। **Relative** (`B2`) copy করলে বদলায়; **absolute** (`$B$2`) বদলায় না।
+
+</Bn>
+
+## Presentation
+
+A **presentation** program (PowerPoint, Impress, Google Slides) builds slides. Good slides carry one idea each, few words, readable text and clear contrast.
+
+<Bn>
+
+**Presentation**-এ প্রতি slide-এ একটা ভাবনা, অল্প শব্দ, পড়ার মতো বড় অক্ষর।
+
+</Bn>
+
+<Explain>
+
+"I use a word processor for documents, a spreadsheet for calculations on small tables, a presentation tool for talking points, and a database when data is large, shared and must obey rules."
+
+</Explain>
+
+**Analogy.** Spreadsheet: a notebook with a calculator. Database: a library with a librarian who checks every entry.
+
+<Bn>
+
+উপমা: spreadsheet = calculator-ওয়ালা খাতা; database = librarian-সহ গ্রন্থাগার।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    N{What do you need?} -->|Text| W[Word processor]
+    N -->|Calculate a small table| S[Spreadsheet]
+    N -->|Explain to an audience| P[Presentation]
+    N -->|Large shared data| D[Database]
+    N -->|Maths-heavy document| L[LaTeX]
+```
+
+## Introduction to LaTeX
+
+<Level level="intermediate" />
+
+**LaTeX** is a document preparation system. You write plain text with commands, and a program typesets it. It is strong at mathematics, cross-references and long documents, and is widely used for research papers and theses. It was created by Leslie Lamport on top of Donald Knuth's **TeX**.
+
+```latex title="note.tex"
+\documentclass{article}
+\begin{document}
+\section{Average}
+The average of $n$ marks is
+\[ \bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i \]
+\end{document}
+```
+
+- `\documentclass{article}` chooses the kind of document.
+- `\begin{document}` and `\end{document}` enclose the content.
+- `\section{...}` makes a numbered heading.
+- `$...$` is maths inside a line; `\[...\]` is maths on its own line.
+- `\frac{a}{b}` is a fraction, `\sum` the summation sign, `\bar{x}` x with a bar.
+
+Compile with `pdflatex note.tex` to get `note.pdf` (LaTeX must be installed; an online editor such as Overleaf also works). This sample was not compiled while preparing the page, so no output is shown.
+
+<Bn>
+
+**LaTeX**-এ সাধারণ text-এ command লিখলে program সাজিয়ে দেয়; গণিত ও বড় document-এ শক্তিশালী। `$...$` লাইনের ভেতরের গণিত, `\[...\]` আলাদা লাইনে। `pdflatex note.tex` দিয়ে PDF (এই sample compile করে দেখা হয়নি)।
+
+</Bn>
+
+## Choosing well
+
+<Level level="advanced" />
+
+- Spreadsheets silently change data: long IDs lose digits (only about 15 digits are kept), and text like `MAR1` can become a date. Import such columns as **text**.
+- A spreadsheet has no real constraints, transactions or safe concurrent editing by rules; move to a database when these matter.
+- **Open formats** (ODF, PDF/A) protect documents against being locked to one program.
+- **WYSIWYG** (what you see is what you get) editors show layout directly; LaTeX separates **content** from **appearance**, which keeps long documents consistent.
+- A spreadsheet cell beginning with `=` in imported data can execute a formula (**CSV injection**), so untrusted exports need care.
+
+<Bn>
+
+Spreadsheet চুপচাপ data বদলায়: লম্বা ID-র অঙ্ক হারায় (প্রায় ১৫ digit), `MAR1` তারিখ হয়ে যায়; text হিসেবে import করো। Rule, transaction লাগলে database। **Open format** (ODF, PDF/A)। অচেনা CSV-তে `=` formula হিসেবে চলতে পারে।
+
+</Bn>
+
+## Code
+
+The database idea in a few lines, using SQLite from Python. Run `python3 t.py`.
+
+```python title="t.py"
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE books (title TEXT, price INTEGER)")
+db.executemany("INSERT INTO books VALUES (?, ?)", [("Networks", 450), ("C Basics", 300), ("Linux", 500)])
+for row in db.execute("SELECT title, price FROM books WHERE price > ? ORDER BY price", (350,)):
+    print(row)
+print(db.execute("SELECT SUM(price) FROM books").fetchone()[0])
+```
+
+```text
+('Networks', 450)
+('Linux', 500)
+1250
+```
+
+`":memory:"` keeps the database in RAM. `?` is a placeholder filled safely with a value.
+
+<Bn>
+
+`:memory:` RAM-এ database; `?` নিরাপদে মান বসানোর জায়গা। `SUM` spreadsheet-এর `=SUM` এর মতোই ধারণা।
+
+</Bn>
+
+## Lab
+
+1. In a spreadsheet, put 450, 300, 500 in `B2:B4` and `=SUM(B2:B4)` in `B5`.
+
+   **Expected output:** `1250`
+
+2. In `C2` write `=B2*$D$1`, put `0.1` in `D1`, and copy `C2` down to `C4`.
+
+   **Expected output:** `45`, `30`, `50`.
+
+3. In `t.py` change `350` to `400`.
+
+   **Expected output:** the same two rows, then `1250`.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Using a spreadsheet as a shared database | Use a DBMS |
+| Formatting headings by hand | Use styles |
+| Forgetting `$` for a fixed cell | Use absolute reference |
+| Slides full of paragraphs | One idea per slide |
+
+## In an interview
+
+:::tip[How to say it]
+"I pick the tool by the job: calculation, document, presentation or managed data. The moment rules, scale and many users matter, I move to a database."
+
+Likely follow-ups: spreadsheet versus database, relative versus absolute references, why LaTeX for papers.
+:::
+
+<Bn>
+
+"কখন database-এ যাব" প্রশ্নে rules, scale, অনেক user, তিনটা কারণ বলো।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `$A$1` is:
+   a) relative  b) absolute  c) text  d) an error
+2. Mail merge is a feature of:
+   a) word processors  b) operating systems  c) compilers  d) routers
+3. LaTeX was created by:
+   a) Leslie Lamport  b) Tim Berners-Lee  c) Ada Lovelace  d) Linus Torvalds
+4. A DBMS is queried using:
+   a) SQL  b) HTML  c) POST  d) DPI
+5. A formula in a spreadsheet starts with:
+   a) #  b) =  c) @  d) %
+
+## Review questions
+
+**Short**
+
+1. What is a database?
+2. What is a cell reference?
+3. What is LaTeX used for?
+
+**Long**
+
+1. Explain features of a word processor, spreadsheet and presentation tool.
+2. Compare a spreadsheet and a database.
+3. Explain how a LaTeX document is structured.
+
+## Summary
+
+- Word processor: documents. Spreadsheet: calculations. Presentation: slides. Database: managed data.
+- Relative and absolute references.
+- LaTeX separates content from layout and excels at maths.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/office-software-databases-and-latex"
+  items={[
+    'I can choose the right tool for a task',
+    'I can use relative and absolute references',
+    'I can read a small LaTeX document',
+    'I can say why a database beats a spreadsheet for shared data',
+  ]}
+/>

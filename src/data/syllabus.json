@@ -12,19 +12,24 @@
             "slug": "it-fundamentals/introduction-to-software"
           },
           {
-            "title": "Files, Folders and Types of Operating Systems"
+            "title": "Files, Folders and Types of Operating Systems",
+            "slug": "it-fundamentals/files-folders-and-operating-system-types"
           },
           {
-            "title": "Booting, POST, Windows and Linux Desktop"
+            "title": "Booting, POST, Windows and Linux Desktop",
+            "slug": "it-fundamentals/booting-post-and-desktops"
           },
           {
-            "title": "Programming Languages, Compiler and Interpreter"
+            "title": "Programming Languages, Compiler and Interpreter",
+            "slug": "it-fundamentals/programming-languages-compiler-and-interpreter"
           },
           {
-            "title": "Databases, Word Processor, Spreadsheet, Presentation and LaTeX"
+            "title": "Databases, Word Processor, Spreadsheet, Presentation and LaTeX",
+            "slug": "it-fundamentals/office-software-databases-and-latex"
           },
           {
-            "title": "Utilities, Computer Viruses & Protection, Free Software and Open Source"
+            "title": "Utilities, Computer Viruses & Protection, Free Software and Open Source",
+            "slug": "it-fundamentals/utilities-viruses-and-open-source"
           }
         ]
       },

@@ -1,0 +1,240 @@
+---
+title: "Programming Languages, Compiler and Interpreter"
+description: "Machine, assembly and high-level languages, and how compilers, interpreters and virtual machines turn source code into action."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+The processor understands only numbers. You write `total = price * qty`. Who translates, and when?
+
+## Levels of language
+
+| Level | Looks like | Notes |
+|---|---|---|
+| **Machine language** | Binary instructions | Runs directly; specific to a processor |
+| **Assembly language** | `ADD R1, R2` style mnemonics | Translated by an **assembler** |
+| **High-level language** | C, Java, Python, JavaScript | Readable, portable |
+
+<Bn>
+
+**Machine language**: binary, সরাসরি চলে। **Assembly**: ছোট শব্দে নির্দেশ, **assembler** অনুবাদ করে। **High-level**: মানুষের পড়ার মতো, বহনযোগ্য।
+
+</Bn>
+
+## Compiler and interpreter
+
+A **compiler** translates the whole source program into another form (often machine code) before it runs. An **interpreter** reads the program and carries it out directly, piece by piece, without producing a separate machine-code file for you.
+
+| | Compiler | Interpreter |
+|---|---|---|
+| When it translates | Before running | While running |
+| Errors | Many reported before running | Met when execution reaches them (syntax errors are often checked first) |
+| Speed of running | Usually fast | Usually slower |
+| Typical use | C, C++, Rust | Shell scripts, early BASIC |
+
+These describe **implementations**, not languages. Many languages use a mix.
+
+<Bn>
+
+**Compiler** চালানোর আগে পুরোটা অনুবাদ করে; **interpreter** চালাতে চালাতে। এগুলো language-এর নয়, **implementation**-এর বৈশিষ্ট্য; অনেক ক্ষেত্রে দুটো মিশ্রিত।
+
+</Bn>
+
+<Explain>
+
+"A compiler translates the whole program before running; an interpreter executes it as it reads. Most modern systems mix both, for example by compiling to bytecode and then running or further compiling it."
+
+</Explain>
+
+**Analogy.** A translated book (compiler) versus a live interpreter beside a speaker.
+
+<Bn>
+
+উপমা: অনুবাদ করা বই (compiler) বনাম পাশে দাঁড়ানো দোভাষী (interpreter)।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    S[Source code] --> C[Compiler] --> M[Machine code] --> R1[Run]
+    S --> I[Interpreter] --> R2[Run]
+    S --> B[Bytecode] --> V[Virtual machine / JIT] --> R3[Run]
+```
+
+## Bytecode, virtual machines and JIT
+
+<Level level="intermediate" />
+
+**Python** (CPython) first compiles source to **bytecode**, then a **virtual machine** runs it. **Java** compiles to bytecode that the **JVM** runs, so the same class files work on many machines. A **JIT** (just-in-time) compiler turns frequently used parts into machine code while the program runs, which the JVM and JavaScript engines do.
+
+Languages also differ in **typing** (static: types checked before running; dynamic: at run time) and in **paradigm** (procedural, object-oriented, functional).
+
+<Bn>
+
+CPython আগে **bytecode** বানায়, তারপর **virtual machine** চালায়; Java-র bytecode **JVM**-এ। **JIT** চলার সময় বেশি ব্যবহৃত অংশকে machine code বানায়। **Static** বনাম **dynamic typing**; procedural, OOP, functional।
+
+</Bn>
+
+## Compiler stages
+
+<Level level="advanced" />
+
+1. **Lexical analysis:** characters into tokens.
+2. **Syntax analysis (parsing):** tokens into a **syntax tree**, checked against the grammar.
+3. **Semantic analysis:** types, declared names.
+4. **Intermediate representation** and **optimisation**.
+5. **Code generation** for the target processor.
+
+Then linking and loading (a later chapter) turn object files into a running program.
+
+A **transpiler** translates between source languages (TypeScript to JavaScript). A compiler written in its own language is **self-hosting**; the first version is built with another compiler (**bootstrapping**).
+
+<Bn>
+
+Compiler-এর ধাপ: **lexical** (token), **parsing** (syntax tree), **semantic** (type, নাম), **intermediate** ও optimisation, **code generation**। **Transpiler** এক source ভাষা থেকে আরেকটায়। নিজের ভাষায় লেখা compiler **self-hosting**।
+
+</Bn>
+
+## Code
+
+The same task in C (compiled) and Python (interpreted bytecode).
+
+```c title="sum.c"
+#include <stdio.h>
+int main(void){int s=0;for(int i=1;i<=10;i++)s+=i;printf("%d\n",s);return 0;}
+```
+
+```python title="sum.py"
+s = 0
+for i in range(1, 11):
+    s += i
+print(s)
+```
+
+```bash
+gcc sum.c -o sum
+./sum
+python3 sum.py
+```
+
+```text
+55
+55
+```
+
+`gcc` is the C compiler; `-o sum` names the **output** file. `./sum` runs the program in the current folder. These were run with the compiler that ships with macOS under the name `gcc` and Python 3.14.
+
+To see Python's bytecode:
+
+```bash
+python3 -c "import dis; dis.dis('a + b * 2')"
+```
+
+```text
+  0           RESUME                   0
+
+  1           LOAD_NAME                0 (a)
+              LOAD_NAME                1 (b)
+              LOAD_SMALL_INT           2
+              BINARY_OP                5 (*)
+              BINARY_OP                0 (+)
+              RETURN_VALUE
+```
+
+`-c` means run the **command** given as text. `dis` means disassemble. The multiplication comes before the addition: the precedence was settled at compile time. Other Python versions print different instruction names.
+
+<Bn>
+
+`gcc -o sum`: `-o` = output নাম। `python3 -c`: `-c` = দেওয়া text চালাও। Bytecode-এ দেখো গুণ আগে, যোগ পরে।
+
+</Bn>
+
+## Lab
+
+1. Change the loop limit to 100 in both programs.
+
+   **Expected output:** `5050` from both.
+
+2. Remove the semicolon after `int s=0` in `sum.c` and compile.
+
+   **Expected result:** a compile error and no new program.
+
+3. In `sum.py`, add `print(undefined_name)` as the last line and run.
+
+   **Expected result:** `55` is printed first, then a `NameError`.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Python is only interpreted" | It compiles to bytecode first |
+| "A compiled language cannot be interpreted" | Implementation choice |
+| "Compiler finds all errors" | Logic errors remain |
+| Confusing assembler with compiler | Assembler translates assembly only |
+
+## In an interview
+
+:::tip[How to say it]
+"Compiled or interpreted is a property of the implementation. CPython compiles to bytecode and interprets it; the JVM and JavaScript engines add JIT compilation."
+
+Likely follow-ups: compiler phases, static versus dynamic typing, what JIT gains and costs.
+:::
+
+<Bn>
+
+"ভাষা compiled" না বলে "implementation কীভাবে চালায়" বলো।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which translates assembly to machine code?
+   a) compiler  b) assembler  c) browser  d) loader
+2. JVM runs:
+   a) Java bytecode  b) assembly only  c) HTML  d) SQL
+3. The first compiler phase is:
+   a) code generation  b) lexical analysis  c) linking  d) optimisation
+4. In `gcc a.c -o app`, `-o` means:
+   a) optimise  b) output file name  c) open  d) object only
+5. A transpiler converts:
+   a) source to source  b) binary to sound  c) disk to RAM  d) user to group
+
+## Review questions
+
+**Short**
+
+1. What is a high-level language?
+2. What is bytecode?
+3. What is JIT compilation?
+
+**Long**
+
+1. Compare compiler and interpreter.
+2. Explain the levels of programming language.
+3. Describe the phases of a compiler.
+
+## Summary
+
+- Machine, assembly, high-level languages.
+- Compilers translate ahead; interpreters execute directly; many mix both.
+- Bytecode, virtual machines and JIT.
+- Phases: lexing, parsing, semantics, optimisation, code generation.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/programming-languages-compiler-and-interpreter"
+  items={[
+    'I can explain the three levels of language',
+    'I can compare compiler and interpreter',
+    'I can explain bytecode and JIT',
+    'I can list the phases of a compiler',
+    'I can compile and run a C program',
+  ]}
+/>

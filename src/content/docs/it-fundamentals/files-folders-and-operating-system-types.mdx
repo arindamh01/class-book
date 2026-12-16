@@ -1,0 +1,217 @@
+---
+title: "Files, Folders and Types of Operating Systems"
+description: "How files and folders organise data, permissions, and the kinds of operating system: single-user, multitasking, time-sharing, multi-user and real-time."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Forty students save a file called `assignment.txt` on the same college server, and none overwrites another. How does the system keep them apart?
+
+## Files and folders
+
+A **file** is a named collection of data kept on storage. A **folder** (directory) holds files and other folders, forming a **tree**. A **path** names a location: `college/notes/day1.txt` means the file `day1.txt` inside `notes` inside `college`. A path from the top (`/` on Linux, `C:\` on Windows) is **absolute**; one from the current folder is **relative**. The **extension** (`.txt`, `.jpg`) hints at the type.
+
+<Bn>
+
+**File** হলো নাম-দেওয়া data; **folder/directory** file ও folder রাখে, গাছের মতো। **Path** ঠিকানা: মূল থেকে শুরু হলে **absolute**, এখনকার folder থেকে হলে **relative**। **Extension** ধরন বোঝাতে সাহায্য করে।
+
+</Bn>
+
+## Operating system
+
+An **operating system** manages the hardware and lets programs run. It handles processes, memory, files, devices and security.
+
+<Bn>
+
+**Operating system** hardware চালায় ও program চলতে দেয়: process, memory, file, device, security সামলায়।
+
+</Bn>
+
+## Types of operating system
+
+| Type | Meaning | Example |
+|---|---|---|
+| **Single-user, single-task** | One person, one program at a time | MS-DOS |
+| **Single-user, multitasking** | One person, many programs | Windows or macOS on a personal laptop |
+| **Multi-user** | Many users use one system, each with an account | Linux server, Unix |
+| **Time-sharing** | CPU time is split into short slices among users or programs so each feels served | Classic Unix |
+| **Batch** | Jobs are collected and run without interaction | Early mainframes, overnight runs |
+| **Real-time** | Must respond within a fixed deadline | Airbag controller, industrial control |
+| **Distributed** | Several machines appear as one system | Research and cluster systems |
+
+<Bn>
+
+**Single-task**: একবারে একটা program। **Multitasking**: একজন, অনেক program। **Multi-user**: অনেক account। **Time-sharing**: CPU-র সময় ছোট ভাগে। **Batch**: একগুচ্ছ কাজ নিজে নিজে। **Real-time**: নির্দিষ্ট সময়ের মধ্যে সাড়া বাধ্যতামূলক। **Distributed**: অনেক machine এক system।
+
+</Bn>
+
+<Explain>
+
+"Files are organised in a tree of folders. An operating system can be single or multi-user, and single or multitasking. Time-sharing means giving each job a small slice of CPU time, so quickly that everyone feels served."
+
+</Explain>
+
+**Analogy.** A chess master playing twenty boards, moving from one to the next. Each player feels attended to.
+
+<Bn>
+
+উপমা: এক দাবাড়ু একসঙ্গে বিশটা board-এ পালা করে চাল দিচ্ছে।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    U[Users and programs] --> OS[Operating system] --> H[CPU, memory, disk, devices]
+```
+
+## Permissions
+
+<Level level="intermediate" />
+
+In a multi-user system every file has an **owner**, a **group** and **permissions**: **r** (read), **w** (write), **x** (execute) for owner, group and others. In the number form r = 4, w = 2, x = 1, added for each of the three. So `640` means owner read and write, group read, others nothing.
+
+<Bn>
+
+Multi-user system-এ প্রতি file-এর **owner**, **group**, **permission**: **r**=4, **w**=2, **x**=1, তিন দলের জন্য যোগ করা। `640` = owner পড়া-লেখা, group পড়া, অন্যরা কিছু না।
+
+</Bn>
+
+## Processes, scheduling and file systems
+
+<Level level="advanced" />
+
+- A **process** is a running program with its own memory; a **thread** is a path of execution inside it.
+- The **scheduler** decides which thread runs next. **Preemptive** scheduling lets the OS take the CPU back using a timer interrupt; **cooperative** waits for the program to give it up, so one bad program can freeze everything.
+- A **context switch** saves one thread's state and loads another's; it has a cost.
+- A **file system** (NTFS, ext4, APFS, FAT32, exFAT) records names, locations and permissions. FAT32 cannot hold a file of 4 GiB or more. **Journaling** file systems log changes so they recover after a power cut.
+- On Unix, a file's details are kept in an **inode**; the name is a separate entry pointing to it, so one file can have several names (hard links).
+
+<Bn>
+
+**Process** চলন্ত program; **thread** তার ভেতরের ধারা। **Scheduler** কে চলবে ঠিক করে; **preemptive**-এ OS timer দিয়ে CPU ফেরত নেয়। **Context switch**-এর খরচ আছে। **File system** (NTFS, ext4, FAT32...) নাম, স্থান, অনুমতি রাখে; FAT32-এ 4 GiB বা বড় file রাখা যায় না। **Journaling** বিদ্যুৎ গেলে সারতে সাহায্য করে। **Inode**-এ file-এর তথ্য, নাম আলাদা।
+
+</Bn>
+
+## Code
+
+Run in an Ubuntu 26.04 terminal.
+
+```bash
+cd /tmp
+mkdir -p college/notes
+echo "hello" > college/notes/day1.txt
+ls -R college
+ls -l college/notes/day1.txt | awk '{print $1, $5, $NF}'
+chmod 640 college/notes/day1.txt
+ls -l college/notes/day1.txt | awk '{print $1, $5, $NF}'
+```
+
+```text
+college:
+notes
+
+college/notes:
+day1.txt
+-rw-r--r-- 6 college/notes/day1.txt
+-rw-r----- 6 college/notes/day1.txt
+```
+
+- `cd /tmp` changes to the temporary folder. `mkdir -p`: **make directory**; `-p` means create **parents** as needed.
+- `>` sends the output into a file, replacing it.
+- `ls -R` lists **recursively** (folders inside folders). `ls -l` is the **long** listing with permissions.
+- `awk '{print $1, $5, $NF}'` prints only the 1st field (permissions), 5th (size in bytes) and last (name), leaving out owner and date.
+- `chmod` is **change mode** (permissions).
+
+<Bn>
+
+`-p` = parents, `-R` = recursive, `-l` = long। `chmod` = permission বদল। `>` output file-এ লেখে (আগেরটা মুছে)।
+
+</Bn>
+
+## Lab
+
+1. Run the commands above.
+
+   **Expected result:** the output shown (6 bytes is "hello" plus a newline).
+
+2. Run `chmod 600 college/notes/day1.txt` and list again.
+
+   **Expected output starts with:** `-rw-------`
+
+3. On Windows, open a folder's **Properties, Security** tab and find who may write.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Multitasking means multi-user" | One user can multitask; multi-user means separate accounts |
+| "Real-time means very fast" | It means meeting deadlines |
+| Using `chmod 777` to fix an error | It lets everyone write; give only what is needed |
+| "The extension decides the content" | It is only a hint |
+
+## In an interview
+
+:::tip[How to say it]
+"I classify operating systems by users and tasks. Time-sharing works by slicing CPU time with preemptive scheduling. Permissions separate users on shared systems."
+
+Likely follow-ups: process versus thread, what a context switch costs, real-time versus time-sharing, what `755` means.
+:::
+
+<Bn>
+
+Process বনাম thread আর permission সংখ্যা প্রায়ই জিজ্ঞেস করে।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. MS-DOS is mainly:
+   a) multi-user  b) single-user single-task  c) distributed  d) real-time
+2. In permissions, w has the value:
+   a) 1  b) 2  c) 4  d) 7
+3. A path starting at `/` is:
+   a) relative  b) absolute  c) hidden  d) temporary
+4. An airbag controller needs:
+   a) a batch system  b) a real-time system  c) a time-sharing system  d) no software
+5. Which file system cannot hold a 5 GiB file?
+   a) NTFS  b) ext4  c) FAT32  d) APFS
+
+## Review questions
+
+**Short**
+
+1. What is a file and a folder?
+2. What is time-sharing?
+3. What does `chmod` do?
+
+**Long**
+
+1. Explain the types of operating system with examples.
+2. Explain files, folders and paths.
+3. Explain preemptive scheduling and context switching.
+
+## Summary
+
+- Files in a folder tree; absolute and relative paths.
+- OS types: single/multi-user, multitasking, time-sharing, batch, real-time, distributed.
+- Permissions: owner, group, others; r, w, x.
+- Scheduling and file systems are core OS jobs.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/files-folders-and-operating-system-types"
+  items={[
+    'I can explain files, folders and paths',
+    'I can compare the types of operating system',
+    'I can read a permission number such as 640',
+    'I can explain process, thread and scheduling',
+    'I know what a file system does',
+  ]}
+/>

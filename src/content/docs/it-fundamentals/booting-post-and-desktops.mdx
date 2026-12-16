@@ -1,0 +1,227 @@
+---
+title: "Booting, POST, Windows and Linux Desktop"
+description: "What happens between pressing the power button and seeing the desktop, and how to manage a Windows or Linux desktop."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You press the power button. The RAM is empty and the operating system is on the disk. Which program loads the first program?
+
+## Booting and POST
+
+**Booting** is the process of starting a computer and loading the operating system. A **cold boot** starts from power off; a **warm boot** restarts without cutting power.
+
+**POST** (Power-On Self-Test) is the firmware's quick check of essential hardware such as CPU, memory and keyboard, before anything is loaded. Failures may be reported by beep codes, lights or messages; their meaning depends on the maker.
+
+<Bn>
+
+**Booting**: computer চালু করে OS load করা। **Cold boot** বন্ধ অবস্থা থেকে, **warm boot** restart। **POST**: firmware-এর হার্ডওয়্যার পরীক্ষা; ভুল হলে beep বা বার্তা, মানে নির্মাতাভেদে আলাদা।
+
+</Bn>
+
+## The boot sequence
+
+1. Power on; the CPU starts executing **firmware** from a chip (**UEFI**, or older **BIOS**).
+2. POST runs.
+3. Firmware finds a boot device.
+4. It loads a **boot loader** (for example GRUB, or Windows Boot Manager).
+5. The boot loader loads the **kernel**, the core of the OS.
+6. The kernel starts drivers and the first process (on many Linux systems, `systemd`).
+7. Services start and a **login** screen or desktop appears.
+
+The word comes from "bootstrapping": pulling yourself up by your own boot straps.
+
+<Bn>
+
+ক্রম: power → **UEFI/BIOS** → POST → boot device → **boot loader** → **kernel** → driver ও প্রথম process (**systemd**) → login। "Boot" এসেছে bootstrap থেকে।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    P[Power on] --> F[Firmware: UEFI or BIOS] --> T[POST] --> L[Boot loader] --> K[Kernel] --> S[Services] --> D[Login / desktop]
+```
+
+<Explain>
+
+"On power-on the firmware tests the hardware, which is POST, then loads a boot loader, which loads the kernel, which starts services and the login screen."
+
+</Explain>
+
+**Analogy.** Opening a shop: check the lights and locks, open the shutter, the manager arrives, then staff take their places.
+
+<Bn>
+
+উপমা: দোকান খোলা: আলো-তালা পরীক্ষা, shutter, manager, তারপর কর্মীরা।
+
+</Bn>
+
+## Windows desktop management
+
+| Task | How |
+|---|---|
+| Find and open programs | Start menu, search |
+| Manage files | File Explorer |
+| Switch windows | `Alt + Tab`; snap with `Windows + arrow keys` |
+| See what is running | Task Manager, `Ctrl + Shift + Esc` |
+| Change settings | Settings, `Windows + I` |
+| Lock the screen | `Windows + L` |
+
+<Bn>
+
+Windows-এ Start menu, File Explorer, `Alt+Tab`, Task Manager (`Ctrl+Shift+Esc`), Settings (`Windows+I`), lock (`Windows+L`)।
+
+</Bn>
+
+## Linux desktop management
+
+Linux separates the kernel from the desktop. A **desktop environment** such as **GNOME**, **KDE Plasma** or **Xfce** gives windows, panels and a file manager; you may choose one. Typical tools: a file manager, a software centre or package manager, system settings, a system monitor and a terminal. Exact shortcuts differ by environment.
+
+<Bn>
+
+Linux-এ kernel আর desktop আলাদা। **GNOME**, **KDE Plasma**, **Xfce** বেছে নেওয়া যায়। File manager, software centre, settings, system monitor, terminal; shortcut পরিবেশভেদে আলাদা।
+
+</Bn>
+
+## BIOS, UEFI, partitions and Secure Boot
+
+<Level level="intermediate" />
+
+Legacy **BIOS** boots from the first sector of a disk, the **MBR**, which also holds an old partition table limited to disks of about 2 TB with 512-byte sectors. **UEFI** reads boot programs as files from a special **EFI system partition** and uses the **GPT** partition table. **Secure Boot** lets the firmware run only signed boot software, which blocks some boot-time malware.
+
+<Bn>
+
+পুরনো **BIOS** disk-এর প্রথম sector (**MBR**) থেকে boot করে; MBR প্রায় 2 TB-তে সীমিত। **UEFI** **EFI system partition** থেকে file পড়ে, **GPT** table। **Secure Boot** শুধু signed software চালায়।
+
+</Bn>
+
+## Troubleshooting a boot
+
+<Level level="advanced" />
+
+Work out how far it got:
+
+| Symptom | Likely area |
+|---|---|
+| No lights, no fan | Power supply or cable |
+| Beeps, no picture | RAM, graphics or other hardware (POST) |
+| "No boot device" | Disk, boot order, boot loader |
+| Kernel messages then stop | Driver or file system problem |
+| Login loops | User profile or desktop service |
+
+On Linux, `systemd-analyze` shows how long boot took and `journalctl -b` shows the messages of the current boot. These need a system booted with systemd, so they do not work in a plain container.
+
+<Bn>
+
+কতদূর গিয়ে থামছে দেখো: power, POST, boot loader, kernel, login। `systemd-analyze` boot সময় দেখায়, `journalctl -b` এই boot-এর log (`-b` = boot)। Container-এ চলে না।
+
+</Bn>
+
+## Code
+
+Inside a container nothing "boots": it shares the host's kernel. You can still see process 1. Run in Ubuntu 26.04.
+
+```bash
+ps -p 1 -o pid,comm
+ls /boot
+```
+
+```text
+  PID COMMAND
+    1 bash
+```
+
+- `ps` shows processes. `-p 1` picks the **process** with ID 1. `-o pid,comm` chooses the **output** columns.
+- `ls /boot` prints nothing: the container has no kernel of its own. On a real Linux installation `/boot` holds kernel files.
+
+<Bn>
+
+Container host-এর kernel ভাগ করে, নিজে boot হয় না, তাই process 1 হলো `bash` আর `/boot` খালি।
+
+</Bn>
+
+## Lab
+
+1. On a Linux machine or VM run `ps -p 1 -o comm`.
+
+   **Expected result:** `systemd` on most current distributions (`bash` inside a container).
+
+2. On Windows open Task Manager and the **Startup apps** tab. Note two programs that start at login.
+
+3. Write the seven boot steps from memory.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "The OS runs POST" | Firmware runs POST before the OS loads |
+| "BIOS and UEFI are the same" | UEFI is the newer standard |
+| "The kernel is the desktop" | The kernel is the core; the desktop is separate |
+| Disabling Secure Boot for any error | Understand the cause first |
+
+## In an interview
+
+:::tip[How to say it]
+"Firmware, POST, boot loader, kernel, init system, login. When a machine fails to start, I find the last stage that worked."
+
+Likely follow-ups: cold versus warm boot, MBR versus GPT, what Secure Boot protects against.
+:::
+
+<Bn>
+
+সমস্যা সমাধানের ভাষায় বলো: "শেষ কোন ধাপ পর্যন্ত ঠিক ছিল"।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. POST happens:
+   a) after login  b) before the OS loads  c) only on shutdown  d) inside a browser
+2. GRUB is a:
+   a) desktop  b) boot loader  c) virus  d) file system
+3. Task Manager opens with:
+   a) Ctrl+Shift+Esc  b) Ctrl+P  c) Alt+F1 only  d) Shift+Delete
+4. Which is a Linux desktop environment?
+   a) NTFS  b) GNOME  c) UEFI  d) GPT
+5. A warm boot is:
+   a) start from power off  b) restart without cutting power  c) a heated room  d) reinstalling
+
+## Review questions
+
+**Short**
+
+1. What is booting?
+2. What is POST?
+3. What is a kernel?
+
+**Long**
+
+1. Describe the booting process step by step.
+2. Compare BIOS with UEFI.
+3. Compare desktop management in Windows and Linux.
+
+## Summary
+
+- Boot: firmware, POST, boot loader, kernel, services, login.
+- Cold and warm boot.
+- BIOS/MBR older; UEFI/GPT with Secure Boot newer.
+- Windows has one desktop; Linux offers several.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/booting-post-and-desktops"
+  items={[
+    'I can explain booting and POST',
+    'I can list the boot stages',
+    'I can compare BIOS and UEFI',
+    'I can use basic Windows desktop shortcuts',
+    'I can name Linux desktop environments',
+  ]}
+/>

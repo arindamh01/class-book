@@ -1,0 +1,231 @@
+---
+title: "Utilities, Computer Viruses & Protection, Free Software and Open Source"
+description: "Utility programs, the kinds of malware and how to defend against them, and what free and open source software really mean."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A message says your parcel is held: click here to pay a small fee. One click later, someone else has your card. No "virus" may be involved at all. What are we defending against?
+
+## Utility software
+
+A **utility** maintains or helps the system: backup, compression (zip, gzip), disk cleanup, antivirus, file search, task monitor, partition manager.
+
+<Bn>
+
+**Utility** system দেখাশোনার program: backup, compression, disk cleanup, antivirus, search।
+
+</Bn>
+
+## Malware
+
+**Malware** is any software made to harm or act without consent.
+
+| Type | Behaviour |
+|---|---|
+| **Virus** | Attaches to a file or program and spreads when it runs |
+| **Worm** | Spreads by itself over networks |
+| **Trojan** | Pretends to be useful, hides harm |
+| **Ransomware** | Encrypts files and demands payment |
+| **Spyware / keylogger** | Secretly collects information |
+| **Adware** | Pushes unwanted advertising |
+| **Rootkit** | Hides itself deep in the system |
+
+**Phishing** is not software: it is tricking a person into giving secrets or installing something.
+
+<Bn>
+
+**Virus** file-এ লেগে ছড়ায়, **worm** নিজে network-এ, **trojan** ভালো সেজে, **ransomware** file lock করে টাকা চায়, **spyware** গোপনে তথ্য, **rootkit** গভীরে লুকায়। **Phishing** মানুষকে ঠকানো।
+
+</Bn>
+
+## Protection
+
+- Keep the OS and apps **updated**.
+- Use strong, different passwords with a **password manager**, and **multi-factor authentication**.
+- Keep **backups**, at least one offline or versioned.
+- Install only from trusted sources; be suspicious of urgent links and attachments.
+- Use antivirus and a **firewall**; work without administrator rights when possible.
+
+In India, cyber fraud can be reported on **cybercrime.gov.in** or the helpline **1930**; report quickly.
+
+<Bn>
+
+Update, আলাদা শক্ত password ও **MFA**, offline **backup**, বিশ্বস্ত উৎস, **firewall**, কম অধিকারে কাজ। ভারতে cyber fraud হলে দ্রুত **1930** বা **cybercrime.gov.in**।
+
+</Bn>
+
+<Explain>
+
+"A virus needs a host file, a worm spreads by itself and a trojan disguises itself. Most attacks start by fooling a person, so updates, multi-factor authentication and backups matter as much as antivirus."
+
+</Explain>
+
+**Analogy.** Home safety: locks (firewall), a watchman (antivirus), not opening the door to strangers (care with links), and keeping copies of documents elsewhere (backup).
+
+<Bn>
+
+উপমা: তালা, পাহারাদার, অচেনাকে দরজা না খোলা, কাগজের copy অন্যত্র।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    A[Phishing mail] --> B[User opens attachment] --> C[Malware runs] --> D[Data stolen or encrypted]
+    E[MFA, updates, care, backup] -.block or recover.-> B
+```
+
+## Free software and open source
+
+<Level level="intermediate" />
+
+**Free software** is about freedom, not price. The Free Software Foundation names four freedoms: to **run** the program for any purpose (0), **study and change** it (1), **share** copies (2), and **share modified** versions (3). **Open source** is defined by the Open Source Initiative's criteria; it stresses the practical benefits of open development. Most programs meet both. **Freeware** costs nothing but may not give the source.
+
+| Licence | Kind | Main condition |
+|---|---|---|
+| **GPL** | Copyleft | Distributed changed versions must stay under the GPL |
+| **MIT, BSD, Apache 2.0** | Permissive | Keep the notice; may be used in closed products. Apache also grants patent rights |
+
+Examples: Linux, Firefox, LibreOffice, MySQL Community Edition.
+
+<Bn>
+
+**Free software** মানে স্বাধীনতা, বিনা পয়সা নয়: চালানো, পড়া-বদলানো, ভাগ করা, বদলানো version ভাগ করা। **Open source** OSI-র মানদণ্ড। **Freeware** বিনামূল্যে, source না-ও দিতে পারে। **GPL** copyleft; **MIT/BSD/Apache** permissive।
+
+</Bn>
+
+## How antivirus detects, and supply-chain risk
+
+<Level level="advanced" />
+
+- **Signature** detection matches known patterns (fast, misses new ones). **Heuristic** and **behaviour-based** detection watches what a program does. A **sandbox** runs a suspect in isolation.
+- A **zero-day** is a flaw attacked before a fix exists.
+- **Supply-chain attacks** poison a trusted update or library; the 2024 backdoor found in the XZ Utils compression library is an example, caught before wide release.
+- **Least privilege** and **defence in depth** limit damage when one layer fails.
+- A **hash** (SHA-256) lets you check that a file has not changed.
+
+<Bn>
+
+**Signature** চেনা নকশা খোঁজে; **behaviour** কী করছে দেখে; **sandbox** আলাদা ঘরে চালায়। **Zero-day**: fix-এর আগে আক্রমণ। **Supply-chain**: বিশ্বস্ত library বিষাক্ত করা (XZ Utils, ২০২৪)। **Least privilege**, স্তরে স্তরে রক্ষা। **Hash** file বদলেছে কিনা দেখায়।
+
+</Bn>
+
+## Code
+
+Two utilities, run in Ubuntu 26.04.
+
+```bash
+cd /tmp
+printf 'aaaaaaaaaa%.0s' {1..1000} > big.txt
+wc -c big.txt
+gzip -k big.txt
+wc -c big.txt.gz
+sha256sum big.txt | cut -c1-16
+echo x >> big.txt
+sha256sum big.txt | cut -c1-16
+```
+
+```text
+10000 big.txt
+54 big.txt.gz
+27dd1f61b867b6a0
+1fa71a13cc9a9448
+```
+
+- The `printf` line writes the letter a 10,000 times. `wc -c` counts **characters** (bytes).
+- `gzip -k` compresses; `-k` means **keep** the original. Repetitive data shrinks enormously.
+- `sha256sum` prints a fingerprint; `cut -c1-16` keeps **characters** 1 to 16. `>>` **appends**. One tiny change gives a totally different hash.
+
+<Bn>
+
+`-c` দুই command-এ আলাদা মানে: `wc -c` byte গোনে, `cut -c` অক্ষরের জায়গা বাছে। `-k` = keep। একটা অক্ষর বাড়তেই hash পুরো বদলে গেল।
+
+</Bn>
+
+## Lab
+
+1. Run the commands.
+
+   **Expected result:** the output shown.
+
+2. Replace the text with random data: `head -c 10000 /dev/urandom > r.bin; gzip -k r.bin; wc -c r.bin.gz` (`head -c` takes that many bytes).
+
+   **Expected result:** about 10,000 bytes or slightly more: random data does not compress.
+
+3. Check which of your important accounts has multi-factor authentication turned on.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "All malware is a virus" | Virus is one type |
+| "Free software means no price" | It means freedom; price is separate |
+| "Antivirus is enough" | Updates, MFA, backups and care too |
+| Paying a ransom as the plan | Keep restorable backups; paying guarantees nothing |
+
+## In an interview
+
+:::tip[How to say it]
+"I separate the threat types, then describe layered defence: patching, MFA, least privilege, backups and user awareness. For licences I say copyleft versus permissive."
+
+Likely follow-ups: virus versus worm, what a zero-day is, GPL versus MIT.
+:::
+
+<Bn>
+
+"স্তরে স্তরে রক্ষা" কথাটা আর copyleft বনাম permissive পরিষ্কার বলো।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which spreads on its own over a network?
+   a) virus  b) worm  c) trojan  d) adware
+2. Ransomware:
+   a) speeds up disks  b) encrypts files for payment  c) is a utility  d) is a licence
+3. Which licence is copyleft?
+   a) MIT  b) BSD  c) GPL  d) Apache
+4. Freedom 1 in free software is about:
+   a) running  b) studying and changing  c) selling hardware  d) advertising
+5. A zero-day is:
+   a) a free trial  b) a flaw exploited before a fix exists  c) a backup type  d) a zip file
+
+## Review questions
+
+**Short**
+
+1. What is a utility program?
+2. What is phishing?
+3. Differentiate freeware and free software.
+
+**Long**
+
+1. Describe the types of malware.
+2. Explain measures to protect a computer.
+3. Explain free and open source software and their licences.
+
+## Summary
+
+- Utilities maintain the system.
+- Malware: virus, worm, trojan, ransomware, spyware, rootkit; phishing targets people.
+- Defence in depth.
+- Free software: four freedoms; licences: copyleft and permissive.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/utilities-viruses-and-open-source"
+  items={[
+    'I can name common utilities',
+    'I can distinguish virus, worm and trojan',
+    'I can list layers of protection',
+    'I can explain the four freedoms',
+    'I can compare GPL and MIT',
+  ]}
+/>

@@ -13,13 +13,17 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Application software | Software that helps a user do a specific task | user-এর নির্দিষ্ট কাজ করার software |
 | Argument | The thing a command works on, such as a file or folder name | command যার ওপর কাজ করে, যেমন file-এর নাম |
 | ASCII | A 7-bit code that gives numbers to English characters | ইংরেজি অক্ষরের ৭ bit-এর code |
+| Assembler | A program that translates assembly language into machine code | assembly থেকে machine code |
 | Binary | A number system with only 0 and 1 | 0 আর 1-এর সংখ্যা পদ্ধতি |
 | Bit | One binary digit | একটা binary ঘর |
+| Booting | Starting a computer and loading the operating system | computer চালু করে OS load |
 | Bottom-up approach | Design that builds and tests small parts first, then combines them | ছোট অংশ আগে বানিয়ে জুড়ে বড় করার design |
 | Byte | A group of 8 bits | ৮ bit-এর দল |
+| Bytecode | An intermediate code run by a virtual machine | virtual machine-এর মাঝামাঝি code |
 | Cache | Small, fast memory that keeps recently used data near the CPU | CPU-র কাছের ছোট দ্রুত memory |
 | Call stack | The list of functions currently running | এখন চলা function-গুলোর তালিকা |
 | CHECK constraint | A condition every row must satisfy | প্রতিটা row-কে যে শর্ত মানতে হয় |
+| Compiler | Translates a whole program before it runs | চালানোর আগে পুরো অনুবাদ |
 | Connector | A small circle that joins separate parts of a flowchart | flowchart-এর দুই অংশ জোড়ার ছোট বৃত্ত |
 | CPU | Central processing unit: carries out instructions | নির্দেশ চালানোর অংশ |
 | Data abstraction | Hiding storage details and showing only what is needed | খুঁটিনাটি লুকিয়ে দরকারি অংশ দেখানো |
@@ -54,12 +58,14 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Index | A storage structure that helps find rows quickly | দ্রুত row খোঁজার কাঠামো |
 | Instance | The data in a database at a particular moment | কোনো মুহূর্তের data |
 | Integrity | Keeping data correct according to declared rules | নিয়ম মেনে data সঠিক রাখা |
+| Interpreter | Executes a program while reading it | পড়তে পড়তে চালায় |
 | Junction table | A table that links two tables in a many-to-many relationship | many-to-many জোড়ার মাঝের table |
 | Kernel | The core of an OS; manages CPU, memory (মেমরি), files and devices | OS-এর মূল অংশ |
 | Latency | The delay before something starts | শুরু হওয়ার আগের দেরি |
 | Least privilege | Give each user only the permissions the job needs | কাজের জন্য যতটুকু দরকার ততটুকু অনুমতি |
 | LTS | Long Term Support: a version that receives fixes for a long time | দীর্ঘদিন support পাওয়া version |
 | Mainframe | A large, very reliable computer for huge numbers of transactions | বিপুল transaction-এর বড় computer |
+| Malware | Software made to harm or act without consent | ক্ষতিকর software |
 | Mapping | The translation of requests between two schema levels | দুই স্তরের মধ্যে অনুবাদ |
 | Metadata | Data that describes data, such as table and column names | data সম্পর্কে data |
 | MICR | Reading characters printed in magnetic ink | magnetic কালির অক্ষর পড়া |
@@ -77,10 +83,13 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Pixel | The smallest dot of a digital picture | ছবির সবচেয়ে ছোট বিন্দু |
 | Placeholder | A ? in a prepared statement, filled safely with a value | statement-এর ?, যেখানে মান নিরাপদে বসে |
 | Port | A numbered door on a computer where a server listens | যে নম্বরের দরজায় server অপেক্ষা করে |
+| POST | Power-On Self-Test run by firmware | চালুর সময় hardware পরীক্ষা |
 | Primary key | The column that uniquely identifies each row | প্রতিটা row আলাদা করে চেনার column |
+| Process | A running program | চলন্ত program |
 | Program counter | The register that holds the address of the next instruction | পরের নির্দেশের address রাখে |
 | Pseudo code | An informal, language-neutral, English-like description of an algorithm | algorithm-কে সহজ English বাক্যে লেখা |
 | RAID | Combining several disks for speed or safety | অনেক disk একসাথে |
+| Ransomware | Malware that locks files and demands money | file আটকে টাকা চাওয়া |
 | Redundancy | The same data stored in more than one place | একই data অনেক জায়গায় থাকা |
 | Register | Tiny, very fast storage inside the CPU | CPU-র ভেতরের খুব দ্রুত ছোট memory |
 | Return value | The result a function gives back to its caller | function যে ফল ফেরত দেয় |
@@ -103,11 +112,13 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | TCL | Transaction Control Language: commit and rollback | transaction নিয়ন্ত্রণের SQL |
 | Terminator | The oval symbol that marks the Start or End of a flowchart | flowchart-এর শুরু বা শেষের oval চিহ্ন |
 | Three-schema architecture | External, conceptual and internal schemas joined by mappings | external, conceptual, internal স্তর |
+| Time-sharing | Sharing CPU time in short slices | CPU-র সময় ছোট ভাগে |
 | Top-down approach | Design that starts with the whole problem and breaks it into smaller steps | পুরো সমস্যা থেকে শুরু করে ছোট ধাপে ভাঙার design |
 | Trace table | A table of variable values after each step, made by running an algorithm by hand | হাতে চালিয়ে প্রতিটা ধাপের পরে variable-এর মান লেখার table |
 | Transaction | A group of operations saved completely or not at all | কয়েকটা কাজ, হয় সব নয়তো কিছুই না |
 | Unicode | A standard that numbers the characters of almost all scripts | প্রায় সব লিপির অক্ষরের সংখ্যা |
 | Unstructured programming | A program written as one long block, with copied code and sometimes jumps | একটা লম্বা block-এ লেখা program, copy-paste করা code সহ |
+| Utility | A program that helps maintain the system | system দেখাশোনার program |
 | View | A saved query used like a table; it stores no copy of the rows | সংরক্ষিত query যা table-এর মতো ব্যবহার হয় |
 | Volatile | Losing its contents when power is off | বিদ্যুৎ গেলে হারায় |
 | Write-ahead logging | Writing the log before the data pages so committed work survives | data page-এর আগে log লেখা |

@@ -5,6 +5,11 @@ description: What has been added to the book.
 
 ## 16 December 2026
 
+- New chapter: [Files, Folders and Types of Operating Systems](/class-book/it-fundamentals/files-folders-and-operating-system-types/)
+- New chapter: [Booting, POST, Windows and Linux Desktop](/class-book/it-fundamentals/booting-post-and-desktops/)
+- New chapter: [Programming Languages, Compiler and Interpreter](/class-book/it-fundamentals/programming-languages-compiler-and-interpreter/)
+- New chapter: [Databases, Word Processor, Spreadsheet, Presentation and LaTeX](/class-book/it-fundamentals/office-software-databases-and-latex/)
+- New chapter: [Utilities, Computer Viruses & Protection, Free Software and Open Source](/class-book/it-fundamentals/utilities-viruses-and-open-source/)
 - New chapter: [CPU and Memory](/class-book/it-fundamentals/cpu-and-memory/)
 - New chapter: [RAM Types, ROM Types and Flash Memory](/class-book/it-fundamentals/ram-rom-and-flash-memory/)
 - New chapter: [Auxiliary Storage: Magnetic and Optical Devices](/class-book/it-fundamentals/magnetic-and-optical-storage/)
