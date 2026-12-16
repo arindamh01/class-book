@@ -1,0 +1,201 @@
+---
+title: "Documentation"
+description: "Why programs need documentation, the kinds for users and developers, and how to write it well and keep it true."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You open code you wrote six months ago and cannot tell why one line is there. Who was supposed to explain it?
+
+## Documentation
+
+**Documentation** is the written explanation of software: what it does, how to use it, and how it is built.
+
+| Kind | Reader | Examples |
+|---|---|---|
+| **User** documentation | People who use it | Manual, help pages, tutorial |
+| **Technical / system** | Developers and maintainers | Design notes, API reference, diagrams |
+| **Internal** | Code readers | Comments, names |
+| **Operational** | People who run it | Install guide, runbook |
+
+<Bn>
+
+**Documentation** software-এর লিখিত ব্যাখ্যা: কী করে, কীভাবে ব্যবহার, কীভাবে তৈরি। **User**, **technical**, **internal** (comment), **operational**।
+
+</Bn>
+
+## Why it matters
+
+It saves time for the next person (often you), reduces repeated questions, keeps knowledge when people leave, and helps testing and maintenance.
+
+<Bn>
+
+পরের মানুষের (প্রায়ই তোমারই) সময় বাঁচে, প্রশ্ন কমে, জ্ঞান থেকে যায়।
+
+</Bn>
+
+<Explain>
+
+"Documentation explains a system to its users and maintainers. I comment the reasons, not the obvious, and keep docs next to the code so they are updated together."
+
+</Explain>
+
+**Analogy.** A map and road signs: you can drive without them, but newcomers will get lost.
+
+<Bn>
+
+উপমা: মানচিত্র ও পথনির্দেশ ছাড়া চলা যায়, নতুন লোক হারায়।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    D[Documentation] --> U[User guide]
+    D --> T[Technical: design and API]
+    D --> I[Comments and names]
+    D --> O[Install and runbook]
+```
+
+## Writing well
+
+<Level level="intermediate" />
+
+- Know the reader. Start with the task they want to do.
+- Show a working **example** and its expected output.
+- Comment **why** a choice was made; let code show **what**.
+- A **README** states purpose, install, run and licence.
+- Say what is not supported.
+
+<Bn>
+
+পাঠক কে জানো; কাজ দিয়ে শুরু; **উদাহরণ** দাও; comment-এ **কেন**; **README**-তে উদ্দেশ্য, install, চালানো, licence; সীমাও লেখো।
+
+</Bn>
+
+## Keeping it true
+
+<Level level="advanced" />
+
+- Wrong documentation is worse than none; review it with the code change.
+- **Docs as code:** store docs in version control, build and check links automatically.
+- **Generated** API references come from doc comments or an **OpenAPI** description.
+- **ADRs** (architecture decision records) note a decision, its context and consequences.
+- Test examples in docs, so they cannot silently rot.
+
+<Bn>
+
+ভুল doc না থাকার চেয়েও খারাপ। **Docs as code**; comment থেকে API reference; **ADR** সিদ্ধান্ত ও কারণ; doc-এর উদাহরণ test করো।
+
+</Bn>
+
+## Code
+
+A **doc comment** in JavaScript (JSDoc). Editors show it when you hover over the function. Run `node doc.js`.
+
+```js title="doc.js"
+/**
+ * Returns the average of a list of marks.
+ * @param {number[]} marks - marks out of 100; must not be empty
+ * @returns {number} the average
+ */
+function average(marks) {
+  return marks.reduce((a, b) => a + b, 0) / marks.length;
+}
+console.log(average([80, 70, 90]));
+```
+
+```text
+80
+```
+
+`@param` describes an input and `@returns` the result. `{number[]}` means a list of numbers.
+
+<Bn>
+
+`/** ... */` হলো doc comment; `@param` input, `@returns` ফল। Editor hover করলে দেখায়।
+
+</Bn>
+
+## Lab
+
+1. Hover over `average` in an editor such as VS Code.
+
+   **Expected result:** the description and parameters appear.
+
+2. Write a five-line README for `doc.js`: what it does and how to run it.
+
+3. Ask a classmate to follow your README without help, and fix what confused them.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `i++ // add one to i` | Explain the reason, or nothing |
+| Writing docs only at the end | Write as you go |
+| Outdated screenshots and commands | Update with the change |
+| Assuming the reader knows your setup | State requirements |
+
+## In an interview
+
+:::tip[How to say it]
+"I write for a specific reader, include examples, record why decisions were made, and keep documentation in the repository so it changes with the code."
+
+Likely follow-ups: user versus technical documentation, what a good README has.
+:::
+
+<Bn>
+
+পাঠক, উদাহরণ, কারণ, আপডেট, এই চার কথা।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A user manual is mainly for:
+   a) end users  b) the compiler  c) the linker  d) the router
+2. A README usually:
+   a) introduces a project  b) encrypts it  c) runs tests only  d) is a virus
+3. The best comments explain:
+   a) why  b) obvious syntax  c) the file size  d) colours
+4. JSDoc `@param` documents:
+   a) an input  b) a licence  c) a port  d) a server
+5. ADR records:
+   a) a design decision  b) a disk error  c) an IP address  d) a password
+
+## Review questions
+
+**Short**
+
+1. What is documentation?
+2. Name two kinds.
+3. What is a doc comment?
+
+**Long**
+
+1. Explain the types of documentation and their readers.
+2. Why is documentation important in maintenance?
+3. How do you keep documentation accurate?
+
+## Summary
+
+- User, technical, internal and operational documentation.
+- Write for a reader, with examples and reasons.
+- Keep it with the code and update it together.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/documentation"
+  items={[
+    'I can name the kinds of documentation',
+    'I can write a short README',
+    'I can write a doc comment',
+    'I comment why, not what',
+  ]}
+/>

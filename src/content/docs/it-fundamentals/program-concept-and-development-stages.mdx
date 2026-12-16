@@ -1,0 +1,219 @@
+---
+title: "Program Concept, Characteristics and Stages in Program Development"
+description: "What a program is, what makes a good one, and the steps from a problem to working, maintained software."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A friend asks you to "make something that finds the class average". You open the editor at once. An hour later you learn that absent students should be skipped. What should have happened first?
+
+## Program
+
+A **program** is an ordered set of instructions, written in a programming language, that a computer carries out to solve a problem. Its shape is usually **input → process → output**.
+
+<Bn>
+
+**Program** হলো সমস্যা সমাধানের ক্রমানুসারে লেখা নির্দেশ, programming language-এ। ছাঁচ: **input → process → output**।
+
+</Bn>
+
+## Characteristics of a good program
+
+| Characteristic | Question it answers |
+|---|---|
+| **Correct** | Does it give the right result for all valid input? |
+| **Robust** | Does it handle bad input without crashing? |
+| **Readable** | Can another person follow it? |
+| **Maintainable** | Can it be changed safely? |
+| **Efficient** | Does it use reasonable time and memory? |
+| **Portable** | Does it run on other systems with little change? |
+| **Secure** | Can it resist misuse? |
+| **Usable** | Can its users work with it easily? |
+
+<Bn>
+
+ভালো program: **correct**, **robust** (ভুল input-এ না ভাঙা), **readable**, **maintainable**, **efficient**, **portable**, **secure**, **usable**।
+
+</Bn>
+
+## Stages of development
+
+1. **Problem definition and analysis:** inputs, outputs, rules, limits.
+2. **Design:** algorithm, [flowchart](/class-book/it-fundamentals/flowcharts/) or [pseudo code](/class-book/it-fundamentals/algorithms-and-pseudo-code/), module structure.
+3. **Coding:** write it in a chosen language.
+4. **Compiling or running:** fix syntax errors.
+5. **Testing and debugging:** find and remove defects.
+6. **Documentation:** explain it for users and developers.
+7. **Deployment and maintenance:** release, fix, adapt, improve.
+
+<Bn>
+
+ধাপ: সমস্যা বিশ্লেষণ → design → coding → compile/run → test ও debug → documentation → deploy ও maintenance।
+
+</Bn>
+
+<Explain>
+
+"I first pin down inputs, outputs and rules, then design, then code, test and document. Most software spends more of its life in maintenance than in first writing."
+
+</Explain>
+
+**Analogy.** Building a house: requirements, drawing, construction, inspection, and years of repairs.
+
+<Bn>
+
+উপমা: বাড়ি: চাহিদা, নকশা, নির্মাণ, পরিদর্শন, বছরের পর বছর মেরামত।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    A[Analyse] --> B[Design] --> C[Code] --> D[Test and debug] --> E[Document] --> F[Deploy and maintain]
+    D -->|defect| C
+    F -->|change request| A
+```
+
+## Development models
+
+<Level level="intermediate" />
+
+- **Waterfall:** stages in order; suits stable requirements.
+- **Iterative and incremental:** build in small working slices.
+- **Agile** (Scrum, Kanban): short cycles, frequent feedback.
+- **V-model:** each design stage has a matching test stage.
+
+<Bn>
+
+**Waterfall** পরপর; **iterative** ছোট ছোট চালু অংশে; **Agile** ছোট cycle ও feedback; **V-model**-এ প্রতি design ধাপের জোড়া test।
+
+</Bn>
+
+## Requirements and cost of late defects
+
+<Level level="advanced" />
+
+- **Functional** requirements say what the system does; **non-functional** ones say how well (speed, security, availability).
+- A vague requirement ("fast") becomes testable only with a number ("95% of pages load within 2 seconds").
+- Fixing a misunderstanding early is usually far cheaper than after release.
+- **Technical debt** is the future cost of shortcuts taken now.
+- A program's correctness can in limited cases be argued by **invariants**; in general, no tool can decide whether any program always halts (the **halting problem**).
+
+<Bn>
+
+**Functional** কী করবে; **non-functional** কতটা ভালো। "দ্রুত" নয়, সংখ্যায় বলো। দেরিতে ভুল ধরা দামি। **Technical debt**: আজকের shortcut-এর ভবিষ্যৎ দাম। **Invariant**; আর **halting problem**: সব program থামবে কিনা কোনো tool বলতে পারে না।
+
+</Bn>
+
+## Code
+
+Analysis says: if there are no marks, say so; else print the average. Run `node avg.js`.
+
+```js title="avg.js"
+const marks = [40, 90, 50];
+function average(list) {
+  let total = 0;
+  for (const m of list) total += m;
+  return total / list.length;
+}
+if (marks.length === 0) console.log("No marks");
+else console.log("Average:", average(marks));
+```
+
+```text
+Average: 60
+```
+
+The empty-list check came from analysis, not from luck.
+
+<Bn>
+
+খালি তালিকার শর্ত বিশ্লেষণ থেকেই আসে।
+
+</Bn>
+
+## Lab
+
+1. Set `marks` to `[]` and run.
+
+   **Expected output:** `No marks`
+
+2. Remove the `if` and run with `[]`.
+
+   **Expected output:** `Average: NaN`
+
+3. Write the analysis (input, process, output, rules) for "find the highest mark".
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Coding before understanding | Analyse first |
+| Testing only the easy case | Include empty, extreme and wrong input |
+| "Done when it runs once" | Test, document, maintain |
+| Vague requirements | Make them measurable |
+
+## In an interview
+
+:::tip[How to say it]
+"Analyse, design, code, test, document, maintain, iterating as feedback arrives. I would name one question I ask before writing code."
+
+Likely follow-ups: waterfall versus agile, functional versus non-functional, how you handle changing requirements.
+:::
+
+<Bn>
+
+একটা বাস্তব প্রশ্ন বলো যা code-এর আগে করো (যেমন "অনুপস্থিত হলে?")।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. The first stage is:
+   a) coding  b) analysis  c) documentation  d) deployment
+2. A robust program:
+   a) is short  b) handles bad input gracefully  c) uses no memory  d) has no users
+3. Waterfall is:
+   a) sequential  b) random  c) a language  d) a test
+4. "Loads within 2 seconds" is a requirement that is:
+   a) functional  b) non-functional  c) syntax  d) linking
+5. Changing software after release is:
+   a) booting  b) maintenance  c) compiling  d) rendering
+
+## Review questions
+
+**Short**
+
+1. What is a program?
+2. List four characteristics of a good program.
+3. What is maintenance?
+
+**Long**
+
+1. Explain the stages of program development.
+2. Compare waterfall with agile development.
+3. Explain the characteristics of a good program with examples.
+
+## Summary
+
+- A program solves a problem through ordered instructions.
+- Good programs are correct, robust, readable, maintainable, efficient.
+- Stages: analyse, design, code, test, document, maintain.
+- Models: waterfall, iterative, agile, V.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/program-concept-and-development-stages"
+  items={[
+    'I can define a program',
+    'I can list characteristics of a good program',
+    'I can explain the development stages',
+    'I can compare two development models',
+  ]}
+/>

@@ -26,9 +26,11 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Call stack | The list of functions currently running | এখন চলা function-গুলোর তালিকা |
 | CERT-In | India's national computer emergency response team | ভারতের cyber incident সামলানোর দল |
 | CHECK constraint | A condition every row must satisfy | প্রতিটা row-কে যে শর্ত মানতে হয় |
+| Cohesion | How strongly the parts of a module belong together | module-এর অংশগুলোর একতা |
 | Compiler | Translates a whole program before it runs | চালানোর আগে পুরো অনুবাদ |
 | Connector | A small circle that joins separate parts of a flowchart | flowchart-এর দুই অংশ জোড়ার ছোট বৃত্ত |
 | Copyright | The right over original expression such as text, art or code | প্রকাশিত সৃষ্টির ওপর অধিকার |
+| Coupling | How much modules depend on each other | module-গুলোর পারস্পরিক নির্ভরতা |
 | CPU | Central processing unit: carries out instructions | নির্দেশ চালানোর অংশ |
 | Data abstraction | Hiding storage details and showing only what is needed | খুঁটিনাটি লুকিয়ে দরকারি অংশ দেখানো |
 | Data independence | Changing one schema level without changing the level above | এক স্তর বদলালেও ওপরের স্তর না বদলানো |
@@ -40,7 +42,9 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | DCL | Data Control Language: permissions | অনুমতির SQL |
 | DDL | Data Definition Language: defines structure | গঠন সংজ্ঞার SQL |
 | DDR | Double data rate memory: two transfers per clock cycle | প্রতি cycle-এ দুই transfer |
+| Debugging | Finding and fixing the cause of a defect | ভুলের কারণ বের করে সারানো |
 | Decision | A diamond symbol that asks a question with two or more outcomes | হ্যাঁ/না প্রশ্নের diamond চিহ্ন |
+| Decision table | A table of all condition combinations and their actions | শর্তের সব সমাবেশ ও কাজের table |
 | Device driver | Software that lets the OS control a device | OS-কে device চালাতে শেখায় |
 | Distribution (distro) | A complete OS built around the Linux kernel | Linux kernel দিয়ে বানানো পুরো OS |
 | DML | Data Manipulation Language: works on rows | row নিয়ে কাজের SQL |
@@ -76,6 +80,9 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | LAN | A network in a small area | ছোট এলাকার network |
 | Latency | The delay before something starts | শুরু হওয়ার আগের দেরি |
 | Least privilege | Give each user only the permissions the job needs | কাজের জন্য যতটুকু দরকার ততটুকু অনুমতি |
+| Linker | Combines object files and libraries and resolves symbols | object file জোড়ে |
+| Loader | Part of the OS that puts a program into memory to run | program memory-তে আনে |
+| Logical error | A program runs but gives a wrong result | চলে কিন্তু ফল ভুল |
 | LTS | Long Term Support: a version that receives fixes for a long time | দীর্ঘদিন support পাওয়া version |
 | Mainframe | A large, very reliable computer for huge numbers of transactions | বিপুল transaction-এর বড় computer |
 | Malware | Software made to harm or act without consent | ক্ষতিকর software |
@@ -126,11 +133,13 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | sudo | Runs one command with administrator rights | একটা command administrator-এর ক্ষমতায় চালায় |
 | Supercomputer | A very large machine for heavy calculation | ভারী হিসাবের বিশাল computer |
 | Switch | A device that connects devices within a LAN | LAN-এর ভেতরে জোড়ে |
+| Syntax error | Code that breaks the grammar of the language | ভাষার নিয়ম ভাঙা |
 | System call | A program's request to the kernel | kernel-কে program-এর অনুরোধ |
 | System catalog | Where the DBMS keeps its metadata | যেখানে DBMS metadata রাখে |
 | Task (macrotask) | An ordinary queued callback such as a timer | সাধারণ callback, যেমন timer |
 | TCL | Transaction Control Language: commit and rollback | transaction নিয়ন্ত্রণের SQL |
 | Terminator | The oval symbol that marks the Start or End of a flowchart | flowchart-এর শুরু বা শেষের oval চিহ্ন |
+| Testing | Checking behaviour against expectations to find defects | প্রত্যাশা মিলিয়ে ভুল খোঁজা |
 | Three-schema architecture | External, conceptual and internal schemas joined by mappings | external, conceptual, internal স্তর |
 | Time-sharing | Sharing CPU time in short slices | CPU-র সময় ছোট ভাগে |
 | Top-down approach | Design that starts with the whole problem and breaks it into smaller steps | পুরো সমস্যা থেকে শুরু করে ছোট ধাপে ভাঙার design |

@@ -62,10 +62,12 @@
         "title": "Programming Concepts & Techniques",
         "topics": [
           {
-            "title": "Program Concept, Characteristics and Stages in Program Development"
+            "title": "Program Concept, Characteristics and Stages in Program Development",
+            "slug": "it-fundamentals/program-concept-and-development-stages"
           },
           {
-            "title": "Tips for Program Designing and Programming Aids"
+            "title": "Tips for Program Designing and Programming Aids",
+            "slug": "it-fundamentals/program-design-tips-and-programming-aids"
           },
           {
             "title": "Algorithms and Pseudo Code",
@@ -76,7 +78,8 @@
             "slug": "it-fundamentals/flowcharts"
           },
           {
-            "title": "Compiler & Interpreter, Linking and Loading"
+            "title": "Compiler & Interpreter, Linking and Loading",
+            "slug": "it-fundamentals/compiler-interpreter-linking-and-loading"
           },
           {
             "title": "Top-down & Bottom-up Approach",
@@ -87,13 +90,16 @@
             "slug": "it-fundamentals/unstructured-and-modular-programming"
           },
           {
-            "title": "Cohesion and Coupling"
+            "title": "Cohesion and Coupling",
+            "slug": "it-fundamentals/cohesion-and-coupling"
           },
           {
-            "title": "Syntax & Logical Errors, Testing and Debugging"
+            "title": "Syntax & Logical Errors, Testing and Debugging",
+            "slug": "it-fundamentals/errors-testing-and-debugging"
           },
           {
-            "title": "Documentation"
+            "title": "Documentation",
+            "slug": "it-fundamentals/documentation"
           }
         ]
       },

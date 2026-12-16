@@ -1,0 +1,205 @@
+---
+title: "Tips for Program Designing and Programming Aids"
+description: "Practical design habits, and the aids that help: algorithms, flowcharts, pseudo code, decision tables, editors, debuggers and version control."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Two students solve the same problem. One has twenty lines anyone can read. The other has a hundred lines that work today and nobody dares touch. What did the first do differently?
+
+## Design tips
+
+- Understand the problem and write examples first.
+- **Divide** into small functions, each with one job.
+- Use clear names: `totalMarks`, not `t`.
+- Keep it simple; do not build for imagined needs.
+- Do not repeat yourself.
+- Handle invalid input and edge cases.
+- Comment **why**, not what the code plainly says.
+
+<Bn>
+
+সমস্যা বোঝো, উদাহরণ লেখো; ছোট function-এ ভাগ করো; পরিষ্কার নাম; সহজ রাখো; repeat কোরো না; ভুল input সামলাও; comment-এ **কেন** লেখো।
+
+</Bn>
+
+## Programming aids
+
+| Aid | Use |
+|---|---|
+| **Algorithm** | Exact steps in words |
+| **[Flowchart](/class-book/it-fundamentals/flowcharts/)** | Picture of control flow |
+| **[Pseudo code](/class-book/it-fundamentals/algorithms-and-pseudo-code/)** | Code-like plan without syntax worries |
+| **Decision table** | All combinations of conditions and actions |
+| **IDE / editor** | Highlighting, completion, navigation |
+| **Debugger** | Step through and inspect values |
+| **Linter and formatter** | Catch likely mistakes, keep a consistent style |
+| **Version control (Git)** | History, undo, team work |
+
+<Bn>
+
+সহায়ক: **algorithm**, **flowchart**, **pseudo code**, **decision table**, **IDE**, **debugger**, **linter/formatter**, **Git**।
+
+</Bn>
+
+<Explain>
+
+"I plan with examples and small modules, use pseudo code or a decision table for tricky rules, and rely on a debugger and version control while coding."
+
+</Explain>
+
+**Analogy.** A carpenter measures twice and keeps tools ready: the plan and the tools save wood.
+
+<Bn>
+
+উপমা: ছুতোর দুবার মাপে, হাতের কাছে যন্ত্র রাখে।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    P[Problem] --> E[Examples] --> A[Algorithm / pseudo code] --> C[Code] --> T[Test] --> G[Commit]
+```
+
+## Decision tables
+
+<Level level="intermediate" />
+
+A rule: a student passes if marks are at least 40 **and** attendance is at least 75%.
+
+| Condition | R1 | R2 | R3 | R4 |
+|---|---|---|---|---|
+| Marks ≥ 40 | Y | Y | N | N |
+| Attendance ≥ 75% | Y | N | Y | N |
+| **Result** | Pass | Fail | Fail | Fail |
+
+With *n* yes/no conditions there are 2ⁿ columns, so no case is forgotten.
+
+<Bn>
+
+**Decision table**: সব শর্তের সব সমাবেশ। *n*টা শর্তে 2ⁿ column, কোনো case বাদ যায় না।
+
+</Bn>
+
+## Design principles
+
+<Level level="advanced" />
+
+- **Separation of concerns:** keep input, logic and output apart.
+- **Top-down** to decompose, **bottom-up** to build ([see the chapter](/class-book/it-fundamentals/top-down-and-bottom-up/)).
+- **SOLID** principles guide object-oriented design; learn them as advice, not law.
+- **YAGNI** ("you aren't going to need it") against speculative features.
+- Measure before optimising; the slow part is often not where you guess.
+- AI code assistants are an aid: you still review and test what they produce.
+
+<Bn>
+
+**Separation of concerns**; **top-down/bottom-up**; **SOLID**, **YAGNI**; মাপার আগে optimise নয়; AI assistant-এর code-ও যাচাই করো।
+
+</Bn>
+
+## Code
+
+Parsing, choosing and printing kept apart. Run `node design.js`.
+
+```js title="design.js"
+const lines = ["Ravi,80", "Sana,95", "Tom,62"];
+const parse = (line) => { const [name, mark] = line.split(","); return { name, mark: Number(mark) }; };
+const topper = (rows) => rows.reduce((best, r) => (r.mark > best.mark ? r : best));
+console.log(topper(lines.map(parse)).name);
+```
+
+```text
+Sana
+```
+
+Change the input format and only `parse` changes.
+
+<Bn>
+
+Input-এর format বদলালে শুধু `parse` বদলাবে।
+
+</Bn>
+
+## Lab
+
+1. Add `"Meera,99"` to the list.
+
+   **Expected output:** `Meera`
+
+2. Write a decision table for a free-delivery rule with two conditions of your own.
+
+   **Expected result:** four columns.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| One huge function | Split by job |
+| Names like `x1`, `temp2` | Say what it holds |
+| Comments that repeat the code | Explain why |
+| No version control | Commit small steps |
+
+## In an interview
+
+:::tip[How to say it]
+"I start from examples and edge cases, keep functions small and names clear, and use tests and version control as safety nets."
+
+Likely follow-ups: show how you would decompose a small problem, what a decision table is for.
+:::
+
+<Bn>
+
+একটা ছোট সমস্যা ভাগ করে দেখাও।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A decision table with 3 yes/no conditions has:
+   a) 3 columns  b) 6 columns  c) 8 columns  d) 9 columns
+2. A linter:
+   a) removes viruses  b) flags likely mistakes in code  c) prints pages  d) routes packets
+3. YAGNI warns against:
+   a) testing  b) speculative features  c) naming  d) backups
+4. Git is for:
+   a) version control  b) drawing circuits  c) email  d) booting
+5. Good comments explain:
+   a) why  b) every symbol  c) nothing  d) the keyboard
+
+## Review questions
+
+**Short**
+
+1. Name four programming aids.
+2. What is a decision table?
+3. What does a debugger do?
+
+**Long**
+
+1. Give and explain tips for good program design.
+2. Compare flowcharts, pseudo code and decision tables.
+3. Discuss tools that support programming.
+
+## Summary
+
+- Design: examples, small modules, clear names, edge cases.
+- Aids: algorithm, flowchart, pseudo code, decision table, IDE, debugger, linter, Git.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/program-design-tips-and-programming-aids"
+  items={[
+    'I can give five design tips',
+    'I can build a decision table',
+    'I can name programming aids and their use',
+    'I can separate parsing from logic',
+  ]}
+/>

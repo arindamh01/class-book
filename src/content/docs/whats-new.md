@@ -5,6 +5,12 @@ description: What has been added to the book.
 
 ## 16 December 2026
 
+- New chapter: [Program Concept, Characteristics and Stages in Program Development](/class-book/it-fundamentals/program-concept-and-development-stages/)
+- New chapter: [Tips for Program Designing and Programming Aids](/class-book/it-fundamentals/program-design-tips-and-programming-aids/)
+- New chapter: [Compiler & Interpreter, Linking and Loading](/class-book/it-fundamentals/compiler-interpreter-linking-and-loading/)
+- New chapter: [Cohesion and Coupling](/class-book/it-fundamentals/cohesion-and-coupling/)
+- New chapter: [Syntax & Logical Errors, Testing and Debugging](/class-book/it-fundamentals/errors-testing-and-debugging/)
+- New chapter: [Documentation](/class-book/it-fundamentals/documentation/)
 - New chapter: [Indian IT Act](/class-book/it-fundamentals/indian-it-act/)
 - New chapter: [Intellectual Property Rights and Issues](/class-book/it-fundamentals/intellectual-property/)
 - New chapter: [IT in Railways, Airlines, Banking and Insurance](/class-book/it-fundamentals/it-in-transport-banking-and-insurance/)

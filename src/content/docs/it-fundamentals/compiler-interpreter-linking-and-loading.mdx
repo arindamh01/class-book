@@ -1,0 +1,251 @@
+---
+title: "Compiler & Interpreter, Linking and Loading"
+description: "What happens after compiling: object files, symbols, static and dynamic linking, and how a program is loaded into memory."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Your program calls `printf`, but you never wrote it. Where does it come from, and when does it join your code?
+
+## The build pipeline
+
+**Source** → preprocessor → **compiler** → assembly → **assembler** → **object file** → **linker** → **executable** → **loader** → running **process**.
+
+An **interpreter** skips producing an executable and runs the program directly (see [languages and translators](/class-book/it-fundamentals/programming-languages-compiler-and-interpreter/)).
+
+<Bn>
+
+ধাপ: source → preprocessor → compiler → assembler → **object file** → **linker** → executable → **loader** → process। **Interpreter** executable না বানিয়ে সরাসরি চালায়।
+
+</Bn>
+
+## Linking
+
+A **linker** combines object files and libraries into one program and **resolves symbols**: where one file uses a function defined in another, it fills in the address.
+
+| | Static linking | Dynamic linking |
+|---|---|---|
+| Library code | Copied into the executable | Stays in a shared library (`.so`, `.dll`, `.dylib`) |
+| File size | Larger | Smaller |
+| Updating the library | Rebuild | Replace the library (compatibility matters) |
+| At run time | Self-contained | Needs the library present |
+
+<Bn>
+
+**Linker** object file আর library জুড়ে **symbol** মেলায়। **Static**: library-র code file-এ copy; বড়, স্বনির্ভর। **Dynamic**: shared library আলাদা, চালানোর সময় লাগে।
+
+</Bn>
+
+## Loading
+
+The **loader**, part of the operating system, reads the executable into memory, sets up the stack and heap, loads needed shared libraries and jumps to the start.
+
+<Bn>
+
+**Loader** executable memory-তে আনে, stack/heap সাজায়, shared library যোগ করে, শুরুতে চলে যায়।
+
+</Bn>
+
+<Explain>
+
+"The compiler makes object files, the linker joins them and resolves names, and the loader puts the program into memory to run."
+
+</Explain>
+
+**Analogy.** Chapters written separately (object files), bound with page numbers filled into cross-references (linking), then placed on the desk to be read (loading).
+
+<Bn>
+
+উপমা: আলাদা লেখা অধ্যায়, বাঁধাই করে পৃষ্ঠা-নম্বর বসানো (linking), পড়তে টেবিলে রাখা (loading)।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    A[main.c] --> C1[compile] --> O1[main.o]
+    B[math.c] --> C2[compile] --> O2[math.o]
+    O1 --> L[Linker]
+    O2 --> L
+    Lib[C library] --> L
+    L --> E[Executable] --> Ld[Loader] --> P[Process]
+```
+
+## Symbols
+
+<Level level="intermediate" />
+
+An object file lists symbols it **defines** and symbols it **needs** (undefined). The tool `nm` shows them: `T` means defined in code, `U` undefined. A link error such as "undefined symbol" means the linker found no definition.
+
+<Bn>
+
+Object file-এ কোন symbol সে **দেয়** আর কোনটা **চায়** লেখা থাকে। `nm`-এ `T` = এখানে আছে, `U` = নেই। না পেলে linker error।
+
+</Bn>
+
+## Relocation and position independence
+
+<Level level="advanced" />
+
+- Object code is **relocatable**: addresses are provisional and the linker (or loader) patches them.
+- **Position-independent code** can run wherever it is placed, needed for shared libraries and for **ASLR**, which places code at random addresses to resist attacks.
+- **Lazy binding** resolves some library functions on first call.
+- The OS uses **demand paging**: parts of the program are read only when touched.
+- Common executable formats: **ELF** (Linux), **PE** (Windows), **Mach-O** (macOS).
+
+<Bn>
+
+**Relocation**: address পরে ঠিক করা হয়। **Position-independent code** ও **ASLR** নিরাপত্তায়। **Lazy binding**, **demand paging**। Format: **ELF**, **PE**, **Mach-O**।
+
+</Bn>
+
+## Code
+
+Two source files. These were built with the compiler on macOS (`gcc` there is Apple clang), so names appear with a leading underscore and the message differs on Linux.
+
+```c title="math.c"
+int square(int x) { return x * x; }
+```
+
+```c title="main.c"
+#include <stdio.h>
+int square(int x);
+int main(void) { printf("%d\n", square(7)); return 0; }
+```
+
+```bash
+gcc -c math.c -o math.o
+gcc -c main.c -o main.o
+nm math.o main.o
+gcc main.o math.o -o app
+./app
+```
+
+```text
+math.o:
+0000000000000000 T _square
+0000000000000000 t ltmp0
+0000000000000020 s ltmp1
+
+main.o:
+0000000000000000 T _main
+                 U _printf
+                 U _square
+0000000000000048 s l_.str
+0000000000000000 t ltmp0
+0000000000000048 s ltmp1
+0000000000000050 s ltmp2
+49
+```
+
+`-c` means **compile only**, do not link. `-o` names the output. `nm` lists the symbol **names**. Lines starting `ltmp` or `l_` are the compiler's internal labels.
+
+Now leave out `math.o`:
+
+```bash
+gcc main.o -o app2
+```
+
+```text
+Undefined symbols for architecture arm64:
+  "_square", referenced from:
+      _main in main.o
+ld: symbol(s) not found for architecture arm64
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+```
+
+The compile worked; only the **linker** (`ld`) failed.
+
+<Bn>
+
+`-c` = শুধু compile। `main.o`-তে `U _square`: সে চায়, `math.o`-তে `T _square`: সে দেয়। `math.o` বাদ দিলে compile ঠিক, linker ব্যর্থ। (macOS-এর output; Linux-এ নাম ও বার্তা একটু আলাদা।)
+
+</Bn>
+
+## Lab
+
+1. Build `app` and run it.
+
+   **Expected output:** `49`
+
+2. Change `square` to return `x * x * x`, rebuild only `math.o`, then link again.
+
+   **Expected output:** `343`
+
+3. Run `otool -L app` on macOS, or `ldd app` on Linux.
+
+   **Expected result:** a list naming the C library that is loaded at run time.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Compiler error" for a missing function body | It is a linker error |
+| Thinking the linker loads the program | Linker builds; loader loads |
+| "Static is always better" | Trade-off with size and updates |
+| Forgetting to rebuild a changed file | Use a build tool |
+
+## In an interview
+
+:::tip[How to say it]
+"Compile produces object files with unresolved symbols; the linker resolves them; the loader maps the program into memory."
+
+Likely follow-ups: static versus dynamic, what causes an undefined symbol, what ASLR is.
+:::
+
+<Bn>
+
+Compile, link, load: কে কখন কী করে, তিন বাক্যে।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which resolves references between object files?
+   a) loader  b) linker  c) editor  d) scheduler
+2. `gcc -c` means:
+   a) clean  b) compile without linking  c) copy  d) run
+3. A `.dll` is a:
+   a) shared library on Windows  b) text file  c) disk  d) virus
+4. `U` in `nm` output means:
+   a) used  b) undefined  c) updated  d) user
+5. Which places the program in memory?
+   a) assembler  b) loader  c) linker  d) compiler
+
+## Review questions
+
+**Short**
+
+1. What is an object file?
+2. What is a linker?
+3. What is a loader?
+
+**Long**
+
+1. Explain the stages from source code to a running program.
+2. Compare static and dynamic linking.
+3. Compare compiler and interpreter.
+
+## Summary
+
+- Compile to object files; link to executable; load to run.
+- Symbols defined and undefined.
+- Static versus dynamic libraries.
+- Relocation, ASLR, demand paging.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/compiler-interpreter-linking-and-loading"
+  items={[
+    'I can list the build stages',
+    'I can explain linking and loading',
+    'I can compare static and dynamic linking',
+    'I can read an undefined symbol error',
+  ]}
+/>

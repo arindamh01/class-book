@@ -1,0 +1,219 @@
+---
+title: "Cohesion and Coupling"
+description: "How well a module holds together and how tightly modules depend on each other, with the levels of each."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You change how marks are printed, and the fee calculation breaks. Why should those two ever be connected?
+
+## Cohesion and coupling
+
+**Cohesion** is how strongly the parts inside one module belong together. **Coupling** is how much one module depends on another. The aim is **high cohesion, low coupling**.
+
+<Bn>
+
+**Cohesion**: এক module-এর ভেতরের অংশ কতটা একসাথে মানায়। **Coupling**: module-গুলো একে অন্যের ওপর কতটা নির্ভর। লক্ষ্য: **high cohesion, low coupling**।
+
+</Bn>
+
+## Levels of cohesion (best first)
+
+| Level | The parts are together because... |
+|---|---|
+| **Functional** | they all do one task |
+| **Sequential** | output of one is input of the next |
+| **Communicational** | they work on the same data |
+| **Procedural** | they run in a set order |
+| **Temporal** | they run at the same time (start-up code) |
+| **Logical** | they are similar kinds, chosen by a flag |
+| **Coincidental** | no real reason |
+
+<Bn>
+
+Cohesion ভালো থেকে খারাপ: **functional**, sequential, communicational, procedural, temporal, logical, **coincidental**।
+
+</Bn>
+
+## Levels of coupling (best first)
+
+| Level | One module depends on another by... |
+|---|---|
+| **Data** | passing simple values it needs |
+| **Stamp** | passing a whole structure, using part of it |
+| **Control** | passing a flag that steers the other's logic |
+| **External** | a shared external format or interface |
+| **Common** | shared global data |
+| **Content** | reaching into another's internals |
+
+<Bn>
+
+Coupling ভালো থেকে খারাপ: **data**, stamp, control, external, common (global data), **content** (ভেতরে হাত দেওয়া)।
+
+</Bn>
+
+<Explain>
+
+"Cohesion is about one module doing one job; coupling is about how much modules know about each other. I aim for functional cohesion and data coupling."
+
+</Explain>
+
+**Analogy.** A good team: each member has a clear job (cohesion) and hands over through a simple note, without rummaging in another's desk (low coupling).
+
+<Bn>
+
+উপমা: দলে প্রত্যেকের স্পষ্ট কাজ; একে অন্যের drawer না ঘেঁটে ছোট note দিয়ে হস্তান্তর।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    subgraph Good
+      M1[Read marks] -->|marks| M2[Average] -->|number| M3[Print]
+    end
+    subgraph Bad
+      X[Module A] <--> G[(Global data)]
+      Y[Module B] <--> G
+    end
+```
+
+## Seeing it in code
+
+<Level level="intermediate" />
+
+Control coupling looks like `print(data, true)` where `true` changes what the function does. Splitting into `printShort(data)` and `printLong(data)` removes the flag and raises cohesion. Passing only the values needed (not a whole `student` object) lowers coupling.
+
+<Bn>
+
+`print(data, true)`-এর flag = control coupling। দুটো function করলে flag যায়, cohesion বাড়ে। শুধু দরকারি মান পাঠালে coupling কমে।
+
+</Bn>
+
+## Trade-offs
+
+<Level level="advanced" />
+
+- Coupling cannot be zero: modules must cooperate. The goal is **deliberate, narrow, stable** links.
+- **Dependency inversion:** depend on an interface, so implementations can be swapped and tested with fakes.
+- **Metrics:** fan-in and fan-out count who calls a module and whom it calls; LCOM is one measure of class cohesion. Numbers hint, people judge.
+- **Microservices** can have low code coupling but high **runtime** coupling if every request needs five services.
+- **Temporal coupling:** code that must be called in a secret order is fragile.
+
+<Bn>
+
+Coupling শূন্য হয় না; সংযোগ সরু ও স্থির রাখো। **Interface**-এর ওপর নির্ভর করো। **Fan-in/fan-out**, **LCOM** ইঙ্গিত দেয়। Microservice-এও runtime coupling থাকতে পারে। ক্রমনির্ভর code ভঙ্গুর।
+
+</Bn>
+
+## Code
+
+A discount module that depends on a global, then one that does not. Run `node couple.js`.
+
+```js title="couple.js"
+let taxRate = 0.18;
+const priceWithGlobal = (p) => p * (1 + taxRate);
+const price = (p, rate) => p * (1 + rate);
+
+console.log(priceWithGlobal(100).toFixed(2));
+taxRate = 0.05; // some other part of the program changes it
+console.log(priceWithGlobal(100).toFixed(2));
+console.log(price(100, 0.18).toFixed(2));
+```
+
+```text
+118.00
+105.00
+118.00
+```
+
+The same call gave two answers because of **common coupling**. `price` depends only on what it is given.
+
+<Bn>
+
+একই call দুই উত্তর দিল, কারণ global data (common coupling)। `price` শুধু input-এর ওপর নির্ভর, তাই ভবিষ্যদ্বাণীযোগ্য।
+
+</Bn>
+
+## Lab
+
+1. Call `price(200, 0.05).toFixed(2)`.
+
+   **Expected output:** `'210.00'`
+
+2. Name the coupling level of `save(student, true)` where `true` means "also print".
+
+3. Rewrite it as two functions.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "High coupling is good because parts work together" | It spreads change |
+| A module named `utils` holding everything | That is coincidental cohesion |
+| Global variables for convenience | Pass values |
+| Splitting until nothing means anything | Keep one real job per module |
+
+## In an interview
+
+:::tip[How to say it]
+"High cohesion, low coupling: each module has one reason to change and talks to others through a small interface. Then I give a global-variable example."
+
+Likely follow-ups: levels of coupling and cohesion, how to reduce coupling.
+:::
+
+<Bn>
+
+"এক module বদলানোর একটাই কারণ থাকবে", এই বাক্যটা কাজের।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Best cohesion is:
+   a) coincidental  b) logical  c) functional  d) temporal
+2. Sharing global data is:
+   a) data coupling  b) common coupling  c) content coupling  d) no coupling
+3. Passing a flag to steer a function is:
+   a) control coupling  b) stamp coupling  c) data coupling  d) external coupling
+4. Start-up code grouped only by time shows:
+   a) temporal cohesion  b) functional cohesion  c) content coupling  d) stamp coupling
+5. The design aim is:
+   a) low cohesion, high coupling  b) high cohesion, low coupling  c) both high  d) both low
+
+## Review questions
+
+**Short**
+
+1. Define cohesion.
+2. Define coupling.
+3. What is content coupling?
+
+**Long**
+
+1. Explain the types of cohesion with examples.
+2. Explain the types of coupling with examples.
+3. Why do high cohesion and low coupling matter for maintenance?
+
+## Summary
+
+- Cohesion: belonging together inside. Coupling: dependence between.
+- Cohesion from functional to coincidental; coupling from data to content.
+- Aim high cohesion, low coupling.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/cohesion-and-coupling"
+  items={[
+    'I can define cohesion and coupling',
+    'I can order their levels',
+    'I can spot common coupling in code',
+    'I can refactor a flag argument',
+  ]}
+/>

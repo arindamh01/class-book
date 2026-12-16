@@ -1,0 +1,264 @@
+---
+title: "Syntax & Logical Errors, Testing and Debugging"
+description: "The kinds of program errors, how testing finds them, and a method for tracking down the cause."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+The program runs without any complaint and prints an average of 53. The right answer is 80. Who will tell you?
+
+## Kinds of errors
+
+| Error | When it shows | Example |
+|---|---|---|
+| **Syntax** | Before running: the code breaks the grammar | Missing bracket |
+| **Runtime** | While running | Using something that does not exist |
+| **Logical** | Never announces itself: wrong result | Loop that skips the first item |
+
+<Bn>
+
+**Syntax error**: ভাষার নিয়ম ভাঙা, চলার আগেই ধরা পড়ে। **Runtime error**: চলার সময়। **Logical error**: কোনো বার্তা নেই, ফল ভুল।
+
+</Bn>
+
+## Testing and debugging
+
+**Testing** checks behaviour against what is expected, to **find** defects. **Debugging** finds the **cause** and fixes it. Testing can show that bugs exist, not that none remain.
+
+<Bn>
+
+**Testing** প্রত্যাশার সঙ্গে মিলিয়ে ভুল **খোঁজে**; **debugging** **কারণ** বের করে সারায়। Testing বাগ আছে দেখাতে পারে, নেই প্রমাণ করতে পারে না।
+
+</Bn>
+
+<Explain>
+
+"Syntax errors stop the program before it runs, logic errors give wrong answers silently. Tests expose them, and debugging finds the cause."
+
+</Explain>
+
+**Analogy.** A doctor: tests reveal something is wrong; diagnosis finds why.
+
+<Bn>
+
+উপমা: রিপোর্টে গোলমাল ধরা (test), কারণ নির্ণয় (debug)।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    R[Reproduce] --> I[Isolate] --> H[Guess a cause] --> C[Check with data] --> F[Fix] --> T[Add a test]
+    C -->|wrong guess| H
+```
+
+## Levels and kinds of testing
+
+<Level level="intermediate" />
+
+| Level | Tests |
+|---|---|
+| **Unit** | One function or module |
+| **Integration** | Modules together |
+| **System** | The whole product |
+| **Acceptance** | Whether users' needs are met |
+
+**Black-box** testing uses only the specification; **white-box** testing uses knowledge of the code. **Regression** testing checks that old behaviour still works.
+
+<Bn>
+
+**Unit**, **integration**, **system**, **acceptance**। **Black-box** শুধু চাহিদা দেখে, **white-box** code দেখে। **Regression** আগের কাজ ভাঙেনি কিনা।
+
+</Bn>
+
+## Designing test cases
+
+<Level level="advanced" />
+
+- **Equivalence partitioning:** one value represents each group (below 0, valid, above 100).
+- **Boundary value analysis:** test the edges, such as 39, 40 and 100.
+- **Code coverage** shows what ran, not that it was checked well.
+- Use a **debugger**: breakpoints, step, watch variables. **Logs** help when you cannot attach one.
+- **Git bisect** finds the commit that introduced a fault by halving the history.
+- Race conditions and other **non-deterministic** bugs need careful design and tools, not only repeated runs.
+
+<Bn>
+
+**Equivalence partitioning** প্রতি দলের একটা মান; **boundary value** সীমার মান। **Coverage** চলেছে দেখায়, ঠিক যাচাই হয়েছে তা নয়। **Breakpoint**, **log**, **git bisect**। **Race condition** কঠিন।
+
+</Bn>
+
+## Code
+
+A logical error: the loop starts at 1. Run `node bad.js`.
+
+```js title="bad.js"
+const marks = [80, 70, 90];
+let total = 0;
+for (let i = 1; i < marks.length; i++) total += marks[i];
+console.log(total / marks.length);
+```
+
+```text
+53.333333333333336
+```
+
+A syntax error, for comparison (`node syn.js`):
+
+```js title="syn.js"
+if (x > 1 {
+  console.log(x);
+}
+```
+
+```text
+if (x > 1 {
+SyntaxError: Unexpected token '{'
+```
+
+(Node also prints the file name and more lines.) Tests catch wrong behaviour automatically. Run `node --test --test-reporter=spec test.mjs`: `--test` runs test functions; `--test-reporter=spec` chooses the readable list style.
+
+```js title="test.mjs"
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+function grade(m) {
+  if (m < 0 || m > 100) throw new RangeError("mark out of range");
+  return m >= 40 ? "Pass" : "Fail";
+}
+
+test("boundaries", () => {
+  assert.equal(grade(39), "Fail");
+  assert.equal(grade(40), "Pass");
+  assert.equal(grade(100), "Pass");
+});
+test("invalid input", () => {
+  assert.throws(() => grade(101), RangeError);
+});
+```
+
+```text
+✔ boundaries (0.288792ms)
+✔ invalid input (0.149375ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+```
+
+Some summary lines are omitted and your timings will differ. A debugging print often reveals the cause. Run `node dbg.js`:
+
+```js title="dbg.js"
+function total(prices) {
+  let sum = 0;
+  for (const p of prices) {
+    sum += p;
+    console.log("added", p, "sum is", sum);
+  }
+  return sum;
+}
+console.log(total([10, "20", 5]));
+```
+
+```text
+added 10 sum is 10
+added 20 sum is 1020
+added 5 sum is 10205
+10205
+```
+
+The second line shows a text `"20"` being joined, not added.
+
+<Bn>
+
+`bad.js`: loop 1 থেকে শুরু, তাই প্রথম নম্বর বাদ, কোনো error নেই। `test.mjs` সীমার মান যাচাই করে। `dbg.js`-এ দ্বিতীয় লাইনেই দেখা যায় `"20"` text, তাই যোগ না হয়ে জোড়া লাগল।
+
+</Bn>
+
+## Lab
+
+1. Fix `bad.js` by starting `i` at 0.
+
+   **Expected output:** `80`
+
+2. Change `m >= 40` to `m > 40` and run the tests.
+
+   **Expected result:** the `boundaries` test fails.
+
+3. Fix `dbg.js` with `sum += Number(p)`.
+
+   **Expected output:** last line `35`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "It runs, so it is correct" | Compare with expected results |
+| Changing random things until it works | Find the cause first |
+| Testing only normal input | Test edges and invalid input |
+| Fixing without a test | Add one so it stays fixed |
+
+## In an interview
+
+:::tip[How to say it]
+"I reproduce, narrow down, form a hypothesis, verify with evidence, fix, and add a test. For test cases I use boundaries and partitions."
+
+Likely follow-ups: types of error, black versus white box, a bug you might face and how you would approach it.
+:::
+
+<Bn>
+
+পদ্ধতিটা ধাপে ধাপে বলো; অনুমান নয়, প্রমাণ।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A missing bracket is a:
+   a) logical error  b) syntax error  c) linking success  d) hardware fault
+2. Which gives no error message?
+   a) syntax  b) logical  c) missing file  d) type crash
+3. Testing 39 and 40 is:
+   a) boundary value analysis  b) coverage  c) black hat  d) booting
+4. Testing modules together is:
+   a) unit  b) integration  c) acceptance  d) static
+5. A breakpoint:
+   a) pauses execution for inspection  b) breaks the disk  c) deletes code  d) compiles
+
+## Review questions
+
+**Short**
+
+1. What is a logical error?
+2. Differentiate testing and debugging.
+3. What is regression testing?
+
+**Long**
+
+1. Explain types of errors with examples.
+2. Explain the levels of testing.
+3. Describe a systematic debugging method.
+
+## Summary
+
+- Syntax, runtime, logical errors.
+- Testing finds, debugging fixes.
+- Unit to acceptance; black and white box.
+- Boundaries and partitions; reproduce and verify.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/errors-testing-and-debugging"
+  items={[
+    'I can tell the three kinds of error apart',
+    'I can explain testing levels',
+    'I can choose boundary test cases',
+    'I can write a small test',
+    'I can debug with a method',
+  ]}
+/>
