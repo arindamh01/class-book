@@ -5,6 +5,10 @@ description: What has been added to the book.
 
 ## 16 December 2026
 
+- New chapter: [Database Users and Their Roles](/class-book/dbms/database-users-and-roles/)
+- New chapter: [Advantages and Disadvantages of DBMS](/class-book/dbms/advantages-and-disadvantages-of-dbms/)
+- New chapter: [Implications of the Database Approach](/class-book/dbms/implications-of-the-database-approach/)
+- New chapter: [Revision and Practice Questions: Fundamentals](/class-book/dbms/revision-fundamentals/)
 - New guide: [Set Up MySQL (step by step)](/class-book/dbms/set-up-mysql/)
 - New chapter: [File System vs DBMS](/class-book/dbms/file-system-vs-dbms/)
 - New chapter: [Characteristics of the Database Approach](/class-book/dbms/characteristics-of-database-approach/)

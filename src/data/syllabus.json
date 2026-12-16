@@ -290,16 +290,20 @@
             "slug": "dbms/data-abstraction-and-integration"
           },
           {
-            "title": "Database Users and Their Roles"
+            "title": "Database Users and Their Roles",
+            "slug": "dbms/database-users-and-roles"
           },
           {
-            "title": "Advantages and Disadvantages of DBMS"
+            "title": "Advantages and Disadvantages of DBMS",
+            "slug": "dbms/advantages-and-disadvantages-of-dbms"
           },
           {
-            "title": "Implications of the Database Approach"
+            "title": "Implications of the Database Approach",
+            "slug": "dbms/implications-of-the-database-approach"
           },
           {
-            "title": "Revision and Practice Questions: Fundamentals"
+            "title": "Revision and Practice Questions: Fundamentals",
+            "slug": "dbms/revision-fundamentals"
           }
         ]
       },

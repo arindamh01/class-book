@@ -1,0 +1,211 @@
+---
+title: "Implications of the Database Approach"
+description: What changes in an organisation once it adopts a shared database, standards, development time, flexibility, fresh information and savings.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Buying a DBMS is not like installing a new editor. It changes **how an organisation works**: who owns data, how new applications are built, and how quickly a manager gets an answer. These consequences are the **implications** of the database approach. Elmasri and Navathe list them as follows.
+
+```mermaid
+flowchart TD
+    D[Shared database] --> S[Standards can be enforced]
+    D --> T[Faster application development]
+    D --> F[Flexibility to change]
+    D --> U[Up-to-date information for all]
+    D --> E[Economies of scale]
+```
+
+## 1. Standards can be enforced
+
+When data is shared, one group can set common rules: names of tables and columns, data formats, codes and reporting formats. Everyone then means the same thing by "student id".
+
+<Bn>
+
+Data ভাগ করা থাকলে একটা দল সবার জন্য সাধারণ নিয়ম ঠিক করতে পারে: table ও column-এর নাম, data-র format, code। তখন "student id" বলতে সবাই একই জিনিস বোঝে।
+
+</Bn>
+
+## 2. Less time to develop new applications
+
+The hard parts, storing, searching, security, recovery and concurrency, already exist. A new feature often needs a query and a screen, not a new way of storing data. The **first** database takes real effort to design; later applications benefit from it.
+
+<Bn>
+
+Data রাখা, খোঁজা, নিরাপত্তা, recovery, concurrency, এই কঠিন কাজগুলো আগে থেকেই আছে। তাই নতুন feature-এর জন্য প্রায়ই একটা query আর একটা screen-ই যথেষ্ট। তবে **প্রথম** database design করতে পরিশ্রম লাগে, পরের application-গুলো তার সুফল পায়।
+
+</Bn>
+
+## 3. Flexibility to change
+
+Requirements change. A table can gain a column, a new table can be added, or an index can be created, usually without rewriting the programs that already work.
+
+## 4. Availability of up-to-date information
+
+Once a change is committed, other users can see it. A seat booked at one counter is immediately unavailable at the next.
+
+## 5. Economies of scale
+
+One well-run database server, one backup plan and one skilled team serve every department. That is often cheaper than each department buying and running its own.
+
+<Bn>
+
+**Flexibility:** চাহিদা বদলালে column বা table যোগ করা, index বানানো যায়, সাধারণত চলতে থাকা program নতুন করে না লিখেই। **Up-to-date তথ্য:** commit হওয়ার পরই অন্যরা দেখে, এক counter-এ বুক হওয়া seat পরের counter-এ আর খালি নয়। **Economies of scale:** প্রতি department-এর আলাদা ব্যবস্থার বদলে একটা server, একটা backup পরিকল্পনা, একটা দক্ষ দল, প্রায়ই সস্তা।
+
+</Bn>
+
+<Explain>
+
+"Moving to a shared database lets an organisation enforce standards, build new applications faster, change structure more easily, give everyone current information and save money by sharing one system. It also needs planning and people who manage it."
+
+</Explain>
+
+**Analogy.** A city replacing private wells with one water supply. Quality standards become possible and new houses just connect, but the supply must be planned and maintained, and a failure affects everyone.
+
+<Bn>
+
+শহরে প্রতি বাড়ির কুয়োর বদলে একটা জল সরবরাহ ভাবো: মান ঠিক রাখা যায়, নতুন বাড়ি শুধু সংযোগ নেয়, কিন্তু পরিকল্পনা ও দেখাশোনা লাগে, আর বিকল হলে সবার ক্ষতি।
+
+</Bn>
+
+## A new application on the same data
+
+<Level level="intermediate" />
+
+The college already has student and fee tables. The principal now asks for a department-wise summary. No new files and no new storage code are needed: one query does it.
+
+```sql
+CREATE DATABASE college_imp;
+USE college_imp;
+
+CREATE TABLE students (roll INT PRIMARY KEY, name VARCHAR(50), dept VARCHAR(10));
+CREATE TABLE fees (roll INT PRIMARY KEY, due INT, FOREIGN KEY (roll) REFERENCES students(roll));
+
+INSERT INTO students VALUES (1,'Meera','CS'), (2,'Arjun','CS'), (3,'Nila','Math');
+INSERT INTO fees VALUES (1, 0), (2, 4000), (3, 1500);
+
+SELECT s.dept,
+       COUNT(*)   AS students,
+       SUM(f.due) AS total_due
+FROM students AS s
+JOIN fees AS f ON f.roll = s.roll
+GROUP BY s.dept
+ORDER BY s.dept;
+```
+
+Output:
+
+```text
++------+----------+-----------+
+| dept | students | total_due |
++------+----------+-----------+
+| CS   |        2 |      4000 |
+| Math |        1 |      1500 |
++------+----------+-----------+
+```
+
+`GROUP BY s.dept` makes one result row for each department. `COUNT(*)` counts the rows in the group and `SUM(f.due)` adds their dues.
+
+<Bn>
+
+College-এর student আর fees table আগে থেকেই আছে। Principal বিভাগ-ভিত্তিক হিসাব চাইলে নতুন file বা নতুন storage code লাগে না, একটা query যথেষ্ট। `GROUP BY` প্রতি department-এর জন্য এক row বানায়, `COUNT(*)` গোনে, `SUM` যোগ করে।
+
+</Bn>
+
+## What the organisation must take on
+
+<Level level="advanced" />
+
+The benefits arrive only if the responsibilities are accepted:
+
+- **Data ownership.** Decide who may define and correct each kind of data.
+- **Administration.** Appoint a DBA, or use a managed service and still name someone responsible.
+- **Planning and design.** A rushed design is expensive to change once many programs depend on it.
+- **Privacy and law.** Collecting personal data in one place brings legal duties. In India, the Digital Personal Data Protection Act, 2023 sets duties for handling digital personal data.
+- **Training.** Staff move from their own spreadsheets to shared screens.
+
+<Bn>
+
+সুফল পেতে দায়িত্বও নিতে হয়: **data-র মালিকানা** (কে কোন তথ্য ঠিক করবে), **administration** (DBA বা অন্তত একজন দায়িত্বশীল), **পরিকল্পনা ও design** (তাড়াহুড়ো করা design পরে বদলানো ব্যয়বহুল), **গোপনীয়তা ও আইন** (ব্যক্তিগত data এক জায়গায় রাখলে আইনি দায়িত্ব আসে; ভারতে Digital Personal Data Protection Act, 2023), আর **training**।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the SQL block.
+
+   **Expected output:** `CS` with 2 students and 4000 due, `Math` with 1 student and 1500 due.
+
+2. A new requirement: record each student's city. Run `ALTER TABLE students ADD COLUMN city VARCHAR(30);` and then the summary query again.
+
+   **Expected result:** the same output. The old query did not need to change.
+
+3. On paper, write one standard your college should follow for each of: column names, date format, and department codes.
+
+   **Expected result:** any clear, consistent choices, for example `student_roll`, `YYYY-MM-DD`, `CS` and `MATH`.
+
+4. Clean up: `DROP DATABASE college_imp;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Treating "implications" and "advantages" as the same list | Advantages are what you gain from the DBMS; implications are what changes in the organisation |
+| "Standards appear by themselves" | Someone must define and enforce them |
+| "Development is instantly faster" | The first design takes effort; the gain comes later |
+| Ignoring privacy | Shared personal data needs access control and legal care |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which is an implication of the database approach?
+   a) standards can be enforced  b) each program owns its data  c) more copies  d) no sharing
+2. Economies of scale means:
+   a) sharing one system can cost less than many separate ones  b) more scales are bought  c) data becomes smaller  d) nothing is shared
+3. A seat booked at one counter showing as taken at another illustrates:
+   a) up-to-date information  b) redundancy  c) file processing  d) encryption
+4. Who must enforce naming standards?
+   a) the organisation, usually through the DBA or a data team  b) the printer  c) nobody  d) the end user alone
+5. Adding a column for a new requirement shows:
+   a) flexibility  b) data loss  c) inconsistency  d) isolation
+6. Which statement groups rows by department?
+   a) `ORDER BY`  b) `GROUP BY`  c) `WHERE`  d) `DROP`
+7. Development time for later applications tends to:
+   a) fall  b) double  c) be unaffected in every case  d) become zero
+
+## Review questions
+
+**Short**
+
+1. List any three implications of the database approach.
+2. What are economies of scale?
+3. Why does a shared database raise privacy duties?
+
+**Long**
+
+1. Explain the implications of the database approach with examples.
+2. What must an organisation do to get the benefits of a shared database?
+
+## Summary
+
+- A shared database brings **standards**, **quicker development**, **flexibility**, **current information** and **economies of scale**.
+- It also brings duties: ownership, administration, design, privacy and training.
+
+## Checklist
+
+<Checklist
+  id="dbms/implications-of-the-database-approach"
+  items={[
+    'I can explain five implications with examples',
+    'I can say how implications differ from advantages',
+    'I have written a summary query with GROUP BY',
+    'I can name the duties that come with a shared database',
+  ]}
+/>

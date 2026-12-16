@@ -1,0 +1,218 @@
+---
+title: "Advantages and Disadvantages of DBMS"
+description: What a DBMS gives you, what it costs you, and how to decide whether you need one.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A small shop owner asks you: "I keep my accounts in a notebook. Should I buy a database?" A good engineer does not answer "yes" automatically. Every tool has a price. This chapter gives you both sides.
+
+## Advantages
+
+| Advantage | In plain words | College example |
+|---|---|---|
+| **Less redundancy** | Store a fact once | A student's address is in one table |
+| **Consistency** | Everyone sees the same value | Office and library show the same phone number |
+| **Integrity** | Wrong data is rejected | Marks cannot be 150 |
+| **Data sharing** | Many users and programs use one database | Website, app and office screens |
+| **Security** | Control who sees and changes what | Students read their own result only, through the application |
+| **Backup and recovery** | Restore after mistakes or failures | A crashed server recovers committed data |
+| **Concurrency** | Many users at once, safely | Hundreds register on the same morning |
+| **Fast, flexible querying** | Ask new questions without new programs | "Who scored above 80 and owes fees?" |
+| **Standards** | A common language and naming | Everyone uses SQL |
+
+<Bn>
+
+সুবিধা: **redundancy কম**, **consistency** (সবাই একই মান দেখে), **integrity** (ভুল data আটকায়), **data sharing** (অনেক program এক database ব্যবহার করে), **security** (কে কী দেখবে তা নিয়ন্ত্রণ), **backup ও recovery**, **concurrency** (একসঙ্গে অনেকে নিরাপদে), **দ্রুত ও নমনীয় query** (নতুন program ছাড়াই নতুন প্রশ্ন), আর **standard** (সবাই SQL)।
+
+</Bn>
+
+## Integrity in action
+
+<Level level="intermediate" />
+
+You can tell the database the rules once, and it applies them to every program, every time.
+
+```sql
+CREATE DATABASE college_adv;
+USE college_adv;
+
+CREATE TABLE results (
+    roll  INT PRIMARY KEY,
+    name  VARCHAR(50) NOT NULL,
+    marks INT NOT NULL CHECK (marks BETWEEN 0 AND 100)
+);
+
+INSERT INTO results VALUES (1, 'Meera', 82), (2, 'Arjun', 67);
+```
+
+Now try to break the rules:
+
+```sql
+INSERT INTO results VALUES (3, 'Nila', 150);
+INSERT INTO results VALUES (1, 'Copy', 50);
+SELECT * FROM results;
+```
+
+Output:
+
+```text
+ERROR 3819 (HY000): Check constraint 'results_chk_1' is violated.
+ERROR 1062 (23000): Duplicate entry '1' for key 'results.PRIMARY'
++------+-------+-------+
+| roll | name  | marks |
++------+-------+-------+
+|    1 | Meera |    82 |
+|    2 | Arjun |    67 |
++------+-------+-------+
+```
+
+Both bad rows were refused: one broke the `CHECK` rule, one reused a primary key. The table still holds only the two good rows. `CHECK (...)` is a condition every row must satisfy, and `BETWEEN 0 AND 100` includes both 0 and 100.
+
+<Bn>
+
+নিয়ম একবার database-কে বলে দিলে সে সব program-এর ওপর সবসময় চাপায়। `CHECK` হলো এমন শর্ত যা প্রতিটা row-কে মানতে হয়, আর `BETWEEN 0 AND 100`-এ 0 ও 100 দুটোই পড়ে। দুটো ভুল row বাতিল হয়েছে: একটা `CHECK` ভেঙেছে, অন্যটা primary key আবার ব্যবহার করেছে।
+
+</Bn>
+
+## Disadvantages
+
+| Disadvantage | In plain words |
+|---|---|
+| **Cost** | Licences for commercial products, stronger hardware, and cloud bills. MySQL Community and PostgreSQL are free to use, but running them is not |
+| **Complexity** | Design, setup, tuning and security need skill |
+| **Skilled people** | Someone must administer it and fix problems |
+| **Overhead** | Checking rules, logging and locking use memory and time. For a tiny job a plain file is faster to set up and may run faster |
+| **A larger point of failure** | If the one shared database stops, every program that uses it stops |
+| **A bigger target** | All the important data is in one place, so it must be protected well |
+| **Migration effort** | Moving old files into a database, or from one DBMS to another, takes work |
+
+<Bn>
+
+অসুবিধা: **খরচ** (licence, hardware, cloud bill; MySQL বিনামূল্যে হলেও চালানোর খরচ আছে), **জটিলতা**, **দক্ষ লোক** লাগে, **overhead** (নিয়ম যাচাই, log, lock-এ সময় ও memory যায়), **এক জায়গায় ঝুঁকি** (database থামলে সব থামে), সব গুরুত্বপূর্ণ data এক জায়গায় বলে **আক্রমণের লক্ষ্য**, আর পুরোনো data সরানোর (**migration**) পরিশ্রম।
+
+</Bn>
+
+<Explain>
+
+"A DBMS gives consistency, security, sharing and recovery. The price is cost, complexity, skilled people and a shared point of failure. So I choose it when data is shared, important or growing, and I use a simple file when it is not."
+
+</Explain>
+
+**Analogy.** A car against walking. A car carries more and goes farther, but needs fuel, a licence and repairs. You do not drive to the next room.
+
+<Bn>
+
+গাড়ি আর হাঁটার তুলনা: গাড়ি বেশি বয়, দূরে যায়, কিন্তু তেল, licence আর মেরামত লাগে। পাশের ঘরে কেউ গাড়ি চালিয়ে যায় না।
+
+</Bn>
+
+## Deciding whether you need one
+
+<Level level="advanced" />
+
+```mermaid
+flowchart TD
+    Q1{"Do several people or programs share the data?"} -->|Yes| DB[Use a DBMS]
+    Q1 -->|No| Q2{"Would losing or corrupting it hurt?"}
+    Q2 -->|Yes| DB
+    Q2 -->|No| Q3{"Will you need many different queries, or will it grow large?"}
+    Q3 -->|Yes| DB
+    Q3 -->|No| F[A file is enough]
+```
+
+Two points that are often missed:
+
+- **The choice is not only "server DBMS or file".** **SQLite** is a relational DBMS that keeps the whole database in one file, with no server to run. It suits mobile apps, small tools and learning.
+- **The disadvantages can be managed.** Backups and a standby copy reduce the point-of-failure risk; a managed cloud service reduces administration work, in exchange for a monthly bill.
+
+<Bn>
+
+মনে রাখার দুটো কথা: বিকল্প শুধু "server DBMS নাকি file" নয়। **SQLite** হলো এমন relational DBMS যার পুরো database একটা file-এ থাকে, আলাদা server চালাতে হয় না; mobile app, ছোট tool আর শেখার জন্য ভালো। আর অসুবিধাগুলো সামলানো যায়: backup ও standby copy ঝুঁকি কমায়, managed cloud service দেখাশোনার কাজ কমায় (মাসিক খরচের বিনিময়ে)।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the SQL blocks in order.
+
+   **Expected output:** error `3819` for the marks of 150, error `1062` for the repeated roll, then a table with two rows.
+
+2. Run `INSERT INTO results VALUES (3, 'Nila', 100);`
+
+   **Expected result:** it succeeds, because `BETWEEN` includes 100.
+
+3. On paper, decide file or DBMS, with one reason each: (a) your personal to-do list, (b) a clinic's patient appointments, (c) the settings of a game.
+
+   **Expected result:** (a) a file is enough: one user, little harm. (b) a DBMS: shared, important, must not double-book. (c) a file: small, read by one program.
+
+4. Clean up: `DROP DATABASE college_adv;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "A DBMS is always better" | It depends on sharing, importance and size |
+| "MySQL is free, so a database costs nothing" | Hardware, hosting and people cost money |
+| "With a DBMS I do not need backups" | Recovery from a crash is not a substitute for backups |
+| "A DBMS prevents all wrong data" | It enforces only the rules you declare |
+| Listing advantages with no example | Pair each point with a short example |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which is an advantage of a DBMS?
+   a) more redundancy  b) data sharing  c) more inconsistency  d) no security
+2. Which is a disadvantage?
+   a) integrity  b) cost and complexity  c) recovery  d) querying
+3. The rule `CHECK (marks BETWEEN 0 AND 100)` protects:
+   a) integrity  b) the network  c) the keyboard  d) the file name
+4. If the single shared database stops, the applications that depend on it:
+   a) keep working normally  b) are affected  c) get faster  d) create their own data
+5. Which DBMS keeps a database in one file with no server?
+   a) SQLite  b) MySQL Server  c) Oracle Database  d) SQL Server
+6. Which is an example of DBMS overhead?
+   a) logging and locking  b) typing  c) painting  d) printing
+7. Which task most clearly needs a DBMS?
+   a) a shopping list  b) seat booking by many users  c) a single note  d) a screensaver setting
+8. Is MySQL Community Edition free to use?
+   a) yes, but running it still has costs  b) no, never  c) only for students  d) only for one day
+
+## Review questions
+
+**Short**
+
+1. State three advantages of a DBMS.
+2. State three disadvantages of a DBMS.
+3. What does a `CHECK` constraint do?
+
+**Long**
+
+1. Explain the advantages of a DBMS with examples.
+2. Explain the disadvantages of a DBMS and how some can be reduced.
+3. When would you not use a DBMS? Justify with examples.
+
+## Summary
+
+- **Advantages:** less redundancy, consistency, integrity, sharing, security, recovery, concurrency, flexible queries, standards.
+- **Disadvantages:** cost, complexity, skilled people, overhead, a shared point of failure and target, migration effort.
+- Choose by **sharing, importance and growth**.
+
+## Checklist
+
+<Checklist
+  id="dbms/advantages-and-disadvantages-of-dbms"
+  items={[
+    'I can list at least six advantages with examples',
+    'I can list at least five disadvantages',
+    'I have seen a CHECK rule reject bad data',
+    'I can decide between a file and a DBMS and give a reason',
+  ]}
+/>

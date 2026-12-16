@@ -13,15 +13,18 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Argument | The thing a command works on, such as a file or folder name | command যার ওপর কাজ করে, যেমন file-এর নাম |
 | Bottom-up approach | Design that builds and tests small parts first, then combines them | ছোট অংশ আগে বানিয়ে জুড়ে বড় করার design |
 | Call stack | The list of functions currently running | এখন চলা function-গুলোর তালিকা |
+| CHECK constraint | A condition every row must satisfy | প্রতিটা row-কে যে শর্ত মানতে হয় |
 | Connector | A small circle that joins separate parts of a flowchart | flowchart-এর দুই অংশ জোড়ার ছোট বৃত্ত |
 | Data abstraction | Hiding storage details and showing only what is needed | খুঁটিনাটি লুকিয়ে দরকারি অংশ দেখানো |
 | Data integration | Combining data from different sources into one consistent whole | নানা উৎসের data এক করা |
 | Database | An organised collection of related data | সম্পর্কিত data-র সাজানো সংগ্রহ |
+| DBA | Database administrator: the person who runs and protects the database | database চালানো ও রক্ষার দায়িত্বে থাকা ব্যক্তি |
 | DBMS | Software that creates and manages a database | database পরিচালনার software |
 | Decision | A diamond symbol that asks a question with two or more outcomes | হ্যাঁ/না প্রশ্নের diamond চিহ্ন |
 | Device driver | Software that lets the OS control a device | OS-কে device চালাতে শেখায় |
 | Distribution (distro) | A complete OS built around the Linux kernel | Linux kernel দিয়ে বানানো পুরো OS |
 | Driver | Temporary code that calls a module so it can be tested on its own, used in bottom-up testing | একটা অংশ আলাদাভাবে test করতে তাকে ডাকার সাময়িক code |
+| Economies of scale | Sharing one system costs less than running many separate ones | অনেকগুলোর বদলে একটা ভাগ করে খরচ কমানো |
 | ETL | Extract, Transform, Load: moving and cleaning data | data তুলে, পরিষ্কার করে, অন্যত্র ভরা |
 | Event loop | The cycle that decides which queued code runs next | কোন কাজ কখন চলবে সেই চক্র |
 | Export | Making a function or value available to other files | অন্য file-কে function বা মান ব্যবহার করতে দেওয়া |
@@ -34,6 +37,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Index | A storage structure that helps find rows quickly | দ্রুত row খোঁজার কাঠামো |
 | Integrity | Keeping data correct according to declared rules | নিয়ম মেনে data সঠিক রাখা |
 | Kernel | The core of an OS; manages CPU, memory (মেমরি), files and devices | OS-এর মূল অংশ |
+| Least privilege | Give each user only the permissions the job needs | কাজের জন্য যতটুকু দরকার ততটুকু অনুমতি |
 | LTS | Long Term Support: a version that receives fixes for a long time | দীর্ঘদিন support পাওয়া version |
 | Metadata | Data that describes data, such as table and column names | data সম্পর্কে data |
 | Microtask | A high-priority callback such as a Promise `.then` | বেশি priority-র callback |
@@ -49,6 +53,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Pseudo code | An informal, language-neutral, English-like description of an algorithm | algorithm-কে সহজ English বাক্যে লেখা |
 | Redundancy | The same data stored in more than one place | একই data অনেক জায়গায় থাকা |
 | Return value | The result a function gives back to its caller | function যে ফল ফেরত দেয় |
+| Role | A named set of permissions that can be given to users | অনুমতির নাম-দেওয়া গুচ্ছ |
 | Scope | The part of a program where a name can be seen; local scope is inside a function | কোথায় একটা নাম দেখা যায়, local মানে function-এর ভেতরে |
 | Shell | A program that reads commands and runs programs | command পড়ে program চালায় |
 | Software | Programs and the data they use | program আর তার data |

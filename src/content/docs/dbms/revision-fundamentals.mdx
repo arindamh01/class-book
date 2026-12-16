@@ -1,0 +1,136 @@
+---
+title: "Revision and Practice Questions: Fundamentals"
+description: A one-page recap of DBMS fundamentals, common confusions, a mixed practice set, long questions and a hands-on task.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Use this page after finishing the fundamentals chapters. First try to answer from memory, then go back to the chapter you found hard.
+
+## The whole unit on one page
+
+| Chapter | The one idea to remember |
+|---|---|
+| [Introduction to DBMS](/class-book/dbms/introduction-to-dbms/) | Data, organised, becomes information; the DBMS manages the database |
+| [File System vs DBMS](/class-book/dbms/file-system-vs-dbms/) | Separate files repeat and disagree; a shared database does not have to |
+| [Characteristics](/class-book/dbms/characteristics-of-database-approach/) | Self-describing, program-data insulation, views, transactions |
+| [Abstraction and Integration](/class-book/dbms/data-abstraction-and-integration/) | Physical, logical and view levels; one consistent whole |
+| [Users and Roles](/class-book/dbms/database-users-and-roles/) | Each user gets only the access the job needs |
+| [Advantages and Disadvantages](/class-book/dbms/advantages-and-disadvantages-of-dbms/) | Strong benefits, real costs |
+| [Implications](/class-book/dbms/implications-of-the-database-approach/) | Standards, speed, flexibility, fresh data, savings, and duties |
+
+```mermaid
+flowchart LR
+    A[Why files fail] --> B[What the database approach is] --> C[Who uses it] --> D[What it costs and changes]
+```
+
+<Bn>
+
+পুরো অংশটা এক লাইনে: file-এ data ছড়িয়ে গরমিল হয় → database approach সেটা মেটায় → নানা ধরনের user নানা অনুমতিতে ব্যবহার করে → সুবিধার সঙ্গে খরচ ও দায়িত্বও আসে। আগে মনে করে উত্তর দাও, না পারলে সেই chapter-এ ফিরে যাও।
+
+</Bn>
+
+<Explain>
+
+"A DBMS keeps shared data in one place, describes and protects it, hides storage details, lets many users work safely with only the access they need, and brings benefits that have to be paid for in cost and care."
+
+</Explain>
+
+## Pairs that students mix up
+
+| This | Is not this |
+|---|---|
+| **Data**: raw facts | **Information**: facts with meaning |
+| **Database**: the organised data | **DBMS**: the software that manages it |
+| **Redundancy**: the same fact stored twice | **Inconsistency**: the copies disagree |
+| **Integrity**: data follows the rules | **Security**: only permitted people get access |
+| **Logical level**: what is stored | **Physical level**: how it is stored |
+| **View**: a saved query | **Table**: stored rows |
+| `COMMIT`: keep the changes | `ROLLBACK`: cancel them |
+| `GRANT`: give a permission | `REVOKE`: take it back |
+
+<Bn>
+
+এই জোড়াগুলো গুলিয়ে যায়: redundancy মানে একই তথ্য দুবার, inconsistency মানে দুই copy আলাদা; integrity মানে data নিয়ম মানে, security মানে অনুমতিপ্রাপ্তরাই ঢুকতে পারে; logical মানে *কী* রাখা, physical মানে *কীভাবে* রাখা।
+
+</Bn>
+
+## Practice questions
+
+<Level level="intermediate" />
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Software that manages a database is called:
+   a) an operating system  b) a DBMS  c) a compiler  d) a browser
+2. The same address stored in two files with different values is:
+   a) integrity  b) inconsistency  c) abstraction  d) recovery
+3. Metadata is kept in the:
+   a) system catalog  b) view level only  c) client program  d) keyboard
+4. Which level of abstraction is closest to the disk?
+   a) view  b) logical  c) physical  d) external
+5. A saved query that behaves like a table is a:
+   a) view  b) role  c) key  d) transaction
+6. All-or-nothing execution is called:
+   a) atomicity  b) durability  c) isolation  d) integration
+7. Who grants permissions?
+   a) the DBA  b) a naive end user  c) the browser  d) nobody
+8. Which is a disadvantage of a DBMS?
+   a) controlled redundancy  b) need for skilled staff  c) data sharing  d) recovery
+9. Which command cancels an uncommitted change?
+   a) `COMMIT`  b) `ROLLBACK`  c) `REVOKE`  d) `ALTER`
+10. Changing storage without changing the logical schema is:
+    a) physical data independence  b) logical data independence  c) redundancy  d) normalization
+11. A `FOREIGN KEY` mainly protects:
+    a) references between tables  b) the screen colour  c) the server name  d) the password length
+12. Combining departmental data into one consistent database is:
+    a) integration  b) fragmentation  c) isolation  d) duplication
+
+## Long questions
+
+1. Trace the history of database systems from manual records to cloud databases.
+2. Compare the file system and DBMS approaches.
+3. Explain the characteristics of the database approach.
+4. Explain the three levels of data abstraction and data independence.
+5. Describe the database users and the duties of a DBA.
+6. Discuss the advantages, disadvantages and implications of a DBMS.
+
+## Hands-on task
+
+Build a small **library** database on your own, using what you have seen.
+
+1. Create a database `library_db` with two tables: `books` (book id, title, copies) and `loans` (loan id, book id, borrower name).
+2. Make `loans.book_id` a foreign key, and stop `copies` from going below zero with a `CHECK`.
+3. Insert three books and two loans.
+4. Show each loan with the book title using a `JOIN`.
+5. Create a view that lists only titles.
+6. Try one insert that breaks each rule.
+
+**Expected result:** the join shows two rows, the view shows three titles, a loan for a missing book fails with error `1452`, and negative copies fail with error `3819`.
+
+<Bn>
+
+নিজে একটা ছোট **library** database বানাও: দুটো table, foreign key, `CHECK`, তিনটা বই আর দুটো loan, একটা `JOIN`, একটা view, আর প্রতিটা নিয়ম ভাঙার একটা করে চেষ্টা। Output কী হওয়া উচিত তা ওপরে লেখা আছে, মিলিয়ে নাও।
+
+</Bn>
+
+## Summary
+
+- You can now explain **why** databases exist, **what** makes the approach different, **who** uses it, and **what it costs**.
+- Next comes database architecture: data models, schemas and the three-schema architecture.
+
+## Checklist
+
+<Checklist
+  id="dbms/revision-fundamentals"
+  items={[
+    'I can explain each chapter idea aloud in under 30 seconds',
+    'I can separate the commonly confused pairs',
+    'I answered the practice questions without looking back',
+    'I completed the library task',
+  ]}
+/>

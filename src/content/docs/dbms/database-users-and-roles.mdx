@@ -1,0 +1,261 @@
+---
+title: "Database Users and Their Roles"
+description: Who works with a database, from the administrator to the person at the counter, and how MySQL roles give each of them the right permissions.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A college database is used by the principal, a clerk, a programmer, a student checking marks and the person who takes the backups. Should all of them be able to delete the marks table? Obviously not. This chapter is about **who** uses a database and **what each one may do**.
+
+## The main kinds of users
+
+| User | What they do | Example |
+|---|---|---|
+| **Database administrator (DBA)** | Installs and secures the DBMS, gives permissions, takes backups, watches performance, recovers from failures | The person responsible for the college database server |
+| **Database designer** | Decides what data to store and how: tables, keys, relationships, constraints | The person who designs the admission database |
+| **Application programmer** (software engineer) | Writes programs that use the database | The developer of the college website |
+| **Sophisticated user** | Writes their own queries, often for analysis | An analyst preparing result statistics |
+| **Specialised user** | Builds unusual database applications such as design, scientific or map systems | A team storing satellite or medical image data |
+| **Naive (parametric) end user** | Uses ready-made screens, without knowing SQL | A student viewing marks, a bank teller |
+
+*Naive* is a textbook term. It does not mean the person is foolish. It means they do not need to know how the database works.
+
+<Bn>
+
+**DBA** (Database Administrator): DBMS install, নিরাপত্তা, permission, backup, performance আর বিপদে উদ্ধার। **Database designer**: কী data কীভাবে থাকবে (table, key, সম্পর্ক, নিয়ম) ঠিক করেন। **Application programmer**: database ব্যবহার করে এমন program লেখেন। **Sophisticated user**: নিজেই query লিখে বিশ্লেষণ করেন। **Specialised user**: design, বিজ্ঞান বা মানচিত্রের মতো বিশেষ application বানান। **Naive end user**: SQL না জেনে তৈরি screen ব্যবহার করেন (marks দেখা student, bank teller)। "Naive" মানে বোকা নয়, মানে database কীভাবে চলে জানার দরকার নেই।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    E[End users] -->|screens| A[Applications]
+    P[Application programmers] -->|build| A
+    A --> D[DBMS]
+    S[Sophisticated users] -->|queries| D
+    DBA[DBA] -->|manages| D
+    DS[Database designer] -->|designs| DB[(Database)]
+    D --> DB
+```
+
+<Explain>
+
+"The designer decides what the database looks like, the DBA keeps it safe and running, programmers build applications on it, analysts query it directly, and ordinary end users just use the screens. Each gets only the permissions their job needs."
+
+</Explain>
+
+**Analogy.** A hospital. The architect designs the building (designer), the facility manager keeps it running and holds the master keys (DBA), equipment engineers set up the machines (programmers), a researcher studies the records (sophisticated user), and a patient uses the reception counter (end user).
+
+<Bn>
+
+হাসপাতাল ভাবো: architect (designer) নকশা করেন, facility manager-এর হাতে master চাবি (DBA), engineer যন্ত্র বসান (programmer), গবেষক record ঘাঁটেন (sophisticated user), রোগী শুধু reception counter ব্যবহার করেন (end user)।
+
+</Bn>
+
+## Least privilege
+
+<Level level="intermediate" />
+
+The **principle of least privilege** says: give every user the **smallest set of permissions** that lets them do their job, and nothing more. A mistake or a stolen password can then do only limited damage.
+
+In MySQL, permissions are given with `GRANT` and taken back with `REVOKE`. A **role** is a named bundle of permissions. You grant the permissions to the role once, then give the role to any number of users.
+
+The following statements need an administrator account.
+
+```sql
+CREATE DATABASE college_users;
+USE college_users;
+
+CREATE TABLE marks (roll INT PRIMARY KEY, subject VARCHAR(30), score INT);
+INSERT INTO marks VALUES (1, 'DBMS', 78), (2, 'DBMS', 91);
+
+CREATE ROLE 'report_reader', 'teacher';
+GRANT SELECT ON college_users.marks TO 'report_reader';
+GRANT SELECT, INSERT, UPDATE ON college_users.marks TO 'teacher';
+
+CREATE USER 'analyst'@'localhost' IDENTIFIED BY 'ChangeThis#2026';
+CREATE USER 'sir'@'localhost' IDENTIFIED BY 'ChangeThis#2027';
+
+GRANT 'report_reader' TO 'analyst'@'localhost';
+GRANT 'teacher' TO 'sir'@'localhost';
+SET DEFAULT ROLE ALL TO 'analyst'@'localhost', 'sir'@'localhost';
+
+SHOW GRANTS FOR 'sir'@'localhost' USING 'teacher';
+```
+
+Output:
+
+```text
++------------------------------------------------------------------------------+
+| Grants for sir@localhost                                                     |
++------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `sir`@`localhost`                                      |
+| GRANT SELECT, INSERT, UPDATE ON `college_users`.`marks` TO `sir`@`localhost` |
+| GRANT `teacher`@`%` TO `sir`@`localhost`                                     |
++------------------------------------------------------------------------------+
+```
+
+What each statement does:
+
+| Statement | Meaning |
+|---|---|
+| `CREATE ROLE` | Make an empty, named set of permissions |
+| `GRANT ... ON db.table TO role` | Put a permission into the role |
+| `SELECT, INSERT, UPDATE` | Read rows, add rows, change rows. `DELETE` is deliberately not given |
+| `GRANT role TO user` | Give the user everything in the role |
+| `SET DEFAULT ROLE ALL` | Switch the roles on automatically when the user signs in. Without it, the role is granted but not active |
+| `SHOW GRANTS ... USING role` | List a user's permissions, including those from that role |
+
+`USAGE` in the output means "no permission by itself, only the right to sign in". `'sir'@'localhost'` is the user `sir` connecting from the same computer. Choose your own passwords.
+
+<Bn>
+
+**Least privilege** নীতি: কাজের জন্য যতটুকু লাগে, ঠিক ততটুকুই অনুমতি। তাতে ভুল বা password চুরি হলেও ক্ষতি সীমিত থাকে। **Role** হলো অনুমতির নাম-দেওয়া গুচ্ছ: একবার role-কে অনুমতি দাও, তারপর যত user-কে ইচ্ছে role দাও। `SET DEFAULT ROLE ALL` না দিলে role দেওয়া থাকলেও login-এর সময় চালু হয় না। Output-এর `USAGE` মানে শুধু login করার অধিকার, আর কিছু না। Teacher-কে ইচ্ছে করেই `DELETE` দেওয়া হয়নি।
+
+</Bn>
+
+## Test it
+
+Sign in as each user and try things. In a terminal:
+
+```bash
+mysql -u analyst -p college_users
+```
+
+`-u` is the user name and `-p` asks for the password. Then run:
+
+```sql
+SELECT * FROM marks;
+UPDATE marks SET score = 100 WHERE roll = 1;
+```
+
+Output:
+
+```text
++------+---------+-------+
+| roll | subject | score |
++------+---------+-------+
+|    1 | DBMS    |    78 |
+|    2 | DBMS    |    91 |
++------+---------+-------+
+ERROR 1142 (42000): UPDATE command denied to user 'analyst'@'localhost' for table 'marks'
+```
+
+The analyst can read but cannot change anything. The DBMS enforces this, so no application bug can get around it for that account.
+
+<Bn>
+
+`analyst` পড়তে পারে, কিন্তু বদলাতে পারে না। নিয়মটা DBMS নিজে চাপায়, তাই ওই account দিয়ে কোনো application-এর ভুলেও data বদলাবে না।
+
+</Bn>
+
+## The DBA's work in detail
+
+<Level level="advanced" />
+
+- **Security:** accounts, roles, passwords and network access; reviewing who still needs what.
+- **Backup and recovery:** regular backups, and, just as important, **testing that a backup can be restored**.
+- **Performance:** finding slow queries, adding suitable indexes, sizing memory and disk.
+- **Availability:** monitoring, upgrades and failover planning.
+- **Change control:** reviewing changes to the structure before they reach the live database.
+
+In small teams one developer does all of these. With managed cloud databases the provider handles much of the installation, patching and backup machinery, but deciding who gets access and what to do when data is wrong still falls to you.
+
+<Bn>
+
+DBA-র কাজ: **Security** (account, role, কার এখনও অনুমতি দরকার তা যাচাই), **Backup ও recovery** (শুধু backup নেওয়া নয়, **ফিরিয়ে আনা যায় কিনা পরীক্ষা করাও**), **Performance** (ধীর query, index), **Availability** (নজরদারি, upgrade), আর **change control**। Cloud database-এ অনেক কাজ provider করে, কিন্তু কে access পাবে তা তোমাকেই ঠিক করতে হয়।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)) and an administrator account.
+
+1. Run the setup block.
+
+   **Expected output:** the grants list shows `USAGE`, the three permissions on `marks`, and the role `teacher`.
+
+2. Sign in as `analyst` and run the two statements.
+
+   **Expected output:** two rows, then error `1142` for the `UPDATE`.
+
+3. Sign in as `sir` and run `UPDATE marks SET score = 80 WHERE roll = 1;` then `DELETE FROM marks;`
+
+   **Expected result:** the update succeeds. The delete fails with error `1142`.
+
+4. As administrator, run `REVOKE UPDATE ON college_users.marks FROM 'teacher';` then sign in as `sir` again and try the update.
+
+   **Expected result:** error `1142`. Changing the role changed what every member of it can do.
+
+5. Clean up: `DROP DATABASE college_users; DROP ROLE 'report_reader', 'teacher'; DROP USER 'analyst'@'localhost', 'sir'@'localhost';`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Everybody signs in as `root` | One account for each person, with only what they need |
+| Granting `ALL PRIVILEGES` to make an error go away | Grant the one permission that is missing |
+| "The DBA and the designer are the same job" | Designing and running are different jobs, even if one person does both |
+| Forgetting `SET DEFAULT ROLE` | The role stays inactive after sign-in |
+| Sharing one password among a team | Then nobody can tell who did what |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Who is mainly responsible for backup and security?
+   a) end user  b) DBA  c) application programmer  d) student
+2. A bank teller using a ready-made screen is a:
+   a) naive end user  b) DBA  c) database designer  d) specialised user
+3. Deciding the tables and keys is the job of the:
+   a) database designer  b) end user  c) network engineer  d) operator
+4. An analyst writing their own SQL is a:
+   a) naive user  b) sophisticated user  c) designer  d) hacker
+5. Least privilege means:
+   a) give everything  b) give only what the job needs  c) give nothing  d) give the same to all
+6. Which statement gives a permission?
+   a) `GRANT`  b) `REVOKE`  c) `SELECT`  d) `DROP`
+7. Which statement takes a permission away?
+   a) `REMOVE`  b) `REVOKE`  c) `ROLLBACK`  d) `RENAME`
+8. A role in MySQL is:
+   a) a table  b) a named set of permissions  c) a backup  d) a query
+9. Without `SET DEFAULT ROLE`, a granted role is:
+   a) deleted  b) not active automatically at sign-in  c) given to everyone  d) converted into a table
+10. Who uses the database only through screens and forms?
+    a) end user  b) DBA  c) designer  d) specialised user
+
+## Review questions
+
+**Short**
+
+1. What does a DBA do?
+2. Name three kinds of database users.
+3. What is the principle of least privilege?
+
+**Long**
+
+1. Describe the different database users and their roles.
+2. Explain the responsibilities of a database administrator.
+3. Explain how roles make permission management easier, with an example.
+
+## Summary
+
+- **Designer** shapes the database, **DBA** runs and protects it, **programmers** build on it, **sophisticated users** query it, **end users** use the screens.
+- Give **least privilege**.
+- `GRANT` and `REVOKE` control permissions; a **role** bundles them.
+
+## Checklist
+
+<Checklist
+  id="dbms/database-users-and-roles"
+  items={[
+    'I can describe six kinds of database users',
+    'I can list the main duties of a DBA',
+    'I can explain least privilege',
+    'I have created a role and given it to a user',
+    'I have seen a user refused an action they have no permission for',
+  ]}
+/>
