@@ -1,0 +1,241 @@
+---
+title: "Computer Characteristics: Speed, Storage, Accuracy, Diligence"
+description: What makes a computer useful, what its limits are, and how speed, storage and accuracy are really measured.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A bank must add interest to two crore accounts tonight, without one wrong rupee and without getting tired at 3 a.m. No group of people can do that. A computer can. What exactly gives it that power, and where does the power stop?
+
+## What is a computer?
+
+A **computer** is an electronic machine that takes **input**, **processes** it by following stored instructions, **stores** data, and gives **output**. This is often called the **IPOS cycle** (Input, Process, Output, Storage).
+
+<Bn>
+
+**Computer** হলো এমন electronic যন্ত্র যে **input** নেয়, জমা রাখা নির্দেশ মেনে **process** করে, data **store** করে আর **output** দেয়। একে বলে **IPOS cycle** (Input, Process, Output, Storage)।
+
+</Bn>
+
+## The main characteristics
+
+| Characteristic | What it means | Example |
+|---|---|---|
+| **Speed** | Does billions of simple steps in a second | Searching lakhs of records instantly |
+| **Accuracy** | Gives the same correct result every time for the same correct input | Payroll calculation |
+| **Diligence** | Never gets tired or bored | Running a server all night, every night |
+| **Storage** | Keeps very large amounts of data and finds it again | A whole library on one disk |
+| **Versatility** | One machine, many jobs, by changing the program | Video, accounts and games on one laptop |
+| **Automation** | Once started, works without step-by-step human help | A scheduled backup at 2 a.m. |
+
+<Bn>
+
+**Speed**: সেকেন্ডে কোটি কোটি সরল ধাপ। **Accuracy**: সঠিক input দিলে প্রতিবার একই সঠিক ফল। **Diligence**: ক্লান্তি বা বিরক্তি নেই। **Storage**: বিপুল data রাখা ও খুঁজে পাওয়া। **Versatility**: program বদলালেই অন্য কাজ। **Automation**: শুরু করে দিলে মানুষের সাহায্য ছাড়াই চলে।
+
+</Bn>
+
+## What a computer cannot do
+
+- It has **no common sense**. It does what the instructions say, not what you meant.
+- Its output is only as good as its input. This is **GIGO**: Garbage In, Garbage Out.
+- A wrong program gives wrong answers, very fast.
+- It does not **understand** meaning the way a person does. Even an AI system produces answers from patterns and can be confidently wrong, so its output needs checking.
+
+<Bn>
+
+Computer-এর **common sense** নেই; সে নির্দেশ মানে, তোমার মনের কথা নয়। **GIGO** (Garbage In, Garbage Out): ভুল input দিলে ভুল output। ভুল program খুব দ্রুত ভুল উত্তর দেয়। AI system-ও pattern থেকে উত্তর বানায়, জোর দিয়ে ভুল বলতে পারে, তাই যাচাই করতে হয়।
+
+</Bn>
+
+<Explain>
+
+"A computer is fast, accurate, tireless, versatile and can store a lot, but it has no common sense. It only follows instructions, so if the input or the program is wrong, the output is wrong. We call that garbage in, garbage out."
+
+</Explain>
+
+**Analogy.** A computer is like a very fast, very obedient clerk who has never used their own judgment. Ask them to shred "the old files" and they will shred every file older than a minute if that is what your rule said.
+
+<Bn>
+
+উপমা: ভীষণ দ্রুত, ভীষণ বাধ্য এক কেরানি, যে নিজের বিচারবুদ্ধি খাটায় না। নিয়মে ভুল থাকলে সেই ভুলই সে নিখুঁতভাবে করবে।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    I[Input] --> P[Process] --> O[Output]
+    P <--> S[Storage]
+```
+
+## Measuring speed and storage
+
+<Level level="intermediate" />
+
+**Clock speed** is the number of cycles a processor runs per second, measured in hertz. 3 GHz is 3 billion cycles per second. It is not the whole story: how much work each cycle does, the number of **cores**, and how fast data arrives from memory also matter.
+
+| Time unit | Value |
+|---|---|
+| millisecond (ms) | 1/1,000 second |
+| microsecond (µs) | 1/1,000,000 second |
+| nanosecond (ns) | 1/1,000,000,000 second |
+
+Storage is measured in **bytes** (8 bits). There are two systems of prefixes, and confusing them explains why a "1 TB" disk shows as about 931 in your operating system.
+
+| Decimal (SI) | Bytes | Binary (IEC) | Bytes |
+|---|---|---|---|
+| 1 kB | 1,000 | 1 KiB | 1,024 |
+| 1 MB | 1,000,000 | 1 MiB | 1,048,576 |
+| 1 GB | 10⁹ | 1 GiB | 2³⁰ |
+| 1 TB | 10¹² | 1 TiB | 2⁴⁰ |
+
+Disk makers use the decimal column. Many tools count in the binary column but print "GB" or "TB".
+
+<Bn>
+
+**Clock speed** মাপা হয় hertz-এ; 3 GHz মানে সেকেন্ডে ৩০০ কোটি cycle। তবে শুধু এটাই গতি নয়: প্রতি cycle-এ কত কাজ, কটা **core**, memory থেকে data কত দ্রুত আসে, সবই ব্যাপার। Storage মাপা হয় **byte**-এ (৮ bit)। Disk কোম্পানি ১০০০-এর হিসাবে (TB) লেখে, অনেক software ১০২৪-এর হিসাবে (TiB) গোনে, তাই "1 TB" disk দেখায় প্রায় 931।
+
+</Bn>
+
+## When "accurate" is not exact
+
+<Level level="advanced" />
+
+A computer is exact about **the bits it holds**, but numbers must fit into a fixed number of bits.
+
+- Most decimal fractions, such as 0.1, have no exact binary form. They are stored as the nearest **floating-point** value (the IEEE 754 standard). That is why money is usually kept as whole paise or in a decimal type.
+- Whole numbers also have a limit. In JavaScript's ordinary number type, integers are exact only up to 2⁵³ − 1.
+- Hardware can fail: a memory bit may flip. Servers use **ECC** (error-correcting code) memory to detect and fix single-bit errors.
+
+<Bn>
+
+Computer যে bit রাখে তাতে নিখুঁত, কিন্তু সংখ্যাকে নির্দিষ্ট সংখ্যক bit-এ ধরতে হয়। 0.1-এর মতো ভগ্নাংশ binary-তে ঠিকঠাক লেখা যায় না, কাছাকাছি **floating-point** মান (IEEE 754) রাখা হয়, তাই টাকার হিসাব পয়সার পূর্ণসংখ্যায় বা decimal type-এ রাখা হয়। পূর্ণসংখ্যারও সীমা আছে। Hardware-ও ভুল করতে পারে; server-এ তাই **ECC** memory।
+
+</Bn>
+
+## Code
+
+Save as `speed.js` and run `node speed.js`. `node` runs JavaScript outside the browser; `speed.js` is the file it runs. `process.hrtime.bigint()` reads a high-resolution clock in nanoseconds.
+
+```js title="speed.js"
+const start = process.hrtime.bigint();
+let sum = 0;
+for (let i = 1; i <= 100_000_000; i++) sum += i;
+const ms = Number(process.hrtime.bigint() - start) / 1e6;
+console.log("Sum:", sum);
+console.log("Time (ms):", Math.round(ms));
+console.log("0.1 + 0.2 =", 0.1 + 0.2);
+console.log("Largest safe integer:", Number.MAX_SAFE_INTEGER);
+console.log("One more than that, twice:", Number.MAX_SAFE_INTEGER + 1, Number.MAX_SAFE_INTEGER + 2);
+```
+
+```text
+Sum: 5000000050000000
+Time (ms): 469
+0.1 + 0.2 = 0.30000000000000004
+Largest safe integer: 9007199254740991
+One more than that, twice: 9007199254740992 9007199254740992
+```
+
+A hundred million additions took under half a second here; your time will differ. The last line shows two different sums giving the same number: the limit of the number type.
+
+<Bn>
+
+দশ কোটি যোগ হলো আধ সেকেন্ডের কমে (তোমার machine-এ সময় আলাদা হবে)। শেষ লাইনে দুটো আলাদা যোগফল একই দেখাচ্ছে, কারণ number type-এর সীমা পেরিয়ে গেছে।
+
+</Bn>
+
+## Lab
+
+**Setup:** Node.js installed, or the browser Console (`F12`; on Mac `Cmd + Option + J`), where you replace the `process.hrtime.bigint()` lines with `console.time("loop")` and `console.timeEnd("loop")`.
+
+1. Run `speed.js` three times.
+
+   **Expected result:** the same `Sum` every time, and a slightly different time each time.
+
+2. Change `100_000_000` to `10_000_000`.
+
+   **Expected result:** `Sum: 50000005000000`, and roughly one tenth of the time.
+
+3. Run `console.log(0.1 * 3)`.
+
+   **Expected output:** `0.30000000000000004`.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Computers never make mistakes" | They follow instructions exactly; wrong program or input gives wrong output |
+| Treating GHz as the only measure of speed | Cores, work per cycle and memory speed matter too |
+| Comparing floating-point numbers with `===` | Compare within a small tolerance, or use whole units |
+| Reading MB and Mb as the same | B is byte, b is bit; 1 byte = 8 bits |
+| Thinking a disk lost space because it shows 931 | Decimal and binary units differ |
+
+## In an interview
+
+:::tip[How to say it]
+"I would describe a computer by speed, accuracy, diligence, storage, versatility and automation, and then add the limit: it has no judgment of its own, so quality of input and program decides quality of output."
+
+Likely follow-ups: what GIGO means, why floating-point results can look wrong, the difference between GB and GiB, and why clock speed alone does not rank two processors.
+:::
+
+<Bn>
+
+Interview-তে গুণগুলো বলে সঙ্গে সীমাটাও বলো: নিজের বিচার নেই, তাই input আর program-এর মানই ফলের মান ঠিক করে। পরের প্রশ্ন আসতে পারে GIGO, floating-point, GB বনাম GiB, clock speed নিয়ে।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which characteristic means a computer does not get tired?
+   a) accuracy  b) diligence  c) versatility  d) storage
+2. GIGO stands for:
+   a) Garbage In, Garbage Out  b) General Input, General Output  c) Graphics In, Graphics Out  d) Global Internet Gateway Operation
+3. 1 KiB is:
+   a) 1,000 bytes  b) 1,024 bytes  c) 1,024 bits  d) 8 bytes
+4. One nanosecond is:
+   a) 10⁻³ s  b) 10⁻⁶ s  c) 10⁻⁹ s  d) 10⁻¹² s
+5. Using one machine for accounts and for video shows:
+   a) diligence  b) versatility  c) accuracy  d) speed
+6. ECC memory is used to:
+   a) increase clock speed  b) detect and correct bit errors  c) store files permanently  d) cool the processor
+
+## Review questions
+
+**Short**
+
+1. What is the IPOS cycle?
+2. List any four characteristics of a computer.
+3. What is the difference between a bit and a byte?
+
+**Long**
+
+1. Explain the characteristics of a computer with an example for each.
+2. "A computer is only as accurate as its instructions." Discuss.
+3. Explain why a computer can give an inexact answer to `0.1 + 0.2`.
+
+## Summary
+
+- A computer takes input, processes, stores and outputs.
+- Strengths: speed, accuracy, diligence, storage, versatility, automation.
+- Limits: no common sense; GIGO.
+- Storage units come in decimal (kB, GB) and binary (KiB, GiB) forms.
+- Fixed-size numbers have limits in range and precision.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/computer-characteristics"
+  items={[
+    'I can explain the IPOS cycle',
+    'I can name the characteristics of a computer with examples',
+    'I can explain GIGO',
+    'I know the difference between GB and GiB',
+    'I can say why 0.1 + 0.2 is not exactly 0.3',
+  ]}
+/>

@@ -1,0 +1,235 @@
+---
+title: "Historic Evolution of Computers"
+description: From counting tools to microprocessors, the generations of computers, India's early machines, and why the story keeps changing hardware.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A machine of the 1940s filled a large room and needed a team to run it. The phone in your pocket does far more. What changed in between, and in what order?
+
+## Before electronics
+
+| When | Device or idea | Why it matters |
+|---|---|---|
+| Ancient times | **Abacus** | Counting tool with beads |
+| 1642 | **Pascal's calculator** (Pascaline) | Mechanical addition and subtraction |
+| 1670s | **Leibniz's stepped reckoner** | Also multiplication and division |
+| 1804 | **Jacquard loom** | Punched cards controlled a weaving pattern |
+| 1822 / 1837 | Babbage's **Difference Engine** and **Analytical Engine** designs | The Analytical Engine had memory, a processing unit and input by cards |
+| 1843 | **Ada Lovelace's** notes | Published what is regarded as an early computer program |
+| 1890 | **Hollerith's** punched-card tabulator | Used for the US census; his company later became part of IBM |
+
+<Bn>
+
+Electronics-এর আগে: **abacus**, Pascal-এর যান্ত্রিক যোগ-বিয়োগ, Leibniz-এর গুণ-ভাগ, **Jacquard loom**-এর punched card, **Babbage**-এর Analytical Engine (memory, processing unit, card input; সম্পূর্ণ বানানো হয়নি), **Ada Lovelace**-এর notes, আর Hollerith-এর census tabulator।
+
+</Bn>
+
+## Early electronic computers
+
+- **Atanasoff-Berry Computer** (around 1942): an early electronic digital machine for solving equations; not general-purpose.
+- **Colossus** (1943-44): British code-breaking machine.
+- **ENIAC** (completed 1945, made public 1946): general-purpose, about 18,000 vacuum tubes, programmed by cables and switches.
+- **Manchester Baby** (1948): the first run of a program **stored in electronic memory**.
+- **EDSAC** (1949): an early practical stored-program computer.
+- **UNIVAC I** (1951): an early commercial computer in the US.
+
+"Which was the first computer?" has no single answer. It depends on whether you require electronic, programmable, general-purpose or stored-program. Say which one you mean.
+
+<Bn>
+
+প্রথম দিকের electronic machine: **ABC**, **Colossus** (code ভাঙা), **ENIAC** (প্রায় ১৮,০০০ vacuum tube), **Manchester Baby** (১৯৪৮, memory-তে রাখা program প্রথম চলে), **EDSAC**, **UNIVAC I** (বাণিজ্যিক)। "প্রথম computer কোনটা" প্রশ্নের একটা উত্তর নেই; electronic, general-purpose না stored-program, কোন অর্থে তা বলতে হয়।
+
+</Bn>
+
+## Generations
+
+The generation labels are a teaching convention; the year ranges are approximate and differ between books.
+
+| Generation | Approx. period | Main technology | Typical features |
+|---|---|---|---|
+| First | 1940s to mid 1950s | **Vacuum tubes** | Huge, hot, machine language |
+| Second | mid 1950s to mid 1960s | **Transistors** | Smaller, more reliable; assembly, FORTRAN, COBOL |
+| Third | mid 1960s to early 1970s | **Integrated circuits** | Operating systems with time-sharing |
+| Fourth | 1971 onwards | **Microprocessors** (LSI/VLSI) | Personal computers, GUIs, networks |
+| Fifth | Present and future idea | AI and massive parallelism | Named after a Japanese project of the 1980s; no sharp boundary |
+
+<Bn>
+
+Generation ভাগটা পড়ানোর সুবিধার জন্য, সাল মোটামুটি। **১ম**: vacuum tube। **২য়**: transistor। **৩য়**: integrated circuit, time-sharing OS। **৪র্থ**: microprocessor, PC, network। **৫ম**: AI ও parallel processing-এর ধারণা, স্পষ্ট সীমা নেই।
+
+</Bn>
+
+<Explain>
+
+"Computers moved from vacuum tubes to transistors, then integrated circuits, then microprocessors. Each step made them smaller, faster, cheaper and more reliable."
+
+</Explain>
+
+**Analogy.** Lighting: oil lamp, bulb, tube light, LED. The job stays the same; each new technology does it with less space and power.
+
+<Bn>
+
+উপমা: প্রদীপ → bulb → tube light → LED। কাজ একই, প্রতি ধাপে কম জায়গা আর কম বিদ্যুৎ।
+
+</Bn>
+
+```mermaid
+timeline
+    title Key steps
+    1837 : Analytical Engine design
+    1945 : ENIAC
+    1947 : Transistor
+    1958 : Integrated circuit
+    1971 : Intel 4004 microprocessor
+    1981 : IBM PC
+```
+
+## India's early steps
+
+<Level level="intermediate" />
+
+- **1955:** the Indian Statistical Institute, Calcutta, installed a British HEC-2M, among the first digital computers in India.
+- **Around 1960:** **TIFRAC**, designed and built at the Tata Institute of Fundamental Research, Bombay, went into service.
+- **1991:** C-DAC built **PARAM 8000**, a parallel supercomputer, after India faced limits on importing such machines.
+
+<Bn>
+
+ভারতে: ১৯৫৫-এ কলকাতার ISI-তে HEC-2M; প্রায় ১৯৬০-এ TIFR-এর নিজস্ব **TIFRAC**; ১৯৯১-এ C-DAC-এর supercomputer **PARAM 8000**।
+
+</Bn>
+
+## Why the curve was so steep
+
+<Level level="advanced" />
+
+**Moore's law** is Gordon Moore's observation (1965, revised 1975) that the number of transistors on a chip doubles roughly every two years. It is a trend the industry planned around, not a law of physics.
+
+Around the mid-2000s, clock speeds stopped rising quickly because smaller transistors no longer gave a matching drop in power (the end of **Dennard scaling**). Chip makers then added **more cores**, and later specialised units such as **GPUs** and AI accelerators. So modern software must work in parallel to use the hardware.
+
+<Bn>
+
+**Moore's law**: chip-এ transistor সংখ্যা মোটামুটি প্রতি দুই বছরে দ্বিগুণ হয়, এটা পর্যবেক্ষণ, প্রকৃতির নিয়ম নয়। ২০০০-এর দশকের মাঝামাঝি থেকে তাপ আর বিদ্যুতের জন্য clock speed বাড়া থেমে যায় (**Dennard scaling** শেষ), তাই আসে বেশি **core**, **GPU**, AI accelerator।
+
+</Bn>
+
+## Code
+
+This applies a perfect doubling every two years to the Intel 4004 (about 2,300 transistors). Run `node moore.js`. `**` means "to the power of"; five doublings happen in ten years.
+
+```js title="moore.js"
+let transistors = 2300;
+for (let year = 1971; year <= 2021; year += 10) {
+  console.log(year, Math.round(transistors).toLocaleString("en-US"));
+  transistors *= 2 ** 5;
+}
+```
+
+```text
+1971 2,300
+1981 73,600
+1991 2,355,200
+2001 75,366,400
+2011 2,411,724,800
+2021 77,175,193,600
+```
+
+Large chips around 2021 had tens of billions of transistors, so the simple model lands in the right range.
+
+<Bn>
+
+সহজ দ্বিগুণের হিসাবেই ২০২১-এ হাজার কোটির ঘরে পৌঁছায়, যা বাস্তবের বড় chip-এর কাছাকাছি।
+
+</Bn>
+
+## Lab
+
+1. Change the start to `year = 2001` with `transistors = 42_000_000` (the Pentium 4 of 2000 had about 42 million).
+
+   **Expected output:** first line `2001 42,000,000`, next `2011 1,344,000,000`.
+
+2. Change `2 ** 5` to `2 ** 2` (doubling every five years) and run the original program.
+
+   **Expected output:** `1981 9,200` as the second line.
+
+3. On paper, put these in order: transistor, vacuum tube, microprocessor, integrated circuit.
+
+   **Expected result:** vacuum tube, transistor, integrated circuit, microprocessor.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Babbage built the Analytical Engine" | He designed it; it was not completed |
+| "ENIAC stored its program in memory" | It was set up with cables and switches at first |
+| Treating generation years as exact | They are approximate and overlap |
+| Calling Moore's law a physical law | It is an observed trend |
+
+## In an interview
+
+:::tip[How to say it]
+"I think of it as a change of building block: tubes, transistors, integrated circuits, microprocessors. Each change cut size and cost and widened who could use a computer."
+
+Likely follow-ups: who Babbage and Lovelace were, what "stored program" means, what Moore's law says, and why processors now have many cores.
+:::
+
+<Bn>
+
+সাল মুখস্থ না করে "মূল উপাদান বদলেছে" এই সুতো ধরে বলো। Stored program আর multi-core নিয়ে পরের প্রশ্ন আসতে পারে।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. The first generation used:
+   a) transistors  b) vacuum tubes  c) integrated circuits  d) microprocessors
+2. Who designed the Analytical Engine?
+   a) Pascal  b) Babbage  c) Hollerith  d) Leibniz
+3. The Intel 4004 is a:
+   a) vacuum tube  b) microprocessor  c) punched card  d) printer
+4. TIFRAC was built in:
+   a) India  b) USA  c) Japan  d) France
+5. Time-sharing operating systems are associated with which generation?
+   a) first  b) third  c) none  d) before electronics
+6. Moore's law is about:
+   a) disk rotation  b) transistor count on chips  c) network speed only  d) screen size
+
+## Review questions
+
+**Short**
+
+1. Name two mechanical calculating devices.
+2. What was ENIAC?
+3. What is a microprocessor?
+
+**Long**
+
+1. Describe the generations of computers with their technology and features.
+2. Explain Babbage's Analytical Engine and why it resembles a modern computer.
+3. What is Moore's law, and how did its limits change processor design?
+
+## Summary
+
+- Mechanical and punched-card machines came before electronics.
+- Generations: tubes, transistors, ICs, microprocessors, then AI and parallelism.
+- India: HEC-2M at ISI, TIFRAC, PARAM.
+- Moore's law describes growth; power limits led to multi-core designs.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/history-of-computers"
+  items={[
+    'I can name the main devices before electronic computers',
+    'I can explain the generations and their technology',
+    'I can say what stored program means',
+    'I know India\'s early computers',
+    'I can explain Moore\'s law and multi-core processors',
+  ]}
+/>

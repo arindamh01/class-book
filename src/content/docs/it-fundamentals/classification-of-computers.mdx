@@ -1,0 +1,232 @@
+---
+title: "Classification of Computers and Personal Computers"
+description: Computers grouped by signal, purpose and size, and the personal computer family from desktop to tablet.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A weather office, a bank, a student and a washing machine all use computers. They would be badly served by the same one. How do we sort them?
+
+## By the kind of data
+
+- **Analog computer:** works with continuously changing quantities (an old mechanical speedometer is an analog device).
+- **Digital computer:** works with discrete values, 0 and 1. Almost every computer today.
+- **Hybrid computer:** measures analog quantities and processes them digitally, as in some medical and industrial monitoring equipment.
+
+<Bn>
+
+**Analog**: অবিরত বদলানো পরিমাণ নিয়ে কাজ। **Digital**: 0 আর 1; আজকের প্রায় সব computer। **Hybrid**: analog মাপে, digital-এ হিসাব (কিছু চিকিৎসা ও কারখানার যন্ত্র)।
+
+</Bn>
+
+## By purpose
+
+**General-purpose** computers run many kinds of programs. **Special-purpose** computers do one job: a microwave controller, a car's brake controller. A computer built into another product is an **embedded system**.
+
+<Bn>
+
+**General-purpose** অনেক রকম কাজ করে; **special-purpose** একটাই। অন্য যন্ত্রের ভেতরে বসানো computer হলো **embedded system**।
+
+</Bn>
+
+## By size and power
+
+| Class | Typical use | Notes |
+|---|---|---|
+| **Supercomputer** | Weather models, scientific simulation, AI training | Thousands of processors working in parallel |
+| **Mainframe** | Banks, airlines: huge numbers of transactions | Very high reliability and input/output |
+| **Minicomputer** (midrange) | Departments, in the past | Term now mostly replaced by "server" |
+| **Microcomputer** | Personal computers, phones | Built around a microprocessor |
+
+<Bn>
+
+**Supercomputer**: আবহাওয়া, বিজ্ঞান, AI; হাজার হাজার processor একসাথে। **Mainframe**: bank, airline-এর বিপুল transaction; খুব নির্ভরযোগ্য। **Minicomputer**: আগে বিভাগের কাজে, এখন "server" বলা হয়। **Microcomputer**: microprocessor-ভিত্তিক PC, phone।
+
+</Bn>
+
+## Personal computers
+
+A **personal computer (PC)** is meant for one person at a time.
+
+| Type | Shape | Strength | Weakness |
+|---|---|---|---|
+| **Desktop** | Separate monitor, keyboard, system unit | Easy to upgrade and repair, more power for the price | Not portable |
+| **Laptop** | Folding, with battery | Portable | Harder to upgrade |
+| **Palmtop / PDA** | Hand-held, small keys or stylus | Pocket size | Largely replaced by smartphones |
+| **Tablet** | Flat touch screen | Light, long battery, good for reading and drawing | Typing is slower without a keyboard |
+
+<Bn>
+
+**PC** একজনের ব্যবহারের জন্য। **Desktop**: upgrade সহজ, দামে বেশি শক্তি, বহনযোগ্য নয়। **Laptop**: বহনযোগ্য, upgrade কঠিন। **Palmtop/PDA**: হাতের তালুর, এখন smartphone সে জায়গা নিয়েছে। **Tablet**: touch screen, হালকা, keyboard ছাড়া typing ধীর।
+
+</Bn>
+
+<Explain>
+
+"Computers can be classified by data as analog, digital or hybrid, by purpose as general or special, and by size as super, mainframe, mini and micro. Personal computers are the micro class for one user."
+
+</Explain>
+
+**Analogy.** Vehicles: a goods train (mainframe) moves a huge steady load; a racing car (supercomputer) goes all out on one hard problem; a scooter (PC) serves one person.
+
+<Bn>
+
+উপমা: মালগাড়ি (mainframe) বিপুল ভার টানে, racing car (supercomputer) একটা কঠিন কাজে সর্বশক্তি, scooter (PC) একজনের।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    C[Computers] --> D[By data: analog, digital, hybrid]
+    C --> P[By purpose: general, special]
+    C --> S[By size: super, mainframe, mini, micro]
+    S --> PC[Personal: desktop, laptop, palmtop, tablet]
+```
+
+## Mainframe or supercomputer?
+
+<Level level="intermediate" />
+
+Both are large, but they are built for different work. A supercomputer is rated by how many **floating-point operations per second (FLOPS)** it can do on one big calculation. A mainframe is designed to handle very many small transactions at once without stopping. The TOP500 list ranks supercomputers twice a year; the leading systems are now **exascale**, above 10¹⁸ FLOPS.
+
+<Bn>
+
+Supercomputer মাপা হয় **FLOPS**-এ: একটা বিরাট হিসাব কত দ্রুত। Mainframe বানানো অসংখ্য ছোট transaction না থেমে সামলাতে। সবচেয়ে বড় supercomputer এখন **exascale** (10¹⁸ FLOPS-এর ওপরে)।
+
+</Bn>
+
+## Clusters and cloud
+
+<Level level="advanced" />
+
+The size classes blur today.
+
+- A **cluster** joins many ordinary servers over a fast network to work as one system. Most supercomputers are built this way.
+- **Cloud computing** rents computers, storage and services over the internet. NIST describes it by on-demand self-service, broad network access, resource pooling, rapid elasticity and measured service.
+- Service models: **IaaS** (rented machines), **PaaS** (rented platform to run your code), **SaaS** (finished software in a browser).
+
+<Bn>
+
+আজ আকারভিত্তিক ভাগ ঝাপসা। **Cluster**: অনেক সাধারণ server দ্রুত network-এ জুড়ে এক system। **Cloud computing**: internet-এ computer ও service ভাড়া। **IaaS** (machine ভাড়া), **PaaS** (code চালানোর platform), **SaaS** (browser-এ তৈরি software)।
+
+</Bn>
+
+## Code
+
+Find out what kind of machine you are on. These Linux commands were run in an Ubuntu 26.04 container on an ARM laptop.
+
+```bash
+uname -m
+nproc
+free -h
+```
+
+```text
+aarch64
+10
+               total        used        free      shared  buff/cache   available
+Mem:           7.7Gi       3.6Gi       1.3Gi        72Mi       3.0Gi       4.0Gi
+Swap:          1.0Gi          0B       1.0Gi
+```
+
+- `uname` prints system information. `-m` means **machine**: the processor architecture. `aarch64` is 64-bit ARM; many PCs print `x86_64`.
+- `nproc` prints the number of processing units available.
+- `free` shows memory use. `-h` means **human-readable**: units such as Gi instead of raw numbers. In many other commands `-h` means help, so check `--help`.
+
+Inside a container you see the resources given to the container's virtual machine, not necessarily the whole laptop.
+
+<Bn>
+
+`uname -m`: processor architecture (`-m` = machine)। `nproc`: কটা processing unit। `free -h`: memory কত (`-h` = human-readable, Gi-তে; অনেক command-এ `-h` মানে help)। Container-এর ভেতরে তাকে দেওয়া resource-ই দেখা যায়।
+
+</Bn>
+
+## Lab
+
+**Setup:** a Linux terminal (WSL, or `docker run --rm -it ubuntu:26.04`; `--rm` removes the container afterwards, `-i` keeps input open, `-t` gives a terminal).
+
+1. Run `uname -s`. `-s` here means the kernel **name**.
+
+   **Expected output:** `Linux`
+
+2. Run `uname -m` and `nproc`.
+
+   **Expected result:** your architecture (`x86_64` or `aarch64`) and a number of 1 or more.
+
+3. List three embedded systems in your home.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Mainframe and supercomputer are the same" | Transactions versus heavy calculation |
+| Calling every large computer a supercomputer | It is about calculation performance |
+| "A phone is not a computer" | It takes input, processes, stores and outputs |
+| "Cloud means no physical computer" | It is someone else's computers in data centres |
+
+## In an interview
+
+:::tip[How to say it]
+"The classic classes are super, mainframe, mini and micro. In practice today the choice is between a personal device, a server, a cluster and a cloud service, based on the workload."
+
+Likely follow-ups: mainframe versus supercomputer, what an embedded system is, desktop versus laptop trade-offs, and the three cloud service models.
+:::
+
+<Bn>
+
+পুরনো ভাগ বলে আজকের বাস্তবটাও বলো: device, server, cluster, cloud; কাজের ধরন দেখে বাছা হয়।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A washing machine controller is:
+   a) a mainframe  b) an embedded special-purpose computer  c) a supercomputer  d) a palmtop
+2. FLOPS measures:
+   a) storage  b) floating-point operations per second  c) screen size  d) typing speed
+3. Which is easiest to upgrade?
+   a) tablet  b) palmtop  c) desktop  d) smartphone
+4. A computer that measures analog values and processes them digitally is:
+   a) hybrid  b) mainframe  c) embedded only  d) analog
+5. SaaS means:
+   a) rented hardware only  b) software used as a service  c) a type of RAM  d) a printer standard
+
+## Review questions
+
+**Short**
+
+1. What is an embedded system?
+2. Name four types of personal computer.
+3. What is a cluster?
+
+**Long**
+
+1. Classify computers by data, purpose and size.
+2. Compare desktop, laptop, palmtop and tablet computers.
+3. Compare a mainframe with a supercomputer.
+
+## Summary
+
+- Classes: analog, digital, hybrid; general and special purpose; super, mainframe, mini, micro.
+- PCs: desktop, laptop, palmtop, tablet.
+- Mainframes handle transactions; supercomputers handle heavy calculation.
+- Clusters and cloud combine many machines.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/classification-of-computers"
+  items={[
+    'I can classify computers in three ways',
+    'I can compare the types of personal computer',
+    'I can explain mainframe versus supercomputer',
+    'I know what an embedded system is',
+    'I can explain IaaS, PaaS and SaaS',
+  ]}
+/>

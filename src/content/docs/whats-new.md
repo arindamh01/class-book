@@ -5,6 +5,11 @@ description: What has been added to the book.
 
 ## 16 December 2026
 
+- New chapter: [Computer Characteristics: Speed, Storage, Accuracy, Diligence](/class-book/it-fundamentals/computer-characteristics/)
+- New chapter: [Digital Signals, Binary System and ASCII](/class-book/it-fundamentals/digital-signals-binary-and-ascii/)
+- New chapter: [Historic Evolution of Computers](/class-book/it-fundamentals/history-of-computers/)
+- New chapter: [Classification of Computers and Personal Computers](/class-book/it-fundamentals/classification-of-computers/)
+- New chapter: [Hardware & Software, Von Neumann Model](/class-book/it-fundamentals/hardware-software-and-von-neumann/)
 - New chapter: [Data Models: Hierarchical, Network, Relational](/class-book/dbms/data-models/)
 - New chapter: [Schemas and Instances](/class-book/dbms/schemas-and-instances/)
 - New chapter: [Three-Schema DBMS Architecture](/class-book/dbms/three-schema-architecture/)

@@ -1,0 +1,251 @@
+---
+title: "Digital Signals, Binary System and ASCII"
+description: How a machine that only knows two states stores numbers and text, from voltage levels to ASCII and UTF-8.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Your computer has no letter "A" anywhere inside it. It only has tiny switches that are on or off. So how does the "A" you typed survive, travel across the world and appear on a friend's screen?
+
+## Analog and digital signals
+
+An **analog signal** changes smoothly and can take any value in a range, like the voltage from a microphone. A **digital signal** takes only a few fixed levels, usually two. We read one level as **1** and the other as **0**.
+
+Two levels are chosen because they are easy to tell apart even with electrical noise. A slightly weak "high" is still clearly high, and the circuit can restore it to a clean value.
+
+<Bn>
+
+**Analog signal** মসৃণভাবে বদলায়, সীমার মধ্যে যেকোনো মান হতে পারে (microphone-এর voltage)। **Digital signal**-এর কয়েকটা নির্দিষ্ট স্তর, সাধারণত দুটো: **0** আর **1**। দুই স্তর সহজে আলাদা করা যায়, noise থাকলেও চেনা যায়।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    S[Sound] --> M[Microphone: analog] --> A[ADC samples it] --> D[Digital: 0s and 1s] --> Q[DAC] --> Sp[Speaker: analog]
+```
+
+An **ADC** (analog-to-digital converter) measures the signal many times a second. A **DAC** does the reverse.
+
+<Bn>
+
+**ADC** (analog থেকে digital) সেকেন্ডে বহুবার signal মেপে সংখ্যা বানায়, **DAC** উল্টোটা করে।
+
+</Bn>
+
+## The binary system
+
+**Binary** is a number system with base 2: only the digits 0 and 1. One binary digit is a **bit**. Eight bits are a **byte**. In decimal each place is worth 10 times the one on its right; in binary, 2 times.
+
+| Place value | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+|---|---|---|---|---|---|---|---|---|
+| 77 in binary | 0 | 1 | 0 | 0 | 1 | 1 | 0 | 1 |
+
+64 + 8 + 4 + 1 = 77.
+
+**Decimal to binary:** divide by 2 again and again, and read the remainders from last to first.
+
+With *n* bits you can make 2ⁿ different patterns: 8 bits give 256, from 0 to 255.
+
+<Bn>
+
+**Binary** হলো base 2: শুধু 0 আর 1। একটা ঘর = **bit**, ৮ bit = **byte**। ডানদিক থেকে ঘরের মান 1, 2, 4, 8…। 77 = 64 + 8 + 4 + 1। Decimal থেকে binary করতে বারবার 2 দিয়ে ভাগ করে ভাগশেষ নিচ থেকে ওপরে পড়ো। *n* bit দিয়ে 2ⁿ রকম pattern হয়।
+
+</Bn>
+
+## Octal and hexadecimal
+
+**Hexadecimal** (base 16) uses 0-9 and A-F. One hex digit is exactly 4 bits, so a byte is two hex digits: `01001101` is `4D`. **Octal** (base 8) packs 3 bits into a digit and is still used in Linux file permissions.
+
+<Bn>
+
+**Hexadecimal** (base 16): 0-9 আর A-F; এক hex digit = ঠিক ৪ bit, তাই এক byte = দুই hex digit। **Octal** (base 8): এক digit = ৩ bit; Linux file permission-এ দেখা যায়।
+
+</Bn>
+
+<Explain>
+
+"Computers use two voltage levels, so everything is stored in binary. Eight bits make a byte, and hexadecimal is just a short way to write binary, because one hex digit equals four bits."
+
+</Explain>
+
+**Analogy.** A row of light bulbs. With one bulb you can send two messages. Each extra bulb doubles the number of messages.
+
+<Bn>
+
+উপমা: সারি সারি bulb। একটায় দুটো বার্তা; প্রতিটা নতুন bulb বার্তার সংখ্যা দ্বিগুণ করে।
+
+</Bn>
+
+## ASCII and Unicode
+
+<Level level="intermediate" />
+
+A **character code** gives every character a number. **ASCII** (American Standard Code for Information Interchange, first published in 1963) uses **7 bits**, so 128 codes: English letters, digits, punctuation and control codes such as newline.
+
+| Characters | Codes |
+|---|---|
+| Control codes | 0-31 and 127 |
+| Space | 32 |
+| `0` to `9` | 48-57 |
+| `A` to `Z` | 65-90 |
+| `a` to `z` | 97-122 |
+
+A lowercase letter is its capital plus 32, a difference of exactly one bit.
+
+"Extended ASCII" is not one standard: many different 8-bit sets used codes 128-255 differently. ASCII cannot write Bengali. **Unicode** gives a number (a **code point**) to characters of almost all writing systems, and **UTF-8** stores those numbers in 1 to 4 bytes. ASCII text is already valid UTF-8.
+
+<Bn>
+
+**ASCII** ৭ bit-এর code, মোট ১২৮টা: ইংরেজি অক্ষর, সংখ্যা, চিহ্ন, control code। ছোট হাতের অক্ষর = বড় হাতের + 32। বাংলা লেখা যায় না। **Unicode** প্রায় সব লিপির অক্ষরকে একটা সংখ্যা (**code point**) দেয়, **UTF-8** তা ১ থেকে ৪ byte-এ রাখে। ASCII লেখা এমনিতেই বৈধ UTF-8।
+
+</Bn>
+
+## Negative numbers, sound and images
+
+<Level level="advanced" />
+
+- **Two's complement** is how integers are usually stored with a sign. To get −5 in 8 bits, write 5 (`00000101`), flip every bit (`11111010`) and add 1 (`11111011`). The range of 8 signed bits is −128 to 127. The benefit: the same adder circuit handles addition and subtraction.
+- **Overflow** happens when a result does not fit: 127 + 1 becomes −128 in signed 8-bit arithmetic.
+- **Sampling.** To capture a sound faithfully, sample at more than twice the highest frequency in it (the Nyquist-Shannon theorem). Audio CDs use 44.1 kHz with 16 bits per sample.
+- **Images** are grids of pixels; 24-bit colour uses one byte each for red, green and blue.
+- **Error detection:** a **parity bit** makes the count of 1s even or odd. It catches any single flipped bit, but misses two.
+
+<Bn>
+
+**Two's complement**: ঋণাত্মক পূর্ণসংখ্যা রাখার প্রচলিত উপায়: bit উল্টে 1 যোগ। ৮ bit-এ সীমা −128 থেকে 127; একই circuit যোগ-বিয়োগ দুই-ই পারে। সীমা ছাড়ালে **overflow**। শব্দ ঠিকভাবে ধরতে সর্বোচ্চ frequency-র দ্বিগুণের বেশি হারে **sampling** করতে হয় (Nyquist-Shannon)। **Parity bit** একটা bit উল্টে গেলে ধরে, দুটো উল্টালে ধরতে পারে না।
+
+</Bn>
+
+## Code
+
+Run with `node codes.js`. `toString(2)` writes a number in base 2; `padStart(8, "0")` adds leading zeros to 8 places; `parseInt(text, 2)` reads base 2.
+
+```js title="codes.js"
+const n = 77;
+console.log(n.toString(2).padStart(8, "0"));
+console.log(parseInt("01001101", 2));
+console.log(n.toString(16).toUpperCase());
+for (const ch of "Hi!") {
+  const code = ch.charCodeAt(0);
+  console.log(ch, code, code.toString(2).padStart(8, "0"));
+}
+console.log([...Buffer.from("ক", "utf8")].map((b) => b.toString(16)).join(" "));
+console.log(String.fromCharCode("a".charCodeAt(0) - 32));
+```
+
+```text
+01001101
+77
+4D
+H 72 01001000
+i 105 01101001
+! 33 00100001
+e0 a6 95
+A
+```
+
+The Bengali letter ক takes **three bytes** in UTF-8.
+
+<Bn>
+
+`ch.charCodeAt(0)` অক্ষরের code দেয়। বাংলা ক UTF-8-এ **তিন byte** নেয়।
+
+</Bn>
+
+## Lab
+
+**Setup:** Node.js or the browser Console (the `Buffer` line works only in Node).
+
+1. Run `(13).toString(2)`.
+
+   **Expected output:** `'1101'`
+
+2. Run `parseInt("11111111", 2)`.
+
+   **Expected output:** `255`
+
+3. Run `new TextEncoder().encode("A").length` and then with `"ক"`.
+
+   **Expected output:** `1` then `3`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "ASCII is 8-bit" | Standard ASCII is 7-bit; it is usually stored in a byte |
+| "Unicode and UTF-8 are the same" | Unicode assigns numbers; UTF-8 is one way to store them |
+| Reading remainders top to bottom | Read them from last to first |
+| Assuming one character is one byte | In UTF-8 it can be 1 to 4 bytes |
+| "8 bits can hold up to 256" | 256 patterns, so 0 to 255 |
+
+## In an interview
+
+:::tip[How to say it]
+"Hardware distinguishes two levels, so data is binary. Character encoding maps characters to numbers: ASCII covers English in 7 bits, Unicode covers the world's scripts, and UTF-8 is the common byte format."
+
+Likely follow-ups: converting a number by hand, why two's complement is used, the difference between a code point and a byte, and why text sometimes shows as strange symbols (it was read with the wrong encoding).
+:::
+
+<Bn>
+
+বলার সময় ক্রমটা রাখো: দুই স্তর → binary → encoding। অদ্ভুত চিহ্ন দেখানোর কারণ ভুল encoding-এ পড়া, এটা প্রায়ই জিজ্ঞেস করে।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A digital signal has:
+   a) infinitely many levels  b) a few fixed levels  c) no levels  d) only negative values
+2. Binary of decimal 10 is:
+   a) 1000  b) 1001  c) 1010  d) 1100
+3. One hexadecimal digit represents:
+   a) 2 bits  b) 3 bits  c) 4 bits  d) 8 bits
+4. The ASCII code of `A` is:
+   a) 41  b) 65  c) 97  d) 100
+5. Standard ASCII has how many codes?
+   a) 64  b) 128  c) 256  d) 65,536
+6. An ADC converts:
+   a) digital to analog  b) analog to digital  c) binary to hex  d) text to speech
+7. The largest unsigned value in 4 bits is:
+   a) 8  b) 15  c) 16  d) 31
+
+## Review questions
+
+**Short**
+
+1. Define bit, byte and nibble.
+2. Why do computers use binary?
+3. What does ASCII stand for?
+
+**Long**
+
+1. Compare analog and digital signals with a diagram.
+2. Explain decimal-to-binary and binary-to-decimal conversion with examples.
+3. Explain ASCII, Unicode and UTF-8 and why more than ASCII was needed.
+
+## Summary
+
+- Digital signals use fixed levels, read as 0 and 1.
+- Binary is base 2; hex is a compact way to write it.
+- ASCII is 7-bit; Unicode covers nearly all scripts; UTF-8 stores it in 1-4 bytes.
+- Signed integers normally use two's complement.
+- Sampling turns sound into numbers.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/digital-signals-binary-and-ascii"
+  items={[
+    'I can explain analog and digital signals',
+    'I can convert between decimal, binary and hexadecimal',
+    'I can explain ASCII and why Unicode was needed',
+    'I can write a negative number in two\'s complement',
+    'I can say what parity can and cannot detect',
+  ]}
+/>

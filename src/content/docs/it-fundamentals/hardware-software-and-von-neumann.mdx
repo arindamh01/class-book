@@ -1,0 +1,236 @@
+---
+title: "Hardware & Software, Von Neumann Model"
+description: The parts you can touch, the programs that run on them, and the stored-program design that nearly every computer follows.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+The same laptop is a typewriter in the morning and a cinema at night. No part inside it changed. So what did?
+
+## Hardware and software
+
+**Hardware** is the physical parts: processor, memory, disk, keyboard, screen. **Software** is the instructions and data that tell the hardware what to do. **Firmware** is software stored in a chip on a device, such as the code that starts a computer.
+
+Neither is useful alone. See [Introduction to Software](/class-book/it-fundamentals/introduction-to-software/) for the kinds of software.
+
+<Bn>
+
+**Hardware**: ছোঁয়া যায় এমন অংশ। **Software**: সেই অংশকে কী করতে হবে তার নির্দেশ ও data। **Firmware**: chip-এ রাখা software, যেমন computer চালু করার code। একটা ছাড়া অন্যটা অচল।
+
+</Bn>
+
+## The von Neumann model
+
+In a 1945 report John von Neumann described a **stored-program computer** (the ideas grew out of work by a team, including Eckert and Mauchly). Its key idea: **instructions and data live in the same memory**, so changing the program means loading different bits, not rewiring.
+
+| Unit | Job |
+|---|---|
+| **Memory** | Holds instructions and data, each at an **address** |
+| **ALU** (arithmetic logic unit) | Adds, subtracts, compares, does logic |
+| **Control unit** | Reads instructions and directs the other units |
+| **Input and output** | Communication with the outside world |
+
+The ALU and control unit together, with **registers** (tiny, very fast storage), form the **CPU**.
+
+<Bn>
+
+**Von Neumann model**-এর মূল কথা: **নির্দেশ আর data একই memory-তে**, তাই program বদলাতে তার বদলানো লাগে না। অংশ: **memory** (প্রতি ঘরের **address**), **ALU** (হিসাব ও তুলনা), **control unit** (নির্দেশ পড়ে বাকিদের চালায়), **input/output**। ALU + control unit + **register** = **CPU**।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    IN[Input] --> MEM[(Memory: program and data)]
+    MEM <--> CPU
+    subgraph CPU
+      CU[Control unit]
+      ALU
+      R[Registers]
+    end
+    MEM --> OUT[Output]
+```
+
+## The instruction cycle
+
+The CPU repeats these steps: **fetch** the instruction at the address in the **program counter**, **decode** it, **execute** it, and store any result. Then on to the next.
+
+<Bn>
+
+CPU বারবার করে: **fetch** (**program counter**-এর address থেকে নির্দেশ আনা), **decode** (বোঝা), **execute** (করা), ফল রাখা।
+
+</Bn>
+
+<Explain>
+
+"In the von Neumann model, program and data share one memory, and the CPU repeatedly fetches an instruction, decodes it and executes it. That is why one machine can do any job we can write as a program."
+
+</Explain>
+
+**Analogy.** A cook with one notebook that holds both the recipe and the shopping quantities. A finger marks the current line (the program counter).
+
+<Bn>
+
+উপমা: রাঁধুনির একটা খাতায় রেসিপিও আছে, পরিমাণও; আঙুলটা এখনকার লাইনে (program counter)।
+
+</Bn>
+
+## Buses
+
+<Level level="intermediate" />
+
+A **bus** is a set of shared wires. The **address bus** says where, the **data bus** carries the value, and the **control bus** says what to do (read or write). With *n* address lines a CPU can address 2ⁿ locations: 32 lines give 4 GiB when each location is one byte.
+
+<Bn>
+
+**Bus** হলো যৌথ তারের গুচ্ছ: **address bus** (কোথায়), **data bus** (মান), **control bus** (read না write)। *n* address line = 2ⁿ ঘর; ৩২ line-এ 4 GiB।
+
+</Bn>
+
+## The bottleneck and Harvard
+
+<Level level="advanced" />
+
+Because instructions and data travel over the same path, the CPU often waits for memory. This is the **von Neumann bottleneck**. Ways to soften it:
+
+- **Caches:** small fast memories close to the CPU.
+- **Pipelining:** start the next instruction before the last one finishes.
+- **Branch prediction:** guess which way an `if` will go, to keep the pipeline full.
+
+The **Harvard architecture** keeps separate memories and paths for instructions and data; many microcontrollers use it. Modern processors are a mix: separate level-1 instruction and data caches, one shared main memory (a **modified Harvard** design).
+
+Storing code as data also has a security cost: a bug may let an attacker's data be run as code. Processors and operating systems now mark memory pages as **non-executable** to reduce this.
+
+<Bn>
+
+নির্দেশ ও data একই পথে যায় বলে CPU-কে অপেক্ষা করতে হয়: **von Neumann bottleneck**। উপশম: **cache**, **pipelining**, **branch prediction**। **Harvard architecture**-এ নির্দেশ আর data-র আলাদা memory; আধুনিক processor দুইয়ের মিশ্রণ। Code-ও data বলে নিরাপত্তার ঝুঁকি আছে, তাই memory-কে **non-executable** চিহ্নিত করা হয়।
+
+</Bn>
+
+## Code
+
+A toy machine. One array holds both the program (first five cells) and the data. `pc` is the program counter and `acc` the **accumulator**, a register that holds the running result. Run `node cpu.js`.
+
+```js title="cpu.js"
+const memory = [
+  ["LOAD", 6], ["ADD", 7], ["STORE", 8], ["PRINT", 8], ["HALT"], null,
+  20, 22, 0,
+];
+let pc = 0;   // program counter
+let acc = 0;  // accumulator
+while (true) {
+  const [op, addr] = memory[pc];          // fetch
+  console.log(`PC=${pc} ${op} ${addr ?? ""}`.trim());
+  pc++;
+  if (op === "LOAD") acc = memory[addr];  // decode + execute
+  else if (op === "ADD") acc += memory[addr];
+  else if (op === "STORE") memory[addr] = acc;
+  else if (op === "PRINT") console.log("  output:", memory[addr]);
+  else if (op === "HALT") break;
+}
+```
+
+```text
+PC=0 LOAD 6
+PC=1 ADD 7
+PC=2 STORE 8
+PC=3 PRINT 8
+  output: 42
+PC=4 HALT
+```
+
+<Bn>
+
+একটাই array-তে program আর data দুটোই। প্রতি ধাপে fetch, তারপর decode ও execute। 20 + 22 = 42 ঘর 8-এ জমা হয়ে print হয়।
+
+</Bn>
+
+## Lab
+
+1. Change cell 7 (the value `22`) to `80` and run.
+
+   **Expected output:** `output: 100`
+
+2. Add a `SUB` instruction type to the program code and use it in place of `ADD`, with the original values.
+
+   **Expected output:** `output: -2`
+
+3. Remove the `HALT` instruction and run. Explain the error you get.
+
+   **Expected result:** the program stops with a `TypeError`, because the CPU tries to treat `null` as an instruction.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "The CPU is the whole computer box" | The CPU is one chip inside it |
+| "Data and programs are kept in different memories in the von Neumann model" | They share one memory |
+| "Von Neumann invented everything alone" | The report carries the name; a team developed the ideas |
+| Confusing the ALU with the control unit | ALU calculates; control unit directs |
+
+## In an interview
+
+:::tip[How to say it]
+"The von Neumann model has memory, a control unit, an ALU and input/output, with program and data in the same memory. The CPU runs a fetch-decode-execute cycle. Its known weakness is the shared path to memory, which caches help with."
+
+Likely follow-ups: what the program counter holds, von Neumann versus Harvard, what a register is, and why caches exist.
+:::
+
+<Bn>
+
+মডেল, cycle, তারপর দুর্বলতা ও সমাধান, এই ক্রমে বলো।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. In the von Neumann model, programs and data are stored:
+   a) in separate memories  b) in the same memory  c) only on paper  d) in the ALU
+2. The program counter holds:
+   a) the number of programs  b) the address of the next instruction  c) the result of addition  d) the clock speed
+3. The ALU performs:
+   a) arithmetic and logic  b) printing  c) permanent storage  d) networking
+4. Firmware is:
+   a) a cable  b) software stored in a device's chip  c) a monitor type  d) a virus
+5. With 10 address lines, the number of locations is:
+   a) 10  b) 100  c) 1,024  d) 2,048
+
+## Review questions
+
+**Short**
+
+1. Distinguish hardware and software.
+2. What is a register?
+3. Name the three buses.
+
+**Long**
+
+1. Explain the von Neumann architecture with a diagram.
+2. Explain the fetch-decode-execute cycle.
+3. What is the von Neumann bottleneck and how is it reduced?
+
+## Summary
+
+- Hardware is physical; software is instructions; firmware lives in chips.
+- Von Neumann: one memory for program and data; CPU with control unit, ALU, registers.
+- Cycle: fetch, decode, execute.
+- Buses carry addresses, data and control signals.
+- Caches, pipelines and prediction reduce the bottleneck.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/hardware-software-and-von-neumann"
+  items={[
+    'I can distinguish hardware, software and firmware',
+    'I can draw the von Neumann model',
+    'I can explain fetch, decode, execute',
+    'I can explain the three buses',
+    'I can explain the von Neumann bottleneck',
+  ]}
+/>

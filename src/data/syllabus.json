@@ -91,19 +91,24 @@
         "title": "Computer Characteristics",
         "topics": [
           {
-            "title": "Computer Characteristics: Speed, Storage, Accuracy, Diligence"
+            "title": "Computer Characteristics: Speed, Storage, Accuracy, Diligence",
+            "slug": "it-fundamentals/computer-characteristics"
           },
           {
-            "title": "Digital Signals, Binary System and ASCII"
+            "title": "Digital Signals, Binary System and ASCII",
+            "slug": "it-fundamentals/digital-signals-binary-and-ascii"
           },
           {
-            "title": "Historic Evolution of Computers"
+            "title": "Historic Evolution of Computers",
+            "slug": "it-fundamentals/history-of-computers"
           },
           {
-            "title": "Classification of Computers and Personal Computers"
+            "title": "Classification of Computers and Personal Computers",
+            "slug": "it-fundamentals/classification-of-computers"
           },
           {
-            "title": "Hardware & Software, Von Neumann Model"
+            "title": "Hardware & Software, Von Neumann Model",
+            "slug": "it-fundamentals/hardware-software-and-von-neumann"
           }
         ]
       },
