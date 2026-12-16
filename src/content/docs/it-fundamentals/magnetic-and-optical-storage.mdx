@@ -1,0 +1,225 @@
+---
+title: "Auxiliary Storage: Magnetic and Optical Devices"
+description: "Floppy disks, hard disks, memory sticks, CDs, DVDs and writers, and the physics that limits their speed."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Your RAM is fast but forgets. Something must remember your files for years, cheaply. What has done that job, and why did some of those things disappear?
+
+## Auxiliary storage
+
+**Auxiliary** (secondary) storage keeps data when power is off and holds far more than RAM. Data is moved into RAM before the CPU can use it.
+
+<Bn>
+
+**Auxiliary storage** বিদ্যুৎ ছাড়াও data রাখে, RAM-এর চেয়ে অনেক বেশি। CPU ব্যবহারের আগে data RAM-এ আসে।
+
+</Bn>
+
+## Magnetic storage
+
+Data is kept as tiny magnetised regions on a coated surface.
+
+- **Floppy disk:** a flexible disk in a jacket. The 3.5-inch high-density disk holds 1.44 MB. It is now obsolete; its picture survives as the "Save" icon.
+- **Hard disk drive (HDD):** rigid **platters** spinning at speeds such as 5,400 or 7,200 rpm, with a **read/write head** floating on a very thin air cushion. Data lies in **tracks** (circles) split into **sectors**; the same track on all platters is a **cylinder**.
+- **Magnetic tape:** read in order; still used for large backups and archives because it is cheap per terabyte.
+
+<Bn>
+
+Magnetic-এ ছোট চুম্বকিত অংশে data। **Floppy**: নরম disk, 1.44 MB, এখন অচল। **HDD**: ঘূর্ণায়মান **platter** ও **read/write head**; **track**, **sector**, **cylinder**। **Tape**: ক্রমে পড়া, সস্তা বলে বড় backup-এ।
+
+</Bn>
+
+## Memory stick
+
+**Memory Stick** is strictly Sony's flash memory card format, introduced in 1998. In everyday speech "memory stick" often means a **USB flash drive** (pen drive). Both use [flash memory](/class-book/it-fundamentals/ram-rom-and-flash-memory/); SD and microSD cards are the common card formats now.
+
+<Bn>
+
+**Memory Stick** আসলে Sony-র flash card format (১৯৯৮); কথ্য ভাষায় অনেকে **pen drive**-কে বলে। দুটোই flash memory।
+
+</Bn>
+
+## Optical storage
+
+A laser reads a spiral track; differences in how light reflects represent the bits.
+
+| Disc | Laser | Single-layer capacity |
+|---|---|---|
+| **CD** | infrared (780 nm) | about 700 MB |
+| **DVD** | red (650 nm) | 4.7 GB |
+| **Blu-ray** | blue-violet (405 nm) | 25 GB |
+
+A shorter wavelength makes a smaller spot, so more data fits. Variants: **ROM** (pressed in factory), **R** (write once), **RW** or **RE** (rewritable). A **writer** (burner) uses a stronger laser to change the recording layer.
+
+<Bn>
+
+**Optical disc** laser দিয়ে পড়া হয়। **CD** প্রায় 700 MB, **DVD** 4.7 GB, **Blu-ray** 25 GB (প্রতি layer)। Laser-এর তরঙ্গদৈর্ঘ্য যত ছোট, spot তত ছোট, data তত বেশি। **ROM** কারখানায় ছাপা, **R** একবার লেখা, **RW/RE** বারবার। **Writer** জোরালো laser দিয়ে স্তর বদলায়।
+
+</Bn>
+
+<Explain>
+
+"Hard disks store data magnetically on spinning platters, optical discs use a laser, and flash drives have no moving parts. Disks are cheap for bulk storage; SSDs and flash are faster and tougher."
+
+</Explain>
+
+**Analogy.** A hard disk is a record player: the arm must travel to the groove and wait for the song to come round.
+
+<Bn>
+
+উপমা: record player: arm-কে ঠিক জায়গায় যেতে হয়, তারপর ঘুরে আসার অপেক্ষা।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    A[Read request] --> B[Seek: move head] --> C[Rotate: wait for sector] --> D[Transfer data]
+```
+
+## Access time
+
+<Level level="intermediate" />
+
+For an HDD: **access time = seek time + rotational latency + transfer time**. Rotational latency averages half a rotation. **Sequential** reads are fast; **random** reads are slow because each needs a new seek. This is why databases work hard to read sequentially, and why **defragmentation** helps HDDs but not SSDs (an SSD has no head to move, and extra writes wear it).
+
+<Bn>
+
+**Access time = seek + rotational latency + transfer**। গড় latency অর্ধেক ঘূর্ণন। **Sequential** দ্রুত, **random** ধীর। **Defragmentation** HDD-তে কাজে লাগে, SSD-তে নয় (অকারণ ক্ষয়)।
+
+</Bn>
+
+## Recording density and reliability
+
+<Level level="advanced" />
+
+- Modern disks use **perpendicular recording**; **shingled (SMR)** drives overlap tracks for capacity and are slow at random rewrites. **Heat-assisted (HAMR)** recording heats a spot to write smaller bits.
+- **RAID** combines disks: RAID 0 stripes (speed, no safety), RAID 1 mirrors, RAID 5 uses parity and survives one disk failure, RAID 6 two. RAID is not a backup: a deleted file is deleted on every disk.
+- **SATA** and **NVMe** are interfaces. NVMe runs over PCIe and allows many parallel request queues, which suits SSDs.
+- A good backup rule is **3-2-1**: three copies, on two kinds of media, one off-site.
+
+<Bn>
+
+**Perpendicular**, **SMR** (track ওভারল্যাপ), **HAMR** (তাপ দিয়ে ছোট bit)। **RAID**: 0 গতি, 1 mirror, 5 এক disk নষ্টে বাঁচে, 6 দুই; RAID backup নয়। **NVMe** PCIe-র ওপর, SSD-র জন্য অনেক queue। **3-2-1** backup: ৩ copy, ২ রকম মাধ্যম, ১টা দূরে।
+
+</Bn>
+
+## Code
+
+Run `node disk.js`.
+
+```js title="disk.js"
+const rpm = 7200, seekMs = 9;
+const rotationMs = 60000 / rpm;
+const latency = rotationMs / 2;
+console.log("One rotation:", rotationMs.toFixed(2), "ms");
+console.log("Average rotational latency:", latency.toFixed(2), "ms");
+console.log("Seek + latency:", (seekMs + latency).toFixed(2), "ms");
+console.log("Random reads per second, roughly:", Math.round(1000 / (seekMs + latency)));
+console.log("Floppy 3.5 inch (bytes):", 2 * 80 * 18 * 512);
+```
+
+```text
+One rotation: 8.33 ms
+Average rotational latency: 4.17 ms
+Seek + latency: 13.17 ms
+Random reads per second, roughly: 76
+Floppy 3.5 inch (bytes): 1474560
+```
+
+The floppy sum is sides × tracks × sectors × bytes per sector. "1.44 MB" counts 1 MB as 1,024,000 bytes, an odd mixed unit.
+
+<Bn>
+
+সেকেন্ডে মাত্র প্রায় 76টা random read, এটাই HDD-র সীমা। Floppy = side × track × sector × byte।
+
+</Bn>
+
+## Lab
+
+1. Change `rpm` to `5400` and run.
+
+   **Expected output:** `One rotation: 11.11 ms` and `Average rotational latency: 5.56 ms`.
+
+2. On Linux run `df -h /`. `df` reports **d**isk **f**ree space; `-h` shows human-readable units; `/` is the root folder.
+
+   **Expected result:** size, used and available space for the file system holding `/`.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "RAID is a backup" | It protects against disk failure only |
+| Defragmenting an SSD | Not needed; it adds wear |
+| "CD and DVD use the same laser" | Different wavelengths |
+| Calling every USB drive "Memory Stick" in an exam | Memory Stick is a Sony format |
+
+## In an interview
+
+:::tip[How to say it]
+"HDD time is dominated by seek and rotation, so random access is slow. SSDs remove the mechanics. Whatever the medium, redundancy is not backup."
+
+Likely follow-ups: seek time versus latency, RAID levels, why optical capacity rose with shorter wavelength.
+:::
+
+<Bn>
+
+যান্ত্রিক গতির সীমা আর "RAID মানে backup নয়", দুটো কথা পরিষ্কার বলো।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A 3.5-inch HD floppy holds about:
+   a) 700 MB  b) 4.7 GB  c) 1.44 MB  d) 25 GB
+2. A circular path on a platter is a:
+   a) sector  b) track  c) cylinder head  d) block laser
+3. Which disc uses a blue-violet laser?
+   a) CD  b) DVD  c) Blu-ray  d) floppy
+4. RAID 1 is:
+   a) striping  b) mirroring  c) tape  d) compression
+5. Average rotational latency is:
+   a) one rotation  b) half a rotation  c) two rotations  d) zero
+6. Which is read strictly in order?
+   a) magnetic tape  b) SSD  c) RAM  d) USB drive
+
+## Review questions
+
+**Short**
+
+1. What is auxiliary storage?
+2. What is a track and a sector?
+3. What is the difference between DVD-R and DVD-RW?
+
+**Long**
+
+1. Explain the structure and access time of a hard disk.
+2. Compare CD, DVD and Blu-ray.
+3. Compare magnetic, optical and flash storage.
+
+## Summary
+
+- Magnetic: floppy (obsolete), hard disk, tape.
+- Optical: CD, DVD, Blu-ray, with ROM, R and RW variants.
+- Flash: USB drives, cards, SSDs.
+- HDD time = seek + latency + transfer. RAID is not backup.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/magnetic-and-optical-storage"
+  items={[
+    'I can describe the parts of a hard disk',
+    'I can compute rotational latency',
+    'I can compare CD, DVD and Blu-ray',
+    'I know what a Memory Stick really is',
+    'I can explain why RAID is not a backup',
+  ]}
+/>

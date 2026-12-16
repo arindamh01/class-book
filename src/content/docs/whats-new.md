@@ -5,6 +5,11 @@ description: What has been added to the book.
 
 ## 16 December 2026
 
+- New chapter: [CPU and Memory](/class-book/it-fundamentals/cpu-and-memory/)
+- New chapter: [RAM Types, ROM Types and Flash Memory](/class-book/it-fundamentals/ram-rom-and-flash-memory/)
+- New chapter: [Auxiliary Storage: Magnetic and Optical Devices](/class-book/it-fundamentals/magnetic-and-optical-storage/)
+- New chapter: [Input Devices](/class-book/it-fundamentals/input-devices/)
+- New chapter: [Output Devices: Display, Printers, Plotters, Sound](/class-book/it-fundamentals/output-devices/)
 - New chapter: [Computer Characteristics: Speed, Storage, Accuracy, Diligence](/class-book/it-fundamentals/computer-characteristics/)
 - New chapter: [Digital Signals, Binary System and ASCII](/class-book/it-fundamentals/digital-signals-binary-and-ascii/)
 - New chapter: [Historic Evolution of Computers](/class-book/it-fundamentals/history-of-computers/)

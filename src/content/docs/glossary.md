@@ -17,9 +17,11 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Bit | One binary digit | একটা binary ঘর |
 | Bottom-up approach | Design that builds and tests small parts first, then combines them | ছোট অংশ আগে বানিয়ে জুড়ে বড় করার design |
 | Byte | A group of 8 bits | ৮ bit-এর দল |
+| Cache | Small, fast memory that keeps recently used data near the CPU | CPU-র কাছের ছোট দ্রুত memory |
 | Call stack | The list of functions currently running | এখন চলা function-গুলোর তালিকা |
 | CHECK constraint | A condition every row must satisfy | প্রতিটা row-কে যে শর্ত মানতে হয় |
 | Connector | A small circle that joins separate parts of a flowchart | flowchart-এর দুই অংশ জোড়ার ছোট বৃত্ত |
+| CPU | Central processing unit: carries out instructions | নির্দেশ চালানোর অংশ |
 | Data abstraction | Hiding storage details and showing only what is needed | খুঁটিনাটি লুকিয়ে দরকারি অংশ দেখানো |
 | Data independence | Changing one schema level without changing the level above | এক স্তর বদলালেও ওপরের স্তর না বদলানো |
 | Data integration | Combining data from different sources into one consistent whole | নানা উৎসের data এক করা |
@@ -29,10 +31,12 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | DBMS | Software that creates and manages a database | database পরিচালনার software |
 | DCL | Data Control Language: permissions | অনুমতির SQL |
 | DDL | Data Definition Language: defines structure | গঠন সংজ্ঞার SQL |
+| DDR | Double data rate memory: two transfers per clock cycle | প্রতি cycle-এ দুই transfer |
 | Decision | A diamond symbol that asks a question with two or more outcomes | হ্যাঁ/না প্রশ্নের diamond চিহ্ন |
 | Device driver | Software that lets the OS control a device | OS-কে device চালাতে শেখায় |
 | Distribution (distro) | A complete OS built around the Linux kernel | Linux kernel দিয়ে বানানো পুরো OS |
 | DML | Data Manipulation Language: works on rows | row নিয়ে কাজের SQL |
+| DRAM | RAM that stores bits as charge and needs refreshing | refresh লাগা RAM |
 | Driver | Temporary code that calls a module so it can be tested on its own, used in bottom-up testing | একটা অংশ আলাদাভাবে test করতে তাকে ডাকার সাময়িক code |
 | Economies of scale | Sharing one system costs less than running many separate ones | অনেকগুলোর বদলে একটা ভাগ করে খরচ কমানো |
 | Embedded system | A computer built into another product | অন্য যন্ত্রের ভেতরের computer |
@@ -40,6 +44,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Event loop | The cycle that decides which queued code runs next | কোন কাজ কখন চলবে সেই চক্র |
 | Export | Making a function or value available to other files | অন্য file-কে function বা মান ব্যবহার করতে দেওয়া |
 | Firmware | Software stored permanently inside a hardware chip | hardware-এর chip-এ রাখা software |
+| Flash memory | Non-volatile memory erased electrically in blocks | বিদ্যুতে block ধরে মোছা স্থায়ী memory |
 | Flowchart | A diagram that shows an algorithm as standard symbols joined by arrows | symbol আর তীর দিয়ে আঁকা algorithm-এর ছবি |
 | Foreign key | A column whose value must exist in another table | যে column-এর মান অন্য table-এ থাকতেই হবে |
 | GIGO | Garbage In, Garbage Out: bad input gives bad output | ভুল input-এ ভুল output |
@@ -51,25 +56,31 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Integrity | Keeping data correct according to declared rules | নিয়ম মেনে data সঠিক রাখা |
 | Junction table | A table that links two tables in a many-to-many relationship | many-to-many জোড়ার মাঝের table |
 | Kernel | The core of an OS; manages CPU, memory (মেমরি), files and devices | OS-এর মূল অংশ |
+| Latency | The delay before something starts | শুরু হওয়ার আগের দেরি |
 | Least privilege | Give each user only the permissions the job needs | কাজের জন্য যতটুকু দরকার ততটুকু অনুমতি |
 | LTS | Long Term Support: a version that receives fixes for a long time | দীর্ঘদিন support পাওয়া version |
 | Mainframe | A large, very reliable computer for huge numbers of transactions | বিপুল transaction-এর বড় computer |
 | Mapping | The translation of requests between two schema levels | দুই স্তরের মধ্যে অনুবাদ |
 | Metadata | Data that describes data, such as table and column names | data সম্পর্কে data |
+| MICR | Reading characters printed in magnetic ink | magnetic কালির অক্ষর পড়া |
 | Microtask | A high-priority callback such as a Promise `.then` | বেশি priority-র callback |
 | Modular programming | Splitting a program into separate modules that each do one clear job | program-কে এক-কাজের আলাদা module-এ ভাগ করা |
 | Module | A separate, named part of a program (a function or a file) that does one job | program-এর আলাদা, নাম-দেওয়া অংশ যা এক কাজ করে |
+| OCR | Turning a picture of text into editable text | ছবির লেখা থেকে text |
+| OMR | Detecting filled marks on a form | ভরা দাগ ধরা |
 | Open source | Source code is public under a licence | source code সবার জন্য খোলা |
 | Operating system | Software that manages hardware and runs programs | hardware আর program পরিচালনার software |
 | Optimizer | The DBMS module that chooses how to run a query | query চালানোর পথ বাছে যে module |
 | Option (flag, switch) | A `-x` or `--word` that changes how a command behaves | `-` বা `--` দিয়ে লেখা, command-এর আচরণ বদলায় |
 | Package manager | A tool that installs and updates software, such as `apt` on Ubuntu | software install আর update করার tool |
 | Parameter | An input a function or module receives | function বা module যে input পায় |
+| Pixel | The smallest dot of a digital picture | ছবির সবচেয়ে ছোট বিন্দু |
 | Placeholder | A ? in a prepared statement, filled safely with a value | statement-এর ?, যেখানে মান নিরাপদে বসে |
 | Port | A numbered door on a computer where a server listens | যে নম্বরের দরজায় server অপেক্ষা করে |
 | Primary key | The column that uniquely identifies each row | প্রতিটা row আলাদা করে চেনার column |
 | Program counter | The register that holds the address of the next instruction | পরের নির্দেশের address রাখে |
 | Pseudo code | An informal, language-neutral, English-like description of an algorithm | algorithm-কে সহজ English বাক্যে লেখা |
+| RAID | Combining several disks for speed or safety | অনেক disk একসাথে |
 | Redundancy | The same data stored in more than one place | একই data অনেক জায়গায় থাকা |
 | Register | Tiny, very fast storage inside the CPU | CPU-র ভেতরের খুব দ্রুত ছোট memory |
 | Return value | The result a function gives back to its caller | function যে ফল ফেরত দেয় |
@@ -81,6 +92,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Software | Programs and the data they use | program আর তার data |
 | SQL | The language of relational databases | relational database-এর ভাষা |
 | SQL injection | An attack where user input changes the meaning of an SQL statement | input দিয়ে SQL-এর মানে বদলে দেওয়া আক্রমণ |
+| SRAM | Fast RAM that needs no refresh, used for caches | refresh না লাগা দ্রুত RAM |
 | Stepwise refinement | Another name for top-down design: repeatedly splitting a task into smaller steps | ধাপে ধাপে কাজ ভেঙে সূক্ষ্ম করা |
 | Stub | A temporary placeholder function that returns a fake value, used in top-down testing | নকল মান ফেরত দেওয়া সাময়িক function |
 | sudo | Runs one command with administrator rights | একটা command administrator-এর ক্ষমতায় চালায় |
@@ -97,5 +109,6 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Unicode | A standard that numbers the characters of almost all scripts | প্রায় সব লিপির অক্ষরের সংখ্যা |
 | Unstructured programming | A program written as one long block, with copied code and sometimes jumps | একটা লম্বা block-এ লেখা program, copy-paste করা code সহ |
 | View | A saved query used like a table; it stores no copy of the rows | সংরক্ষিত query যা table-এর মতো ব্যবহার হয় |
+| Volatile | Losing its contents when power is off | বিদ্যুৎ গেলে হারায় |
 | Write-ahead logging | Writing the log before the data pages so committed work survives | data page-এর আগে log লেখা |
 | WSL | Windows Subsystem for Linux: runs Linux inside Windows | Windows-এর ভেতরে Linux চালানোর feature |

@@ -1,0 +1,226 @@
+---
+title: "Output Devices: Display, Printers, Plotters, Sound"
+description: "Screens and their size and resolution, dot-matrix, inkjet and laser printers, plotters, sound cards and speakers."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A 24-inch monitor and a 6-inch phone can both show 1920 × 1080 pixels. Which looks sharper, and why?
+
+## Output devices
+
+An **output device** turns digital data into something people can see or hear, or into a physical object. **Soft copy** is shown on a screen; **hard copy** is printed.
+
+<Bn>
+
+**Output device** data-কে দেখা/শোনা বা হাতে ধরার রূপ দেয়। **Soft copy** screen-এ, **hard copy** কাগজে।
+
+</Bn>
+
+## Displays: size, resolution and density
+
+- **Size** is the diagonal, usually in inches.
+- **Resolution** is the number of pixels, width × height, such as 1920 × 1080.
+- **Pixel density (PPI)** is pixels per inch; higher looks sharper.
+- **Refresh rate** (Hz) is how many times a second the picture is redrawn.
+
+| Type | How it makes light | Notes |
+|---|---|---|
+| **CRT** | Electron beam hits phosphor | Deep, heavy; obsolete |
+| **LCD** | Liquid crystals control a backlight | Thin, low power |
+| **LED monitor** | Usually an LCD with an **LED backlight** | Thinner, more efficient |
+| **OLED** | Each pixel emits its own light | True black; risk of burn-in |
+
+<Bn>
+
+**Size** কোণাকুণি মাপ; **resolution** pixel সংখ্যা; **PPI** প্রতি ইঞ্চিতে pixel; **refresh rate** সেকেন্ডে কতবার আঁকা। **CRT** electron beam; **LCD** backlight-এর সামনে liquid crystal; বাজারের "**LED**" monitor সাধারণত LED backlight-ওয়ালা LCD; **OLED**-এ প্রতি pixel নিজে আলো দেয়।
+
+</Bn>
+
+## Printers
+
+| Printer | How it prints | Best for | Measured in |
+|---|---|---|---|
+| **Dot-matrix** | Pins strike an ink ribbon (impact) | Multi-part forms, rough places | characters per second (CPS) |
+| **Inkjet** | Sprays tiny ink droplets | Colour photos, low volume | pages per minute (PPM) |
+| **Laser** | Toner fixed with heat, drawn by laser on a drum | Fast, sharp office text | PPM |
+
+**DPI** (dots per inch) measures print detail. A **plotter** draws large precise drawings, such as maps and building plans, with pens or large-format inkjet heads; a **cutting plotter** cuts shapes.
+
+<Bn>
+
+**Dot-matrix**: pin ribbon-এ ঠোকে (impact), carbon copy হয়। **Inkjet**: কালির ফোঁটা। **Laser**: drum-এ laser, toner তাপে বসে, দ্রুত। **DPI** বিস্তারের মাপ। **Plotter**: বড় নকশা আঁকে বা কাটে।
+
+</Bn>
+
+## Sound
+
+A **sound card** (now usually built into the motherboard) converts digital samples into an analog signal (**DAC**) and microphone signals into digital (**ADC**). A **speaker** turns the electrical signal into vibrating air.
+
+<Bn>
+
+**Sound card** DAC দিয়ে digital থেকে analog, ADC দিয়ে উল্টো; **speaker** বিদ্যুৎ-সংকেতকে বাতাসের কম্পনে বদলায়।
+
+</Bn>
+
+<Explain>
+
+"Display sharpness depends on pixel density, not resolution alone. For printing, dot-matrix is impact, inkjet sprays ink and laser fuses toner. A sound card converts between digital samples and analog signals."
+
+</Explain>
+
+**Analogy.** The same number of mosaic tiles on a small wall and a huge wall: the small wall looks finer.
+
+<Bn>
+
+উপমা: সমান সংখ্যক টালি ছোট দেওয়ালে সূক্ষ্ম, বড় দেওয়ালে মোটা দেখায়।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    O[Output] --> V[Visual: monitor, projector]
+    O --> H[Hard copy: dot-matrix, inkjet, laser, plotter]
+    O --> A[Audio: sound card, speaker]
+```
+
+## Colour and the graphics card
+
+<Level level="intermediate" />
+
+Screens mix **RGB** light (additive); printers mix **CMYK** ink (subtractive: cyan, magenta, yellow, black), so colours can look different on paper. A **GPU** (graphics card or built-in graphics) computes images and writes them to a **frame buffer** that the display reads.
+
+<Bn>
+
+Screen **RGB** আলো যোগ করে, printer **CMYK** কালিতে আলো শোষণ করায়, তাই কাগজে রং একটু আলাদা। **GPU** ছবি হিসাব করে **frame buffer**-এ রাখে।
+
+</Bn>
+
+## Bandwidth and advanced points
+
+<Level level="advanced" />
+
+- Uncompressed video needs width × height × bytes per pixel × frames per second. That is why cables (HDMI, DisplayPort) are specified by bandwidth.
+- **Tearing** happens when the frame buffer changes mid-refresh; **vertical sync** or adaptive sync prevents it.
+- **Halftoning** makes shades from patterns of dots because a printer has few inks.
+- **Raster** devices draw a grid of dots; **vector** devices (pen plotters) draw lines, which stay sharp at any scale.
+
+<Bn>
+
+Video-র bandwidth = width × height × byte × fps। **Tearing** আটকায় **V-sync**। **Halftone**: dot-এর নকশায় shade। **Raster** dot-এর জাল, **vector** রেখা, যেকোনো মাপে ধারালো।
+
+</Bn>
+
+## Code
+
+Run `node out.js`. It computes pixel density for a 24-inch 1080p screen and data sizes.
+
+```js title="out.js"
+const w = 1920, h = 1080, diagonal = 24;
+const ppi = Math.sqrt(w * w + h * h) / diagonal;
+console.log("Pixels:", (w * h).toLocaleString("en-US"));
+console.log("PPI:", ppi.toFixed(1));
+console.log("One frame at 3 bytes per pixel:", (w * h * 3 / 1e6).toFixed(2), "MB");
+console.log("CD audio per second:", 44100 * 2 * 2, "bytes");
+```
+
+```text
+Pixels: 2,073,600
+PPI: 91.8
+One frame at 3 bytes per pixel: 6.22 MB
+CD audio per second: 176400 bytes
+```
+
+The audio line is 44,100 samples × 2 bytes × 2 channels.
+
+<Bn>
+
+PPI = কর্ণের pixel ÷ কর্ণের ইঞ্চি। CD audio = 44,100 sample × 2 byte × 2 channel।
+
+</Bn>
+
+## Lab
+
+1. Change `diagonal` to `6` (a phone) and run.
+
+   **Expected output:** `PPI: 367.2`
+
+2. Compute one second of uncompressed 1080p video at 60 frames per second using the frame size above.
+
+   **Expected result:** about 373 MB.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "LED monitor uses no LCD" | Most are LCD with LED backlight |
+| Judging sharpness by resolution alone | Use pixel density |
+| Confusing DPI with PPM | Detail versus speed |
+| "Laser printers use ink" | They use toner powder |
+
+## In an interview
+
+:::tip[How to say it]
+"For displays I talk about resolution, size, density and refresh rate. For printers I compare by method, speed, cost per page and use: impact, inkjet and laser."
+
+Likely follow-ups: LCD versus OLED, why printed colour differs, what a GPU does.
+:::
+
+<Bn>
+
+Printer তুলনা করো পদ্ধতি, গতি, খরচ, ব্যবহার, এই চারে।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which is an impact printer?
+   a) laser  b) inkjet  c) dot-matrix  d) thermal plotter
+2. PPI measures:
+   a) pages per inch  b) pixels per inch  c) printing power  d) port speed
+3. Large engineering drawings are best produced by a:
+   a) plotter  b) speaker  c) scanner  d) joystick
+4. The colour model of printers is:
+   a) RGB  b) CMYK  c) HDMI  d) OLED
+5. A DAC converts:
+   a) analog to digital  b) digital to analog  c) pixels to ink  d) text to files
+
+## Review questions
+
+**Short**
+
+1. What is resolution?
+2. Name three types of printer.
+3. What is a sound card?
+
+**Long**
+
+1. Compare CRT, LCD, LED and OLED displays.
+2. Compare dot-matrix, inkjet and laser printers.
+3. Explain how digital sound reaches your ears.
+
+## Summary
+
+- Displays: size, resolution, PPI, refresh rate; CRT, LCD, LED, OLED.
+- Printers: dot-matrix, inkjet, laser; plotters for large drawings.
+- Sound card converts signals; speaker moves air.
+- Screens use RGB, printers CMYK.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/output-devices"
+  items={[
+    'I can explain size, resolution and PPI',
+    'I can compare display technologies',
+    'I can compare the three printer types',
+    'I know what a plotter is for',
+    'I can explain what a sound card does',
+  ]}
+/>

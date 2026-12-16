@@ -116,19 +116,24 @@
         "title": "Hardware",
         "topics": [
           {
-            "title": "CPU and Memory"
+            "title": "CPU and Memory",
+            "slug": "it-fundamentals/cpu-and-memory"
           },
           {
-            "title": "RAM Types, ROM Types and Flash Memory"
+            "title": "RAM Types, ROM Types and Flash Memory",
+            "slug": "it-fundamentals/ram-rom-and-flash-memory"
           },
           {
-            "title": "Auxiliary Storage: Magnetic and Optical Devices"
+            "title": "Auxiliary Storage: Magnetic and Optical Devices",
+            "slug": "it-fundamentals/magnetic-and-optical-storage"
           },
           {
-            "title": "Input Devices"
+            "title": "Input Devices",
+            "slug": "it-fundamentals/input-devices"
           },
           {
-            "title": "Output Devices: Display, Printers, Plotters, Sound"
+            "title": "Output Devices: Display, Printers, Plotters, Sound",
+            "slug": "it-fundamentals/output-devices"
           }
         ]
       },

@@ -1,0 +1,224 @@
+---
+title: "Input Devices"
+description: "Keyboard, mouse, scanner, voice, camera, touch screen, joystick, optical and bar code readers: how each turns the world into numbers."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A shop assistant points a gun at a packet and the price appears on the screen. Nobody typed it. What did the machine actually read?
+
+## Input devices
+
+An **input device** turns something from the outside world (a key press, a picture, a voice) into digital data the computer can process.
+
+<Bn>
+
+**Input device** বাইরের জগতের কিছু (চাপ, ছবি, স্বর) digital data-য় বদলায়।
+
+</Bn>
+
+| Device | What it captures | Notes |
+|---|---|---|
+| **Keyboard** | Key presses | Sends a **scan code** per key; the OS maps it to a character using the layout |
+| **Mouse** | Movement and clicks | Optical and laser mice photograph the surface many times a second |
+| **Joystick / game pad** | Direction and buttons | Analog sticks report how far you push |
+| **Scanner** | A page as an image | Flatbed, sheet-fed, handheld |
+| **Digital camera** | Light on a sensor | CCD or CMOS sensor; pixels |
+| **Touch screen** | Touch position | Resistive or capacitive |
+| **Microphone** | Sound | Used for **voice and speech input** |
+| **Bar code reader** | Bars and spaces | Reflected light |
+| **Optical readers** | Marks, characters | OMR, OCR, MICR (magnetic) |
+
+<Bn>
+
+**Keyboard** প্রতি key-র **scan code** পাঠায়, layout দেখে OS অক্ষর ঠিক করে। **Mouse** surface-এর ছবি তুলে নড়াচড়া বোঝে। **Scanner** পাতা থেকে ছবি; **camera** sensor-এ আলো; **touch screen** ছোঁয়ার জায়গা; **microphone** স্বর; **bar code reader** প্রতিফলিত আলো।
+
+</Bn>
+
+## Touch screens
+
+A **resistive** screen has two layers that touch when pressed, so it works with a stylus or glove. A **capacitive** screen senses the change in electric charge from a finger; it supports **multi-touch** and is what phones use.
+
+<Bn>
+
+**Resistive**: চাপে দুই স্তর লাগে, stylus বা দস্তানাতেও চলে। **Capacitive**: আঙুলের charge ধরে, **multi-touch**, phone-এ।
+
+</Bn>
+
+## Optical readers
+
+- **OMR** (optical mark recognition): detects filled circles, as in exam answer sheets.
+- **OCR** (optical character recognition): turns a picture of text into editable text.
+- **MICR** (magnetic ink character recognition): reads the special magnetic ink line on bank cheques.
+- **Bar codes:** 1D bars (EAN, UPC) store a number; **QR codes** are 2D and store more, with error correction.
+
+<Bn>
+
+**OMR** ভরা গোল ধরে (পরীক্ষার খাতা)। **OCR** ছবির লেখা থেকে text। **MICR** cheque-এর magnetic কালি। **Bar code** সংখ্যা রাখে; **QR code** 2D, বেশি data ও error correction।
+
+</Bn>
+
+<Explain>
+
+"Input devices digitise the outside world. A keyboard sends scan codes, a scanner or camera produces pixels, a microphone produces samples, and a bar code reader decodes reflected light into a number."
+
+</Explain>
+
+**Analogy.** They are the computer's senses: touch, sight and hearing.
+
+<Bn>
+
+উপমা: computer-এর ইন্দ্রিয়: ছোঁয়া, দেখা, শোনা।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    W[Real world] --> S[Sensor] --> A[Convert to digital] --> D[Driver] --> P[Program]
+```
+
+## Speech and voice recognition
+
+<Level level="intermediate" />
+
+**Speech recognition** turns spoken words into text. **Speaker (voice) recognition** identifies *who* is speaking. Modern systems sample the audio, extract features and use neural networks trained on large amounts of speech. Accents, noise and mixed languages raise the error rate. A device connects through a **driver**, the software that lets the operating system use it, often over **USB** or Bluetooth.
+
+<Bn>
+
+**Speech recognition**: কথা থেকে text। **Voice (speaker) recognition**: কে বলছে। Neural network ব্যবহার হয়; উচ্চারণ, গোলমাল, মেশানো ভাষায় ভুল বাড়ে। Device **driver** দিয়ে OS-এ কাজ করে।
+
+</Bn>
+
+## Security and design
+
+<Level level="advanced" />
+
+- A device that claims to be a keyboard can type commands: malicious USB devices do this. Do not plug in unknown drives.
+- **Keyloggers** (software or hardware) record key presses to steal passwords.
+- **Interrupt versus polling:** a device either signals the CPU when it has data, or the CPU checks repeatedly. USB uses host polling on the bus, and the controller interrupts the CPU. **DMA** lets a device move large data straight to memory.
+- Check digits catch scanning mistakes. EAN-13's 13th digit is computed from the first 12 with weights 1 and 3.
+- **Biometrics** (fingerprint, face) are convenient but, unlike a password, cannot be changed if copied; good designs store templates securely on the device.
+
+<Bn>
+
+Keyboard সেজে থাকা খারাপ USB command টাইপ করতে পারে। **Keylogger** key ধরে password চুরি করে। **Interrupt** বনাম **polling**, আর **DMA**। **Check digit** scan-ভুল ধরে। **Biometric** copy হলে বদলানো যায় না, তাই নিরাপদে রাখতে হয়।
+
+</Bn>
+
+## Code
+
+Compute an EAN-13 check digit: multiply the digits alternately by 1 and 3, add, and take what is needed to reach the next multiple of 10. Run `node keys.js`.
+
+```js title="keys.js"
+function checkDigit(first12) {
+  const sum = [...first12].reduce((s, d, i) => s + Number(d) * (i % 2 ? 3 : 1), 0);
+  return (10 - (sum % 10)) % 10;
+}
+console.log(checkDigit("400638133393"));
+console.log(checkDigit("890123456789"));
+```
+
+```text
+1
+0
+```
+
+So the full codes are `4006381333931` and `8901234567890`. `%` gives the remainder.
+
+<Bn>
+
+`%` = ভাগশেষ। ওজন 1,3,1,3... দিয়ে যোগ করে পরের 10-এর গুণিতকে পৌঁছাতে যা লাগে সেটাই check digit।
+
+</Bn>
+
+## Lab
+
+1. Take the barcode from a book or packet and pass its first 12 digits to `checkDigit`.
+
+   **Expected result:** the output equals the 13th digit printed under the bars.
+
+2. In the browser Console run:
+
+   ```js
+   document.addEventListener("keydown", e => console.log(e.code, e.key));
+   ```
+
+   Click on the page, then press `a` with and without Shift.
+
+   **Expected output:** `KeyA a` and `KeyA A`. `code` is the physical key, `key` is the character.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "A keyboard sends letters" | It sends key codes; software decides the letter |
+| Mixing up OMR and OCR | Marks versus characters |
+| Speech recognition equals voice recognition | Words versus identity |
+| "Bar codes store the price" | Usually an ID; the price is looked up |
+
+## In an interview
+
+:::tip[How to say it]
+"Every input device samples something physical, converts it to digital data, and a driver passes it to the program. I would also mention validation, such as check digits, and the risk of untrusted devices."
+
+Likely follow-ups: OMR versus OCR versus MICR, resistive versus capacitive, polling versus interrupts.
+:::
+
+<Bn>
+
+একটা উদাহরণ ধরে বলো: bar code → আলো → সংখ্যা → database থেকে দাম।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which reads cheque numbers in magnetic ink?
+   a) OMR  b) OCR  c) MICR  d) QR
+2. Multi-touch is typical of:
+   a) resistive screens  b) capacitive screens  c) joysticks  d) scanners
+3. OCR produces:
+   a) sound  b) editable text from images  c) magnetic fields  d) bar codes
+4. A keyboard sends:
+   a) pictures  b) key codes  c) voltage to the monitor only  d) sectors
+5. A camera sensor type is:
+   a) DRAM  b) CMOS  c) RAID  d) NAND only
+
+## Review questions
+
+**Short**
+
+1. Name five input devices.
+2. What is a QR code?
+3. What is a device driver?
+
+**Long**
+
+1. Compare OMR, OCR and MICR with examples.
+2. Explain how a bar code system works in a shop.
+3. Discuss voice input: how it works and its limits.
+
+## Summary
+
+- Input devices digitise the world.
+- Keyboard, mouse, joystick, scanner, camera, microphone, touch screen, readers.
+- OMR reads marks, OCR characters, MICR magnetic ink.
+- Check digits, drivers, interrupts and security matter.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/input-devices"
+  items={[
+    'I can explain common input devices',
+    'I can compare OMR, OCR and MICR',
+    'I can explain resistive and capacitive touch',
+    'I can compute an EAN-13 check digit',
+    'I know the risks of unknown USB devices',
+  ]}
+/>

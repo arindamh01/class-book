@@ -1,0 +1,219 @@
+---
+title: "RAM Types, ROM Types and Flash Memory"
+description: "SRAM and DRAM, SDRAM, DDR and RDRAM compared, the ROM family, and how flash memory works and wears out."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Unplug your computer and the open document is gone, but the computer still knows how to start, and your photos are still on the pen drive. Three kinds of memory behave three ways. Why?
+
+## RAM
+
+**Random access memory** can be read and written, and any location takes about the same time to reach. It is **volatile**.
+
+| Type | Stores a bit in | Needs refresh | Use |
+|---|---|---|---|
+| **SRAM** (static) | A flip-flop, several transistors | No | CPU caches: fast, costly |
+| **DRAM** (dynamic) | A tiny charge in a capacitor | Yes, many times a second | Main memory: dense, cheap |
+
+<Bn>
+
+**RAM** পড়া-লেখা দুই-ই যায়, যেকোনো ঘরে প্রায় সমান সময়, **volatile**। **SRAM**: flip-flop-এ bit, refresh লাগে না, দ্রুত ও দামি, cache-এ। **DRAM**: capacitor-এ charge, বারবার refresh লাগে, সস্তা, main memory-তে।
+
+</Bn>
+
+## SDRAM, DDR and RDRAM
+
+- **SDRAM** (synchronous DRAM): works in step with the memory clock, so the controller knows when data will be ready. The original form transfers once per clock cycle (**single data rate**).
+- **DDR SDRAM** (double data rate): transfers on **both** the rising and falling edges of the clock, so twice per cycle. Later generations (DDR2, DDR3, DDR4, DDR5) raise the transfer rate and lower the voltage.
+- **RDRAM** (Rambus DRAM): a different design from Rambus with a narrow, very fast channel, used around 1999-2002 in some PCs and in game consoles. It was costly, and the industry settled on DDR.
+
+| | SDRAM (SDR) | DDR family | RDRAM |
+|---|---|---|---|
+| Transfers per clock | 1 | 2 | 2 |
+| Data path | 64-bit module | 64-bit module (DDR5 splits it into two 32-bit channels) | Narrow (16-bit channel) |
+| Cost and adoption | Standard of the late 1990s | Standard today | Expensive, faded out |
+
+DDR generations are **not** interchangeable: the module notches differ so they cannot be fitted wrongly.
+
+<Bn>
+
+**SDRAM** memory clock-এর সাথে তালে চলে; মূল রূপে প্রতি cycle-এ একবার। **DDR** clock-এর ওঠা ও নামা দুই ধারেই, অর্থাৎ দুবার; DDR2-5-এ গতি বাড়ে, voltage কমে। **RDRAM** (Rambus): সরু কিন্তু খুব দ্রুত channel, দামি বলে হারিয়ে যায়। DDR-এর প্রজন্ম একে অন্যের slot-এ বসে না।
+
+</Bn>
+
+## ROM family
+
+| Type | Can it be written? | How erased |
+|---|---|---|
+| **Mask ROM** | Only at the factory | Never |
+| **PROM** | Once, by the user | Never |
+| **EPROM** | Many times | Ultraviolet light through a window |
+| **EEPROM** | Many times | Electrically, byte by byte |
+| **Flash** | Many times | Electrically, a block at a time |
+
+<Bn>
+
+**Mask ROM**: কারখানায় একবার। **PROM**: ব্যবহারকারী একবার। **EPROM**: UV আলোয় মোছা। **EEPROM**: বিদ্যুতে byte ধরে মোছা। **Flash**: বিদ্যুতে block ধরে মোছা।
+
+</Bn>
+
+<Explain>
+
+"RAM is working memory and loses data without power. ROM and flash keep it. Main memory is DRAM, caches are SRAM, and DDR transfers data twice per clock."
+
+</Explain>
+
+**Analogy.** RAM is a whiteboard; mask ROM is an engraved stone; flash is a notebook where you can only tear out whole pages to reuse them.
+
+<Bn>
+
+উপমা: RAM = whiteboard; mask ROM = পাথরে খোদাই; flash = খাতা যেখানে পুরো পাতা ছিঁড়েই নতুন লেখা যায়।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    M[Semiconductor memory] --> V[Volatile: SRAM, DRAM]
+    M --> N[Non-volatile: ROM, PROM, EPROM, EEPROM, Flash]
+```
+
+## Flash memory
+
+<Level level="intermediate" />
+
+A flash cell holds charge trapped inside a transistor, so it survives without power. There are two kinds. **NOR** flash allows reading any byte directly and is used for firmware. **NAND** flash is denser and cheaper, read and written in **pages** and erased in **blocks**; it is used in pen drives, memory cards and SSDs. Cells storing 1, 2, 3 or 4 bits are called SLC, MLC, TLC and QLC: more bits per cell means cheaper but slower and less durable.
+
+<Bn>
+
+Flash-এ transistor-এর ভেতরে charge আটকে থাকে। **NOR**: যেকোনো byte সরাসরি, firmware-এ। **NAND**: ঘন, সস্তা; **page** ধরে পড়া-লেখা, **block** ধরে মোছা; pen drive, card, SSD-তে। SLC/MLC/TLC/QLC: প্রতি cell-এ 1-4 bit, বেশি bit = সস্তা, ধীর, কম টেকসই।
+
+</Bn>
+
+## Wear, timing and bandwidth
+
+<Level level="advanced" />
+
+- Flash cells wear out after a limited number of erases. The controller does **wear levelling** to spread writes, keeps spare blocks, and uses error-correcting codes. **TRIM** tells an SSD which blocks are free.
+- A page cannot be overwritten in place; the drive writes elsewhere and cleans up later (**garbage collection**). This causes **write amplification**.
+- DRAM speed is two things: **bandwidth** (data per second) and **latency** (delay before the first data). Newer DDR raises bandwidth a great deal while latency in nanoseconds changes little.
+- **HBM** (high bandwidth memory) stacks DRAM dies next to a GPU or accelerator for very wide data paths.
+- Rowhammer: repeatedly reading one DRAM row can flip bits in neighbouring rows, a hardware security problem that designs keep working against.
+
+<Bn>
+
+Flash বারবার মুছলে ক্ষয় হয়; controller **wear levelling**, বাড়তি block, ECC ব্যবহার করে। এক জায়গায় overwrite হয় না, তাই **garbage collection** ও **write amplification**। DRAM-এ **bandwidth** আর **latency** আলাদা। **HBM** GPU-র পাশে DRAM-এর স্তূপ। **Rowhammer**: এক row বারবার পড়ে পাশের row-এর bit উল্টানো।
+
+</Bn>
+
+## Code
+
+Peak bandwidth is transfers per second times 8 bytes (a 64-bit module). Run `node bw.js`.
+
+```js title="bw.js"
+for (const [name, mts] of [["DDR3-1600", 1600], ["DDR4-3200", 3200], ["DDR5-6400", 6400]]) {
+  console.log(name, (mts * 8 / 1000).toFixed(1), "GB/s per 64-bit module");
+}
+```
+
+```text
+DDR3-1600 12.8 GB/s per 64-bit module
+DDR4-3200 25.6 GB/s per 64-bit module
+DDR5-6400 51.2 GB/s per 64-bit module
+```
+
+The number after DDR is **mega-transfers per second**, not MHz of the clock. These are theoretical peaks.
+
+<Bn>
+
+DDR-এর পরের সংখ্যা হলো প্রতি সেকেন্ডে কত million transfer (MT/s), clock MHz নয়। হিসাবটা তাত্ত্বিক সর্বোচ্চ।
+
+</Bn>
+
+## Lab
+
+1. Compute the peak for `DDR4-2400` by adding it to the list.
+
+   **Expected output:** `DDR4-2400 19.2 GB/s per 64-bit module`
+
+2. On Linux run `grep MemTotal /proc/meminfo`. `grep` searches for a line containing the word; `/proc/meminfo` is a file the kernel fills with memory facts.
+
+   **Expected result:** one line such as `MemTotal:        8024472 kB` (your number differs).
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "DDR-3200 means a 3200 MHz clock" | 3200 MT/s on a 1600 MHz clock |
+| "ROM can never be changed" | EEPROM and flash can be rewritten |
+| Mixing DDR4 and DDR5 modules | The slots differ |
+| "Flash lasts forever" | Erase cycles are limited |
+
+## In an interview
+
+:::tip[How to say it]
+"SRAM is for caches, DRAM for main memory, flash for storage. DDR doubles transfers by using both clock edges. Flash erases in blocks and wears, which is why SSD controllers do wear levelling."
+
+Likely follow-ups: SRAM versus DRAM, why DRAM needs refresh, NOR versus NAND, and bandwidth versus latency.
+:::
+
+<Bn>
+
+প্রতিটার সাথে একটা ব্যবহার জুড়ে বলো: SRAM-cache, DRAM-main memory, flash-storage।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which needs refreshing?
+   a) SRAM  b) DRAM  c) ROM  d) flash
+2. DDR transfers data how many times per clock cycle?
+   a) 1  b) 2  c) 4  d) 8
+3. Which is erased by ultraviolet light?
+   a) PROM  b) EEPROM  c) EPROM  d) SRAM
+4. RDRAM was developed by:
+   a) Intel  b) Rambus  c) IBM  d) Sony
+5. SSDs mainly use:
+   a) NAND flash  b) SRAM  c) mask ROM  d) magnetic tape
+6. Peak bandwidth of a 64-bit module at 3200 MT/s is:
+   a) 3.2 GB/s  b) 6.4 GB/s  c) 25.6 GB/s  d) 51.2 GB/s
+
+## Review questions
+
+**Short**
+
+1. Why is RAM called volatile?
+2. What is EEPROM?
+3. What is wear levelling?
+
+**Long**
+
+1. Compare SDRAM, DDR SDRAM and RDRAM.
+2. Explain the types of ROM.
+3. Explain how flash memory works and why it wears out.
+
+## Summary
+
+- SRAM is fast cache memory; DRAM is main memory and needs refresh.
+- DDR uses both clock edges; RDRAM was a costly alternative.
+- ROM family: mask, PROM, EPROM, EEPROM, flash.
+- NAND flash stores pages, erases blocks and wears.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/ram-rom-and-flash-memory"
+  items={[
+    'I can compare SRAM and DRAM',
+    'I can compare SDRAM, DDR and RDRAM',
+    'I can list the ROM types and how each is erased',
+    'I can explain NAND flash and wear levelling',
+    'I can calculate peak memory bandwidth',
+  ]}
+/>

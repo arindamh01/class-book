@@ -1,0 +1,216 @@
+---
+title: "CPU and Memory"
+description: "What happens inside the processor, how the memory hierarchy works, and why the order you read data in changes speed."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Two programs add the same sixteen million numbers, get the same answer, and one is nearly five times slower. The CPU is the same. The only difference is the order of reading. Why?
+
+## The CPU
+
+The **central processing unit** carries out instructions. Its main parts are the **control unit**, the **ALU** and **registers** (see [the von Neumann model](/class-book/it-fundamentals/hardware-software-and-von-neumann/)). A **core** is one complete instruction-executing unit; a modern chip has several.
+
+<Bn>
+
+**CPU** নির্দেশ চালায়। প্রধান অংশ: **control unit**, **ALU**, **register**। **Core** হলো একটা পূর্ণ execution unit; আধুনিক chip-এ কয়েকটা থাকে।
+
+</Bn>
+
+## Memory and storage
+
+**Primary memory** (main memory) is what the CPU addresses directly: **RAM** for working data and **ROM** for fixed start-up code. **Secondary storage** (SSD, hard disk) keeps data when power is off. RAM is **volatile** (contents lost without power); ROM, SSDs and disks are **non-volatile**.
+
+<Bn>
+
+**Primary memory** CPU সরাসরি ব্যবহার করে: **RAM** (চলতি data), **ROM** (চালুর স্থায়ী code)। **Secondary storage** (SSD, hard disk) বিদ্যুৎ গেলেও রাখে। RAM **volatile**, বাকিগুলো **non-volatile**।
+
+</Bn>
+
+## The memory hierarchy
+
+| Level | Typical size | Typical access time (rough) |
+|---|---|---|
+| Registers | bytes to kilobytes | under 1 ns |
+| L1 cache | tens of KB per core | about 1 ns |
+| L2 cache | hundreds of KB to MB | a few ns |
+| L3 cache | several to many MB, shared | tens of ns |
+| RAM | GB | around 100 ns |
+| SSD | hundreds of GB to TB | tens of µs |
+| Hard disk | TB | several ms |
+
+Faster memory costs more per byte and is smaller. The figures vary between machines; remember the order.
+
+<Bn>
+
+যত দ্রুত, তত দামি আর ছোট: register → L1 → L2 → L3 → RAM → SSD → hard disk। সংখ্যাগুলো machine ভেদে বদলায়, ক্রমটা মনে রাখো।
+
+</Bn>
+
+<Explain>
+
+"The CPU keeps the data it is using in registers and caches, because RAM is slow compared with the processor. Memory forms a hierarchy: fast and small at the top, big and slow at the bottom."
+
+</Explain>
+
+**Analogy.** A cook: what is in the hand (register), on the counter (cache), in the fridge (RAM), and in the shop (disk).
+
+<Bn>
+
+উপমা: হাতে (register), টেবিলে (cache), fridge-এ (RAM), দোকানে (disk)।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    R[Registers] --> C[Cache L1, L2, L3] --> M[RAM] --> S[SSD / Hard disk]
+```
+
+## Cache, hits and locality
+
+<Level level="intermediate" />
+
+When the CPU finds data in cache it is a **hit**, otherwise a **miss**. Caches work because programs show **locality**: data used recently is likely to be used again (**temporal**), and nearby data is likely to be used soon (**spatial**). So memory is moved into cache in blocks called **cache lines**, commonly 64 bytes.
+
+The **instruction set architecture** (ISA) is the set of instructions a CPU understands, such as x86-64 or ARM. **CISC** designs have many, sometimes complex instructions; **RISC** designs have simpler, regular ones. The boundary is less sharp in modern chips.
+
+<Bn>
+
+Cache-এ পেলে **hit**, না পেলে **miss**। **Locality**: সম্প্রতি ব্যবহৃত data আবার লাগে (temporal), পাশের data শিগগির লাগে (spatial)। তাই memory **cache line** (সাধারণত 64 byte) ধরে আনা হয়। **ISA** হলো CPU যে নির্দেশ বোঝে (x86-64, ARM); **CISC** ও **RISC** দুই ধাঁচ।
+
+</Bn>
+
+## Inside the fast CPU
+
+<Level level="advanced" />
+
+- **Pipelining** splits execution into stages so several instructions are in progress together.
+- **Superscalar** cores start more than one instruction per cycle; **out-of-order** execution runs ready instructions first.
+- **Speculative execution** continues past a guessed branch and discards the work if wrong. The 2018 **Spectre** and **Meltdown** flaws showed that this discarded work could still leak secrets through the cache.
+- **Virtual memory** gives each program its own address space. The **MMU** translates virtual addresses to physical ones using **page tables**, and caches translations in the **TLB**. Pages not in RAM can be kept on disk; too much of that is **thrashing**.
+- **Cache coherence** keeps the copies held by different cores consistent.
+
+<Bn>
+
+**Pipelining**, **superscalar**, **out-of-order**: একসাথে অনেক নির্দেশ। **Speculative execution**: অনুমান করে এগোনো; **Spectre/Meltdown** দেখিয়েছে ফেলে দেওয়া কাজ থেকেও গোপন তথ্য cache দিয়ে ফাঁস হতে পারে। **Virtual memory**: প্রতি program-এর নিজের address space; **MMU** ও **TLB** অনুবাদ করে; বেশি disk আদান-প্রদান = **thrashing**।
+
+</Bn>
+
+## Code
+
+Run `node cache.js`. The grid is 4096 × 4096 stored row after row in one array.
+
+```js title="cache.js"
+const N = 4096;
+const a = new Float64Array(N * N).fill(1);
+function time(label, f) {
+  const t = process.hrtime.bigint();
+  const sum = f();
+  console.log(label, "sum =", sum, "ms =", Math.round(Number(process.hrtime.bigint() - t) / 1e6));
+}
+time("Row by row      ", () => { let s = 0; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) s += a[r * N + c]; return s; });
+time("Column by column", () => { let s = 0; for (let c = 0; c < N; c++) for (let r = 0; r < N; r++) s += a[r * N + c]; return s; });
+```
+
+```text
+Row by row       sum = 16777216 ms = 17
+Column by column sum = 16777216 ms = 81
+```
+
+Reading row by row uses neighbours already in the cache line. Column order jumps 32 KB each step and misses far more often.
+
+<Bn>
+
+Row ধরে পড়লে cache line-এ আনা পাশের data কাজে লাগে; column ধরে পড়লে প্রতি ধাপে 32 KB লাফ, তাই miss বেশি। সময় machine ভেদে আলাদা হবে।
+
+</Bn>
+
+## Lab
+
+**Setup:** Node.js.
+
+1. Run `cache.js`.
+
+   **Expected result:** both sums `16777216`; column order noticeably slower.
+
+2. Change `N` to `256` and run again.
+
+   **Expected result:** both times become tiny and close, because the whole grid (512 KB) fits in cache on most machines.
+
+3. On Linux run `lscpu` and find the lines for cores and caches. (`ls` lists, `cpu` is the subject: it prints CPU information.)
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Memory means hard disk" | Memory usually means RAM; disk is storage |
+| "More GHz always means faster" | Cache, cores and design matter |
+| "Cache is a type of RAM you can upgrade" | It is inside the processor chip |
+| "ROM is faster working memory" | ROM holds fixed code |
+
+## In an interview
+
+:::tip[How to say it]
+"The CPU fetches and executes instructions; because RAM is far slower, caches exploit locality. So the same algorithm can run at very different speeds depending on how it walks through memory."
+
+Likely follow-ups: what a cache miss is, stack of the memory hierarchy, what virtual memory gives, and what Spectre was about.
+:::
+
+<Bn>
+
+উদাহরণ দিয়ে বলো: একই হিসাব, শুধু পড়ার ক্রম আলাদা, গতি আলাদা।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which is volatile?
+   a) ROM  b) SSD  c) RAM  d) DVD
+2. The fastest storage in this list is:
+   a) RAM  b) register  c) L3 cache  d) SSD
+3. Spatial locality means:
+   a) nearby data is likely to be used soon  b) data is never reused  c) disks are far away  d) code is small
+4. The MMU translates:
+   a) text to speech  b) virtual to physical addresses  c) analog to digital  d) files to folders
+5. A common cache line size is:
+   a) 1 byte  b) 64 bytes  c) 64 KB  d) 1 MB
+
+## Review questions
+
+**Short**
+
+1. What does the ALU do?
+2. What is a core?
+3. Distinguish primary and secondary memory.
+
+**Long**
+
+1. Explain the memory hierarchy and why it exists.
+2. Explain cache memory and locality of reference.
+3. What is virtual memory, and how are addresses translated?
+
+## Summary
+
+- The CPU has a control unit, ALU, registers and one or more cores.
+- Memory is a hierarchy; RAM is volatile.
+- Caches rely on temporal and spatial locality.
+- Pipelines, speculation and virtual memory make modern CPUs fast and safe, with some risks.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/cpu-and-memory"
+  items={[
+    'I can explain the parts of a CPU',
+    'I can draw the memory hierarchy',
+    'I can explain cache hits, misses and locality',
+    'I know volatile and non-volatile',
+    'I can say what virtual memory does',
+  ]}
+/>
