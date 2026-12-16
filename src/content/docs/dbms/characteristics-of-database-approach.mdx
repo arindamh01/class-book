@@ -1,0 +1,306 @@
+---
+title: "Characteristics of the Database Approach"
+description: Self-describing data, separation of programs and data, multiple views, and safe sharing between many users, each shown in MySQL.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+[File System vs DBMS](/class-book/dbms/file-system-vs-dbms/) showed what goes wrong with files. Now the other side: what exactly makes the **database approach** different? Textbooks, notably Elmasri and Navathe, describe four main characteristics.
+
+```mermaid
+flowchart TD
+    D[Database approach] --> A[Self-describing]
+    D --> B[Program and data kept apart]
+    D --> C[Multiple views]
+    D --> E[Sharing and multiuser transactions]
+```
+
+<Bn>
+
+Database approach-কে আলাদা করে চারটা বৈশিষ্ট্য: (১) database নিজের বর্ণনা নিজেই রাখে, (২) program আর data আলাদা, (৩) একই data-র একাধিক **view**, (৪) অনেক user নিরাপদে ভাগ করে ব্যবহার করে।
+
+</Bn>
+
+First, create a small database to experiment with.
+
+```sql
+CREATE DATABASE college_ch;
+USE college_ch;
+
+CREATE TABLE students (
+    roll  INT PRIMARY KEY,
+    name  VARCHAR(50) NOT NULL,
+    dept  VARCHAR(20) NOT NULL,
+    fees_due INT NOT NULL
+);
+
+INSERT INTO students VALUES
+    (1, 'Meera', 'CS', 0),
+    (2, 'Arjun', 'CS', 500),
+    (3, 'Nila',  'Math', 1200);
+```
+
+## 1. Self-describing nature
+
+A database stores not only the data but also a **description of the data**: the table names, column names, types and rules. This description is called **metadata** ("data about data"), and it is kept in the **system catalog**. In MySQL you can query it in a built-in database called `information_schema`.
+
+```sql
+SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE
+FROM information_schema.COLUMNS
+WHERE TABLE_SCHEMA = 'college_ch' AND TABLE_NAME = 'students'
+ORDER BY ORDINAL_POSITION;
+```
+
+Output:
+
+```text
++-------------+-------------+-------------+
+| COLUMN_NAME | COLUMN_TYPE | IS_NULLABLE |
++-------------+-------------+-------------+
+| roll        | int         | NO          |
+| name        | varchar(50) | NO          |
+| dept        | varchar(20) | NO          |
+| fees_due    | int         | NO          |
++-------------+-------------+-------------+
+```
+
+In a file system, the meaning of the third field is hidden inside some program. Here any tool can ask the database. `TABLE_SCHEMA` is the database name, and `ORDINAL_POSITION` is the column's position in the table.
+
+<Bn>
+
+Database শুধু data রাখে না, data-র **বর্ণনাও** রাখে: table-এর নাম, column, type, নিয়ম। একে বলে **metadata** ("data সম্পর্কে data"), যা থাকে **system catalog**-এ। MySQL-এ `information_schema` দিয়ে পড়া যায়। File-এ তৃতীয় ঘরটার মানে কোনো program-এর ভেতরে লুকিয়ে থাকে, এখানে যে কেউ database-কেই জিজ্ঞেস করতে পারে।
+
+</Bn>
+
+## 2. Insulation between programs and data
+
+Programs depend on **names**, not on how the bytes are stored. So the structure can often change without breaking programs. This is called **program-data independence**.
+
+Suppose an application runs `SELECT name, dept FROM students`. Now the college adds an email column:
+
+```sql
+ALTER TABLE students ADD COLUMN email VARCHAR(100);
+
+SELECT name, dept FROM students;
+```
+
+Output:
+
+```text
++-------+------+
+| name  | dept |
++-------+------+
+| Meera | CS   |
+| Arjun | CS   |
+| Nila  | Math |
++-------+------+
+```
+
+The old query works exactly as before. `ALTER TABLE ... ADD COLUMN` changes the structure of an existing table. The protection has limits: **renaming or removing** a column that a program uses will still break it. A query using `SELECT *` would also now receive an extra column, which is one reason to name the columns you need.
+
+<Bn>
+
+Program নির্ভর করে column-এর **নামের** ওপর, byte কীভাবে রাখা আছে তার ওপর নয়। তাই email column যোগ করার পরও পুরোনো query ঠিক আগের মতো চলে। একে বলে **program-data independence**। তবে সীমা আছে: program যে column ব্যবহার করে সেটার নাম বদলালে বা মুছলে program ভাঙবে। আর `SELECT *` দিলে নতুন column-ও চলে আসবে, তাই দরকারি column-এর নাম লেখাই ভালো।
+
+</Bn>
+
+## 3. Multiple views of the data
+
+<Level level="intermediate" />
+
+Different users need different parts of the same data. A **view** is a saved query that behaves like a table. It stores no copy of the rows.
+
+```sql
+CREATE VIEW cs_students AS
+    SELECT roll, name FROM students WHERE dept = 'CS';
+
+CREATE VIEW fee_dues AS
+    SELECT roll, name, fees_due FROM students WHERE fees_due > 0;
+
+SELECT * FROM cs_students;
+SELECT * FROM fee_dues;
+```
+
+Output:
+
+```text
++------+-------+
+| roll | name  |
++------+-------+
+|    1 | Meera |
+|    2 | Arjun |
++------+-------+
++------+-------+----------+
+| roll | name  | fees_due |
++------+-------+----------+
+|    2 | Arjun |      500 |
+|    3 | Nila  |     1200 |
++------+-------+----------+
+```
+
+The teacher of the CS department sees names without fees. The accounts office sees who owes money. Both read the same single table, so they can never disagree.
+
+<Bn>
+
+আলাদা user-এর আলাদা অংশ দরকার। **View** হলো একটা সংরক্ষিত query, যা table-এর মতো ব্যবহার হয়, কিন্তু data-র কোনো আলাদা copy রাখে না। CS-এর শিক্ষক fees ছাড়া নাম দেখেন, accounts office দেখে কার টাকা বাকি। দুজনেই একই table পড়ছে, তাই গরমিল হয় না।
+
+</Bn>
+
+## 4. Sharing and multiuser transaction processing
+
+Many people use the database at the same time. A **transaction** is a group of operations treated as **one unit of work**: either all of it is saved (`COMMIT`) or none of it (`ROLLBACK`).
+
+```sql
+START TRANSACTION;
+UPDATE students SET fees_due = 0 WHERE roll = 3;
+SELECT fees_due AS inside_transaction FROM students WHERE roll = 3;
+ROLLBACK;
+SELECT fees_due AS after_rollback FROM students WHERE roll = 3;
+```
+
+Output:
+
+```text
++--------------------+
+| inside_transaction |
++--------------------+
+|                  0 |
++--------------------+
++----------------+
+| after_rollback |
++----------------+
+|           1200 |
++----------------+
+```
+
+Inside the transaction the value was 0. `ROLLBACK` threw the change away, and the old value returned. While many users work, **concurrency control** in the DBMS keeps their transactions from spoiling each other, typically by locking the rows being changed.
+
+<Bn>
+
+অনেকে একসঙ্গে database ব্যবহার করে। **Transaction** হলো কয়েকটা কাজকে **একটা একক কাজ** ধরা: হয় সব save হবে (`COMMIT`), নয় কিছুই না (`ROLLBACK`)। ওপরে transaction-এর ভেতরে মান ০ দেখাল, `ROLLBACK`-এর পর আগের মান ফিরে এল। অনেক user-এর transaction যাতে একে অন্যকে নষ্ট না করে, সেটা দেখে **concurrency control**, সাধারণত বদলাতে থাকা row-গুলো lock করে।
+
+</Bn>
+
+<Explain>
+
+"A database describes itself through its catalog, keeps programs separate from how data is stored, shows different users different views of the same data, and lets many of them work at once using transactions."
+
+</Explain>
+
+**Analogy.** A railway reservation system. It knows what a ticket is made of (self-describing), the booking app keeps working when the railway reorganises its storage (insulation), the clerk and the passenger see different screens (views), and thousands book at once without selling one seat twice (transactions).
+
+<Bn>
+
+Railway reservation ভাবো: system জানে ticket-এ কী কী থাকে; ভেতরের storage বদলালেও booking app চলে; clerk আর যাত্রী আলাদা screen দেখে; আর হাজার মানুষ একসঙ্গে book করলেও এক seat দুবার বিক্রি হয় না।
+
+</Bn>
+
+## How this connects to the whole design
+
+<Level level="advanced" />
+
+The second and third characteristics rest on **data abstraction**: hiding storage details and showing each user only what they need. It is the subject of the next chapter, [Data Abstraction and Data Integration](/class-book/dbms/data-abstraction-and-integration/).
+
+The fourth rests on the **ACID** properties of transactions: **Atomicity** (all or nothing), **Consistency** (rules hold before and after), **Isolation** (concurrent transactions do not see each other's half-finished work, to a degree set by the isolation level), and **Durability** (committed changes survive a crash). In MySQL these are provided by the default **InnoDB** storage engine.
+
+<Bn>
+
+দ্বিতীয় ও তৃতীয় বৈশিষ্ট্য দাঁড়িয়ে আছে **data abstraction**-এর ওপর, যা পরের chapter-এর বিষয়। চতুর্থটা দাঁড়িয়ে **ACID**-এর ওপর: **Atomicity** (সব নয়তো কিছুই না), **Consistency** (আগে ও পরে নিয়ম ঠিক থাকে), **Isolation** (একসঙ্গে চলা transaction একে অন্যের অর্ধেক কাজ দেখে না, কতটা কড়া হবে তা isolation level ঠিক করে), **Durability** (commit হওয়া পরিবর্তন crash-এও টিকে থাকে)। MySQL-এ এগুলো দেয় default **InnoDB** engine।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the SQL blocks in order.
+
+   **Expected output:** the catalog query lists four columns, and the final value after rollback is `1200`.
+
+2. Run `SHOW TABLES;`
+
+   **Expected result:** three names: `students`, `cs_students` and `fee_dues`. MySQL lists views together with tables.
+
+3. Change one fee with `UPDATE students SET fees_due = 0 WHERE roll = 2;` and read `fee_dues` again.
+
+   **Expected result:** Arjun disappears from the view. You never edited the view.
+
+4. Repeat the transaction, but end it with `COMMIT` instead of `ROLLBACK`.
+
+   **Expected result:** `fees_due` for roll 3 stays `0`.
+
+5. Clean up: `DROP DATABASE college_ch;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "A view is a copy of the table" | A view stores the query, not the rows |
+| "Program-data independence means programs never break" | Removing or renaming a used column still breaks them |
+| Forgetting `COMMIT` or `ROLLBACK` | The transaction stays open and may keep rows locked |
+| Thinking metadata is the student data | Metadata describes the structure, not the students |
+| Using `SELECT *` in application code | Name the columns you need |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Data about data is called:
+   a) metadata  b) redundancy  c) a view  d) a transaction
+2. Metadata is stored in the:
+   a) system catalog  b) screen  c) keyboard buffer  d) application icon
+3. The ability to add a column without breaking existing programs is part of:
+   a) data redundancy  b) program-data independence  c) recovery  d) encryption
+4. A view in MySQL:
+   a) stores a second copy of the rows  b) is a saved query used like a table  c) is a backup  d) is a user account
+5. `ROLLBACK` does what?
+   a) saves changes  b) cancels the changes of the current transaction  c) deletes the database  d) creates a view
+6. `COMMIT` does what?
+   a) makes the changes of the transaction permanent  b) cancels them  c) locks the server  d) shows tables
+7. The A in ACID stands for:
+   a) Availability  b) Atomicity  c) Authority  d) Automation
+8. Which statement changes the structure of a table?
+   a) `SELECT`  b) `ALTER TABLE`  c) `INSERT`  d) `COMMIT`
+9. Which is **not** one of the four characteristics in this chapter?
+   a) self-describing  b) multiple views  c) every program owns its own files  d) multiuser transactions
+10. In MySQL, the database that exposes the catalog is:
+    a) `information_schema`  b) `students`  c) `views`  d) `temp`
+
+## Review questions
+
+**Short**
+
+1. What is metadata?
+2. What is a view?
+3. Expand ACID.
+
+**Long**
+
+1. Explain the main characteristics of the database approach.
+2. Explain program-data independence with an example, and state its limit.
+3. Explain why multiple views are useful, using a college example.
+4. What is a transaction? Explain `COMMIT` and `ROLLBACK` with an example.
+
+## Summary
+
+- The database is **self-describing**: metadata lives in the catalog.
+- Programs are **insulated** from storage details, within limits.
+- **Views** give each user their own picture of the same data.
+- **Transactions** let many users share data safely, with ACID properties.
+
+## Checklist
+
+<Checklist
+  id="dbms/characteristics-of-database-approach"
+  items={[
+    'I can list the four characteristics of the database approach',
+    'I have read a table description from information_schema',
+    'I can create a view and explain that it stores no copy',
+    'I can use COMMIT and ROLLBACK',
+    'I can expand ACID and explain each letter',
+  ]}
+/>

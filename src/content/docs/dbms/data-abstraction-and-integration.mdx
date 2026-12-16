@@ -1,0 +1,297 @@
+---
+title: "Data Abstraction and Data Integration"
+description: The physical, logical and view levels of a database, and how data from different departments is brought together into one consistent whole.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You drive a car with a steering wheel and pedals. You do not need to know how fuel is injected. A database does the same for its users: it hides the hard parts and shows each person only what they need. That is **abstraction**. And when every department's data is brought together so it can be used as one, that is **integration**.
+
+## Data abstraction
+
+**Data abstraction** means hiding the details of how data is stored and maintained, and showing only what is needed. It is described in three levels.
+
+| Level | Question it answers | Who works here | Example |
+|---|---|---|---|
+| **Physical** (internal) | *How* is the data stored? | DBMS developers, database administrator | Files, pages, indexes |
+| **Logical** (conceptual) | *What* data is stored, and how is it related? | Database designer, administrator | Tables, columns, keys |
+| **View** (external) | What does *this user* see? | End users, applications | Only names and marks |
+
+```mermaid
+flowchart TB
+    V1[View: teacher] --> L
+    V2[View: accounts] --> L
+    V3[View: student] --> L
+    L[Logical level: tables and relationships] --> P[Physical level: files and indexes on disk]
+```
+
+<Bn>
+
+**Data abstraction** মানে data কীভাবে রাখা আছে সেই জটিল খুঁটিনাটি লুকিয়ে শুধু দরকারি অংশটা দেখানো। তিনটে স্তর: **Physical** (data *কীভাবে* রাখা: file, page, index), **Logical** (*কী* data আছে আর কীভাবে সম্পর্কিত: table, column, key), আর **View** (একজন নির্দিষ্ট user কী দেখে)। উপরের স্তর নিচের স্তরের ভেতরের কাজ জানার দরকার পায় না।
+
+</Bn>
+
+<Explain>
+
+"Abstraction means hiding storage details. At the physical level data sits in files and indexes, at the logical level we see tables and relationships, and at the view level each user sees only their own slice of it."
+
+</Explain>
+
+**Analogy.** A hospital: the records room knows which shelf and box holds a file (physical), the medical system knows patients, doctors and visits (logical), and the billing clerk sees only names and amounts (view).
+
+<Bn>
+
+হাসপাতাল ভাবো: record room জানে কোন তাকে কোন file (physical), system জানে রোগী, ডাক্তার, visit (logical), আর billing clerk দেখে শুধু নাম ও টাকার অঙ্ক (view)।
+
+</Bn>
+
+## See the three levels in MySQL
+
+<Level level="intermediate" />
+
+**Logical level:** we declare tables. We say nothing about disks.
+
+```sql
+CREATE DATABASE college_ab;
+USE college_ab;
+
+CREATE TABLE students (
+    roll  INT PRIMARY KEY,
+    name  VARCHAR(50) NOT NULL,
+    city  VARCHAR(50) NOT NULL,
+    marks INT NOT NULL
+);
+
+INSERT INTO students VALUES
+    (1, 'Meera', 'Kolkata', 82),
+    (2, 'Arjun', 'Howrah', 67),
+    (3, 'Nila',  'Kolkata', 91);
+```
+
+**Physical level:** an **index** is a storage structure that helps the DBMS find rows quickly, like the index at the back of a book. We add one on `city`:
+
+```sql
+CREATE INDEX idx_city ON students(city);
+
+SELECT name, marks FROM students WHERE city = 'Kolkata' ORDER BY roll;
+```
+
+Output:
+
+```text
++-------+-------+
+| name  | marks |
++-------+-------+
+| Meera |    82 |
+| Nila  |    91 |
++-------+-------+
+```
+
+The query is written **exactly as it would be without the index**. The physical level changed; the logical level and your query did not. With three rows you will not feel a speed difference, but with millions you would.
+
+**View level:** give a clerk the names and cities, without marks.
+
+```sql
+CREATE VIEW student_directory AS
+    SELECT roll, name, city FROM students;
+
+SELECT * FROM student_directory;
+```
+
+Output:
+
+```text
++------+-------+---------+
+| roll | name  | city    |
++------+-------+---------+
+|    1 | Meera | Kolkata |
+|    2 | Arjun | Howrah  |
+|    3 | Nila  | Kolkata |
++------+-------+---------+
+```
+
+A view hides columns, but it is **not security on its own**. To stop someone reading the real table, the database administrator must give that user permission on the view only:
+
+```sql
+CREATE USER 'clerk'@'localhost' IDENTIFIED BY 'ChangeThis#2026';
+GRANT SELECT ON college_ab.student_directory TO 'clerk'@'localhost';
+```
+
+Here `'clerk'@'localhost'` means the user `clerk` connecting from this same computer, `IDENTIFIED BY` sets the password, and `GRANT SELECT` allows reading and nothing else. Choose your own password; never reuse one from an example.
+
+<Bn>
+
+**Logical level**-এ আমরা শুধু table বলি, disk-এর কথা বলি না। **Physical level**-এ **index** হলো দ্রুত খোঁজার কাঠামো (বইয়ের পেছনের সূচির মতো)। Index যোগ করার পরও query একই থাকে, অর্থাৎ নিচের স্তর বদলালেও ওপরেরটা বদলায়নি। **View level**-এ clerk দেখে marks ছাড়া তালিকা। তবে মনে রেখো, শুধু view বানালেই **security** হয় না: `GRANT` দিয়ে user-কে শুধু view-এর অনুমতি দিতে হয়, আসল table-এর নয়।
+
+</Bn>
+
+## Data independence in one paragraph
+
+Because the levels are separate, you can change one without rewriting the others. **Physical data independence** means changing storage (such as adding the index above) without changing the logical schema. **Logical data independence** means changing the logical schema (such as adding a column) without breaking existing views and programs. The second is harder to achieve. Unit II of this subject studies both in detail.
+
+<Bn>
+
+স্তর আলাদা বলে একটা বদলালে অন্যটা নতুন করে লিখতে হয় না। **Physical data independence**: storage বদলাও (index যোগ), logical schema ঠিক থাকে। **Logical data independence**: logical schema বদলাও (column যোগ), পুরোনো view ও program না ভাঙে। দ্বিতীয়টা পাওয়া কঠিন।
+
+</Bn>
+
+## Data integration
+
+**Data integration** means combining data from different sources or departments into one unified, consistent whole, so that it can be queried together.
+
+Without integration, admission and accounts each keep their own list, with their own spelling of the same student. With an integrated database, each student has **one identity** (the `roll`), and other tables refer to it.
+
+```sql
+CREATE TABLE fees (
+    roll INT PRIMARY KEY,
+    paid INT NOT NULL,
+    due  INT NOT NULL,
+    FOREIGN KEY (roll) REFERENCES students(roll)
+);
+
+INSERT INTO fees VALUES (1, 12000, 0), (2, 8000, 4000), (3, 12000, 0);
+
+SELECT s.name, s.marks, f.due
+FROM students AS s
+JOIN fees AS f ON f.roll = s.roll
+WHERE f.due > 0;
+```
+
+Output:
+
+```text
++-------+-------+------+
+| name  | marks | due  |
++-------+-------+------+
+| Arjun |    67 | 4000 |
++-------+-------+------+
+```
+
+One question now crosses two departments: which students owe fees, and how are they doing in exams? With separate files, someone would have to match the two lists by hand.
+
+```mermaid
+flowchart LR
+    A[Admission data] --> I[(Integrated database)]
+    B[Accounts data] --> I
+    C[Library data] --> I
+    I --> Q[One query across all]
+```
+
+<Bn>
+
+**Data integration** মানে আলাদা উৎস বা department-এর data এক করে একটা সামঞ্জস্যপূর্ণ ভাণ্ডার বানানো, যাতে একসঙ্গে প্রশ্ন করা যায়। প্রতিটা student-এর **একটাই পরিচয়** (`roll`), বাকি table সেটাকে নির্দেশ করে। তাই "কার fees বাকি আর তার marks কত", এই প্রশ্ন এক query-তেই মেটে।
+
+</Bn>
+
+## Integration in real organisations
+
+<Level level="advanced" />
+
+Designing one database for a whole organisation is the simple case. In practice data already lives in several systems, and integrating it is real work:
+
+- **Matching identities.** `Meera S.`, `S. Meera` and `meera@...` may be one person.
+- **Matching meanings.** One system's `amount` includes tax, another's does not.
+- **Moving data.** An **ETL** process (**E**xtract, **T**ransform, **L**oad) copies data from source systems, cleans it, and loads it into a **data warehouse** for analysis. Data warehouses come in Unit IV.
+- **Ownership.** Someone must decide which system holds the true value of each fact. This is often called the **single source of truth**.
+
+<Bn>
+
+বাস্তবে data আগে থেকেই নানা system-এ ছড়ানো, তাই এক করা কঠিন কাজ: **পরিচয় মেলানো** (একই মানুষ নানা বানানে), **অর্থ মেলানো** (এক system-এর `amount`-এ tax আছে, অন্যটায় নেই), **ETL** (**E**xtract, **T**ransform, **L**oad: তুলে, পরিষ্কার করে, **data warehouse**-এ ভরা), আর ঠিক করা কোন system-এর মান আসল (**single source of truth**)।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the SQL blocks in order (skip the `CREATE USER` block if your account is not an administrator).
+
+   **Expected output:** the last join shows only Arjun, with `4000` due.
+
+2. Run `SHOW INDEX FROM students;`
+
+   **Expected result:** two index rows: `PRIMARY` (created automatically for the primary key) and `idx_city`.
+
+3. Run `DROP INDEX idx_city ON students;` then repeat the Kolkata query.
+
+   **Expected result:** the same two rows. Removing an index changes speed, not answers.
+
+4. Add a column with `ALTER TABLE students ADD COLUMN phone CHAR(10);` and read `student_directory` again.
+
+   **Expected result:** the view still works and does not show `phone`.
+
+5. Clean up: `DROP DATABASE college_ab;` and, if you created the user, `DROP USER 'clerk'@'localhost';`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Abstraction means deleting details" | The details still exist; they are hidden from those who do not need them |
+| Mixing up physical and logical levels | Physical is *how* stored; logical is *what* is stored |
+| "A view alone protects data" | Permissions (`GRANT`) protect it; the view limits what is granted |
+| "An index changes the query result" | It changes speed, not the result |
+| Integrating by copying data into every system | Keep one source of truth and refer to it |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Data abstraction means:
+   a) hiding storage details and showing what is needed  b) deleting old data  c) encrypting every file  d) copying data
+2. How many levels of abstraction are usually described?
+   a) one  b) two  c) three  d) five
+3. Which level describes *how* data is stored?
+   a) view  b) logical  c) physical  d) user
+4. Tables and relationships belong to which level?
+   a) physical  b) logical  c) view  d) none
+5. An index belongs mainly to the:
+   a) physical level  b) view level  c) user level  d) network level
+6. Changing storage without changing the logical schema is:
+   a) logical data independence  b) physical data independence  c) integration  d) redundancy
+7. Combining data from several departments into one consistent whole is:
+   a) abstraction  b) integration  c) indexing  d) isolation
+8. The E, T and L of ETL stand for:
+   a) Enter, Test, Link  b) Extract, Transform, Load  c) Encrypt, Transfer, Log  d) Edit, Type, List
+9. Which statement gives a user permission to read?
+   a) `GRANT SELECT`  b) `CREATE INDEX`  c) `DROP VIEW`  d) `ALTER TABLE`
+10. In the hospital analogy, the billing clerk's screen is the:
+    a) physical level  b) logical level  c) view level  d) disk
+
+## Review questions
+
+**Short**
+
+1. What is data abstraction?
+2. Name the three levels of abstraction.
+3. What is data integration?
+
+**Long**
+
+1. Explain the three levels of data abstraction with a diagram and an example.
+2. Distinguish physical from logical data independence.
+3. Explain data integration and the problems in integrating existing systems.
+4. Show how a view and a permission together give a user limited access.
+
+## Summary
+
+- **Abstraction** hides detail in three levels: **physical** (how), **logical** (what), **view** (who sees what).
+- **Data independence** lets one level change without rewriting the others.
+- A view shapes what a user sees; `GRANT` controls what a user may do.
+- **Integration** brings data together so one query can answer questions across departments.
+
+## Checklist
+
+<Checklist
+  id="dbms/data-abstraction-and-integration"
+  items={[
+    'I can name and explain the three levels of abstraction',
+    'I can explain physical and logical data independence',
+    'I have added an index and seen that the query result is unchanged',
+    'I can create a view and grant access to it',
+    'I can explain data integration with a college example',
+  ]}
+/>

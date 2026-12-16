@@ -3,6 +3,13 @@ title: What's new
 description: What has been added to the book.
 ---
 
+## 16 December 2026
+
+- New guide: [Set Up MySQL (step by step)](/class-book/dbms/set-up-mysql/)
+- New chapter: [File System vs DBMS](/class-book/dbms/file-system-vs-dbms/)
+- New chapter: [Characteristics of the Database Approach](/class-book/dbms/characteristics-of-database-approach/)
+- New chapter: [Data Abstraction and Data Integration](/class-book/dbms/data-abstraction-and-integration/)
+
 ## 15 December 2026
 
 - New chapter: [Unstructured and Modular Programming](/class-book/it-fundamentals/unstructured-and-modular-programming/)

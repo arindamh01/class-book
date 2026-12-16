@@ -1,0 +1,298 @@
+---
+title: "File System vs DBMS"
+description: Keeping data in ordinary files against keeping it in a DBMS, what goes wrong with files, and when a file is still the right choice.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A student changes their phone number. The admission office updates its file. The library and the accounts office keep their own files, and nobody tells them. Which number is correct now? This small story is the reason database systems exist.
+
+## The file system approach
+
+In the **file system approach**, data is kept in separate files, and each program (or department) creates and reads **its own files** in its own format. The operating system only stores the file. It does not know what the lines inside mean.
+
+<Bn>
+
+**File system approach**-এ data থাকে আলাদা আলাদা file-এ, আর প্রতিটা program বা department নিজের file নিজের মতো করে বানায় ও পড়ে। Operating system শুধু file-টা রাখে, ভেতরের লাইনগুলোর মানে সে জানে না।
+
+</Bn>
+
+## The DBMS approach
+
+In the **DBMS approach**, all related data is kept in one **database**, and every program asks the **DBMS** for it. The DBMS knows the structure of the data, so it can check it, protect it and share it.
+
+```mermaid
+flowchart TB
+    subgraph F[File system]
+      A1[Admission program] --> F1[(admission.csv)]
+      A2[Library program] --> F2[(library.csv)]
+    end
+    subgraph D[DBMS]
+      B1[Admission program] --> M[DBMS]
+      B2[Library program] --> M
+      M --> DB[(One database)]
+    end
+```
+
+<Bn>
+
+**DBMS approach**-এ সম্পর্কিত সব data থাকে একটা **database**-এ, আর সব program data চায় **DBMS**-এর কাছে। DBMS data-র গঠন জানে, তাই যাচাই করতে, সুরক্ষা দিতে আর ভাগ করে ব্যবহার করতে দিতে পারে।
+
+</Bn>
+
+<Explain>
+
+"In a file system each program keeps its own files, so the same fact gets copied and the copies disagree. In a DBMS the data is kept once in a shared database, and the DBMS enforces the rules, controls access and handles many users safely."
+
+</Explain>
+
+**Analogy.** Every family member keeping their own phone book, against one shared contact list on the cloud. When an uncle changes his number, the shared list needs one edit.
+
+<Bn>
+
+বাড়ির প্রত্যেকে আলাদা ফোনবই রাখলে কাকুর নতুন number সবার বইয়ে ওঠে না। একটা shared contact list হলে একবার বদলালেই হয়।
+
+</Bn>
+
+## See the problem happen
+
+This program keeps two files, the way two departments would. Then only one of them is updated.
+
+```js
+const fs = require("fs");
+
+fs.writeFileSync("admission.csv", "101,Meera,9000000001\n");
+fs.writeFileSync("library.csv", "101,Meera,9000000001\n");
+
+// The admission office changes the phone number in its own file only
+fs.writeFileSync("admission.csv", "101,Meera,9000000002\n");
+
+console.log("Admission:", fs.readFileSync("admission.csv", "utf8").trim());
+console.log("Library:  ", fs.readFileSync("library.csv", "utf8").trim());
+```
+
+Output:
+
+```text
+Admission: 101,Meera,9000000002
+Library:   101,Meera,9000000001
+```
+
+The two files now disagree, and neither program knows. `writeFileSync` writes text into a file (replacing what was there), `readFileSync` reads it back, and `"utf8"` says to read the bytes as text.
+
+<Bn>
+
+দুটো file এখন একে অন্যের সঙ্গে মিলছে না, আর কোনো program সেটা জানে না। `writeFileSync` file-এ লেখা বসায় (আগেরটা মুছে), `readFileSync` পড়ে, আর `"utf8"` বলে byte-গুলোকে লেখা হিসেবে পড়তে।
+
+</Bn>
+
+## The same data in a DBMS
+
+<Level level="intermediate" />
+
+Here the phone number is stored in **one place**. The library table only stores the student's `roll`, and looks the rest up.
+
+```sql
+CREATE DATABASE college_vs;
+USE college_vs;
+
+CREATE TABLE students (
+    roll  INT PRIMARY KEY,
+    name  VARCHAR(50) NOT NULL,
+    phone CHAR(10) NOT NULL
+);
+
+CREATE TABLE library_issues (
+    issue_id INT PRIMARY KEY AUTO_INCREMENT,
+    roll     INT NOT NULL,
+    book     VARCHAR(100) NOT NULL,
+    FOREIGN KEY (roll) REFERENCES students(roll)
+);
+
+INSERT INTO students VALUES (101, 'Meera', '9000000001');
+INSERT INTO library_issues (roll, book) VALUES (101, 'Database Concepts');
+
+UPDATE students SET phone = '9000000002' WHERE roll = 101;
+
+SELECT s.roll, s.name, s.phone, l.book
+FROM library_issues AS l
+JOIN students AS s ON s.roll = l.roll;
+```
+
+Output:
+
+```text
++------+-------+------------+-------------------+
+| roll | name  | phone      | book              |
++------+-------+------------+-------------------+
+|  101 | Meera | 9000000002 | Database Concepts |
++------+-------+------------+-------------------+
+```
+
+The phone number was changed once, and the library sees the new one. What the words mean:
+
+| Word | Meaning |
+|---|---|
+| `PRIMARY KEY` | The column that identifies each row. No repeats, never empty |
+| `NOT NULL` | A value must be given |
+| `AUTO_INCREMENT` | MySQL fills in the next number by itself |
+| `FOREIGN KEY ... REFERENCES` | This `roll` must exist in `students` |
+| `UPDATE ... SET ... WHERE` | Change columns, only in the rows that match `WHERE` |
+| `JOIN ... ON` | Combine rows from two tables where the condition is true |
+| `AS s` | A short nickname (alias) for a table |
+
+<Bn>
+
+এখানে phone number রাখা আছে **এক জায়গায়**। Library table শুধু `roll` রাখে, বাকিটা খুঁজে আনে। তাই একবার `UPDATE` করলেই library নতুন number দেখে। `UPDATE`-এ `WHERE` ভুলে গেলে **সব row** বদলে যায়, সাবধান।
+
+</Bn>
+
+Now try to issue a book to a student who does not exist:
+
+```sql
+INSERT INTO library_issues (roll, book) VALUES (999, 'Operating Systems');
+```
+
+Output:
+
+```text
+ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (`college_vs`.`library_issues`, CONSTRAINT `library_issues_ibfk_1` FOREIGN KEY (`roll`) REFERENCES `students` (`roll`))
+```
+
+The DBMS refused. A text file would have accepted it silently.
+
+<Bn>
+
+`999` নামে কোনো student নেই, তাই DBMS লাইনটা নিল না। একে বলে **integrity**: ভুল data ঢুকতে না দেওয়া। Text file চুপচাপ নিয়ে নিত।
+
+</Bn>
+
+## Comparison
+
+| Point | File system | DBMS |
+|---|---|---|
+| Redundancy (same data repeated) | High | Controlled and reduced |
+| Consistency | Easily lost | Maintained by design and rules |
+| Finding data | Write a program for each question | Ask with a query (SQL) |
+| Integrity rules | Only if every program checks | Declared once, enforced for all |
+| Security | Mostly per file | Per table, view or column, per user |
+| Many users at once | Updates can overwrite each other | Concurrency control |
+| Crash in the middle of an update | Data may be half written | Recovery using transaction logs |
+| Changing the structure | Every program that reads the file may break | Programs are largely shielded |
+| Cost and complexity | Low | Higher: software, setup, a person to manage it |
+
+<Bn>
+
+সংক্ষেপে: file system সস্তা আর সহজ, কিন্তু redundancy, inconsistency, দুর্বল security, আর crash-এ অর্ধেক লেখার ঝুঁকি। DBMS এসব সামলায়, তবে তার জন্য software, setup আর দেখাশোনার লোক লাগে।
+
+</Bn>
+
+## When a file is still the better choice
+
+<Level level="advanced" />
+
+A DBMS is not the answer to everything. Use a plain file for configuration settings, application logs, photos and videos, or a small one-off script used by one person. Large systems often use both: the photo is stored as a file (or in object storage), and the database stores its name and owner.
+
+Also, the DBMS removes problems only when the database is **designed well**. If you put the phone number into the library table again, you get the old inconsistency back, inside a database. Good design is the subject of normalization in Unit IV of this subject.
+
+<Bn>
+
+সবকিছুতে DBMS লাগে না। Configuration, log, ছবি-video বা এক জনের ছোট script-এ সাধারণ file-ই ভালো। বড় system দুটোই ব্যবহার করে: ছবি থাকে file হিসেবে, আর database রাখে তার নাম ও মালিক। আর design খারাপ হলে database-এর ভেতরেও সেই পুরোনো inconsistency ফিরে আসে। ভালো design শেখায় **normalization**।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)). Node.js is needed only for the first task.
+
+1. Save the JavaScript program as `files.js` and run `node files.js` in an empty folder.
+
+   **Expected output:** two lines with different phone numbers.
+
+2. Run the SQL blocks above in order.
+
+   **Expected output:** the join shows the new number `9000000002`, and the last insert fails with error `1452`.
+
+3. Add a second student, then issue two books to them. Run the join again.
+
+   **Expected result:** three rows. The new student's name and phone appear twice in the **result**, but are stored only once in `students`.
+
+4. Try to delete student `101` with `DELETE FROM students WHERE roll = 101;`
+
+   **Expected result:** error `1451`. The row cannot be deleted while a book is still issued to that student.
+
+5. Clean up when you finish: `DROP DATABASE college_vs;` (`DROP` removes the database and everything in it, with no undo.)
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "A spreadsheet is a DBMS" | A spreadsheet is a file with a grid. It does not enforce relationships or manage many users like a DBMS |
+| "A DBMS removes all redundancy" | It lets you control it. A bad design still repeats data |
+| Running `UPDATE` without `WHERE` | Every row changes. Write the `WHERE` first |
+| "Files are always wrong" | Files are right for logs, settings and media |
+| Copying the phone number into the second table | Store it once and use a `JOIN` |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. In the file system approach, data files are usually owned by:
+   a) the DBMS  b) individual programs or departments  c) the network  d) the compiler
+2. The same phone number stored in three files is an example of:
+   a) recovery  b) redundancy  c) abstraction  d) indexing
+3. Two copies of a fact showing different values is called:
+   a) inconsistency  b) integrity  c) normalization  d) concurrency
+4. Which rule makes MySQL reject a book issued to a missing student?
+   a) `NOT NULL`  b) `FOREIGN KEY`  c) `AUTO_INCREMENT`  d) `SELECT`
+5. Which is usually easier in a DBMS than in plain files?
+   a) asking a new question about the data  b) installing nothing  c) storing a video  d) editing by hand in Notepad
+6. Recovery after a crash in a DBMS relies mainly on:
+   a) transaction logs  b) the screen  c) file names  d) comments
+7. A good use of a plain file is:
+   a) bank account balances  b) application log messages  c) stock of a shop with many counters  d) exam registrations
+8. `UPDATE students SET phone = '1';` without `WHERE` changes:
+   a) no rows  b) the first row  c) all rows  d) only the last row
+9. Which approach needs more setup and cost?
+   a) file system  b) DBMS  c) both the same  d) neither needs any
+10. A `JOIN` is used to:
+    a) delete a table  b) combine related rows from tables  c) create a user  d) start the server
+
+## Review questions
+
+**Short**
+
+1. What is data redundancy?
+2. What is data inconsistency?
+3. Name two situations where a file is better than a DBMS.
+
+**Long**
+
+1. Explain the disadvantages of the file processing system with examples.
+2. Compare the file system and DBMS approaches in a table.
+3. Explain how a DBMS uses a foreign key to protect integrity.
+4. A college keeps separate files for admission, library and fees. Explain the problems and how a DBMS solves them.
+
+## Summary
+
+- In a **file system**, each program keeps its own files, so data is **repeated** and copies **disagree**.
+- A **DBMS** keeps shared data in one database, enforces rules, controls access, handles concurrent users and recovers from failures.
+- A `FOREIGN KEY` stops references to rows that do not exist.
+- Files are still right for logs, settings and media. A DBMS needs good design to deliver its benefits.
+
+## Checklist
+
+<Checklist
+  id="dbms/file-system-vs-dbms"
+  items={[
+    'I can explain the problems of the file system approach with an example',
+    'I can compare file system and DBMS on at least six points',
+    'I can say what redundancy and inconsistency mean',
+    'I have seen MySQL reject data that breaks a foreign key',
+    'I can say when a plain file is the better choice',
+  ]}
+/>

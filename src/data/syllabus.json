@@ -261,6 +261,15 @@
     "title": "Database Management Systems",
     "blurb": "Data models, ER design, normalization and SQL on MySQL.",
     "units": [
+        {
+          "title": "Setup and Practice",
+          "topics": [
+            {
+              "title": "Set Up MySQL (step by step)",
+              "slug": "dbms/set-up-mysql"
+            }
+          ]
+        },
       {
         "title": "DBMS Fundamentals",
         "topics": [
@@ -269,13 +278,16 @@
             "slug": "dbms/introduction-to-dbms"
           },
           {
-            "title": "File System vs DBMS"
+            "title": "File System vs DBMS",
+            "slug": "dbms/file-system-vs-dbms"
           },
           {
-            "title": "Characteristics of the Database Approach"
+            "title": "Characteristics of the Database Approach",
+            "slug": "dbms/characteristics-of-database-approach"
           },
           {
-            "title": "Data Abstraction and Data Integration"
+            "title": "Data Abstraction and Data Integration",
+            "slug": "dbms/data-abstraction-and-integration"
           },
           {
             "title": "Database Users and Their Roles"

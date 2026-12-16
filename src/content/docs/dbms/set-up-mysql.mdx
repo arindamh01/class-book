@@ -1,0 +1,253 @@
+---
+title: "Set Up MySQL (step by step)"
+description: Install MySQL on Windows, or inside Ubuntu on WSL, sign in, create your own user and run your first query.
+---
+import { Steps } from '@astrojs/starlight/components';
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You cannot learn a database only by reading. This guide gets MySQL running on your own computer, so you can try every query in this subject.
+
+## What you are installing
+
+| Part | What it is | Real-life picture |
+|---|---|---|
+| **MySQL Server** | The DBMS itself. It runs in the background and looks after the data | The bank's vault and staff |
+| **`mysql` client** | A program where you type SQL in a terminal | The counter window where you make requests |
+| **MySQL Workbench** | An optional window-based client with buttons and diagrams | A nicer counter with screens |
+
+The server does the work. A client only sends requests to it and shows the answers.
+
+<Bn>
+
+**MySQL Server** হলো আসল DBMS, পেছনে চলতে থাকে আর data দেখাশোনা করে। **`mysql` client** হলো terminal-এ SQL লেখার program। **Workbench** হলো button-ওয়ালা window client (না নিলেও চলে)। Server কাজ করে, client শুধু অনুরোধ পাঠায় আর উত্তর দেখায়।
+
+</Bn>
+
+## Choose one route
+
+| Your computer | Route |
+|---|---|
+| Windows, and you want windows and buttons | **Route A** |
+| Windows with [WSL and Ubuntu](/class-book/linux/set-up-wsl/) already set up | **Route B** |
+| Ubuntu or Linux | **Route B** |
+| Mac | **Mac** (short section below) |
+
+## Route A: Windows
+
+Use the **MySQL 8.4 LTS** version. **LTS** means Long Term Support: it receives fixes for a long time and changes little, which is what you want for learning.
+
+<Steps>
+
+1. **Install the Microsoft Visual C++ Redistributable** (the latest x64 version from Microsoft's website). MySQL needs these shared Windows libraries to start.
+
+2. **Download the server** from [dev.mysql.com/downloads/mysql](https://dev.mysql.com/downloads/mysql/). Choose version **8.4 LTS**, operating system **Microsoft Windows**, and the **MSI Installer** file. The page may ask you to sign in; the link *"No thanks, just start my download"* skips that.
+
+3. **Run the MSI** file and accept the defaults. When it finishes, let it open **MySQL Configurator**.
+
+4. In **MySQL Configurator**, keep the defaults. The settings that matter:
+
+   - **Config type:** *Development Computer* (uses less memory).
+   - **Port:** `3306`. A port is the numbered door on your computer where the server listens.
+   - **Root password:** choose one and write it down. `root` is the administrator of the whole server.
+   - **Windows Service:** keep it on, so MySQL starts with Windows.
+
+   Press **Execute** to apply.
+
+5. **Optional: install [MySQL Workbench](https://dev.mysql.com/downloads/workbench/).** Open it and click the local connection, then type the root password.
+
+6. **Sign in from the terminal.** Open **MySQL 8.4 Command Line Client** from the Start menu and type the root password. You should see the `mysql>` prompt.
+
+</Steps>
+
+<Bn>
+
+**Route A (Windows):** (১) আগে Microsoft-এর **Visual C++ Redistributable** install করো, MySQL চালু হতে এটা লাগে। (২) **8.4 LTS** MSI file download করো (LTS মানে অনেকদিন support পাবে)। (৩) MSI চালাও, শেষে **MySQL Configurator** খুলতে দাও। (৪) Default রাখো: *Development Computer*, **port 3306** (server যে দরজায় অপেক্ষা করে), **root password** (নিজে বেছে লিখে রাখো; root পুরো server-এর মালিক), আর Windows Service চালু। (৫) চাইলে Workbench। (৬) Start menu থেকে **Command Line Client** খুলে `mysql>` দেখো।
+
+</Bn>
+
+:::note
+Route A follows the official MySQL 8.4 manual, but it has not been run on a Windows machine for this book. Screen names can differ slightly between versions.
+:::
+
+## Route B: Ubuntu (including WSL)
+
+<Level level="intermediate" />
+
+Type these in the **Ubuntu** terminal, not in PowerShell.
+
+<Steps>
+
+1. **Update the list of available software.**
+
+   ```bash
+   sudo apt update
+   ```
+
+2. **Install the server.** The client comes with it.
+
+   ```bash
+   sudo apt install mysql-server
+   ```
+
+   Press `Y` when it asks to continue.
+
+3. **Start the server.**
+
+   ```bash
+   sudo systemctl start mysql
+   ```
+
+   Check it with `systemctl status mysql`. You should see `active (running)`. Press `q` to leave that screen.
+
+4. **Sign in as the administrator.**
+
+   ```bash
+   sudo mysql
+   ```
+
+   No MySQL password is asked here. Ubuntu lets the Linux administrator in directly. You should see `mysql>`.
+
+</Steps>
+
+| Part | Meaning |
+|---|---|
+| `sudo` | "super user do": run this one command as administrator. It asks for your **Linux** password |
+| `apt` | Ubuntu's package manager, the program that installs software |
+| `apt update` | Refresh the list of software. It does not upgrade anything |
+| `apt install mysql-server` | Download and install the package named `mysql-server` |
+| `systemctl start mysql` | Ask **systemd**, Linux's service manager, to start the service called `mysql` |
+| `systemctl status mysql` | Show whether that service is running |
+| `mysql` | The client program that connects to the server |
+
+**If you see `System has not been booted with systemd` (WSL only):** open the settings file with `sudo nano /etc/wsl.conf`, add the two lines below, save with `Ctrl + O` then Enter, and leave with `Ctrl + X`. Keep any lines that are already there.
+
+```ini
+[boot]
+systemd=true
+```
+
+Then run `wsl --shutdown` in **PowerShell**, open Ubuntu again and repeat step 3. The option `--shutdown` stops every running Linux so that the new setting is read at the next start.
+
+The version Ubuntu installs can be newer or older than 8.4. Check it with `mysql --version`. The two dashes start a long option, here "print the version and stop". The queries in this book work on both.
+
+<Bn>
+
+**Route B (Ubuntu বা WSL):** সব command **Ubuntu terminal**-এ, PowerShell-এ নয়। `sudo` মানে এই একটা command admin হিসেবে চালাও (চাইবে **Linux** password)। `apt update` software-এর তালিকা তাজা করে, `apt install mysql-server` install করে, `systemctl start mysql` server চালু করে, আর `sudo mysql` দিয়ে ঢোকো (আলাদা MySQL password লাগে না)। `systemd` হলো Linux-এর service পরিচালক। WSL-এ `systemd` বন্ধ থাকলে `/etc/wsl.conf`-এ `systemd=true` যোগ করে PowerShell থেকে `wsl --shutdown` দাও।
+
+</Bn>
+
+On the Ubuntu route, the install, sign-in, user and query commands were run on Ubuntu 26.04 in a test container, which installed MySQL 8.4. The `systemctl` command and the WSL setting could not be run there.
+
+## Create your own user
+
+Do not do daily work as `root`: one wrong command can damage everything. At the `mysql>` prompt, type these, with your own password:
+
+```sql
+CREATE USER 'student'@'localhost' IDENTIFIED BY 'ChangeThis#2026';
+CREATE DATABASE practice;
+GRANT ALL PRIVILEGES ON practice.* TO 'student'@'localhost';
+EXIT;
+```
+
+- `'student'@'localhost'` is the user `student`, allowed to connect only from this computer.
+- `IDENTIFIED BY` sets the password.
+- `GRANT ALL PRIVILEGES ON practice.*` allows everything, but only inside the `practice` database. `*` means "every table in it".
+- `EXIT;` leaves the client.
+
+Now sign in as that user:
+
+```bash
+mysql -u student -p practice
+```
+
+| Part | Meaning |
+|---|---|
+| `-u student` | **u**ser: sign in as `student` |
+| `-p` | **p**assword: ask me for it. Do not type the password on the same line, where others can see it |
+| `practice` | The database to start in |
+
+A capital `-P` is different: it sets the **port** number.
+
+On Windows (Route A), run the same SQL in the Command Line Client. To sign in as `student` there, open the Command Prompt in the MySQL `bin` folder, normally `C:\Program Files\MySQL\MySQL Server 8.4\bin`, and run `mysql -u student -p practice`.
+
+<Bn>
+
+প্রতিদিনের কাজ `root` দিয়ে কোরো না, একটা ভুল command সব নষ্ট করতে পারে। নিজের `student` user বানাও আর শুধু `practice` database-এর অনুমতি দাও। `-u` মানে **user**, `-p` মানে **password চাও** (password একই লাইনে লিখো না, অন্যরা দেখতে পাবে)। বড় হাতের `-P` আলাদা, সেটা **port** নম্বর।
+
+</Bn>
+
+## Your first query
+
+At the `mysql>` prompt:
+
+```sql
+SHOW DATABASES;
+
+CREATE TABLE hello (id INT PRIMARY KEY, message VARCHAR(50));
+INSERT INTO hello VALUES (1, 'MySQL is working');
+SELECT * FROM hello;
+```
+
+**Expected result:** the list of databases includes `practice`, and the last query shows one row:
+
+```text
++----+------------------+
+| id | message          |
++----+------------------+
+|  1 | MySQL is working |
++----+------------------+
+```
+
+Every SQL statement ends with `;`. If you press Enter without it, MySQL shows `->` and waits for the rest. Type `;` and press Enter. To throw away a half-typed statement, type `\c` and press Enter.
+
+To run a file of SQL, use `SOURCE`, for example `SOURCE notes.sql;` for a file in the folder where you started `mysql`.
+
+<Bn>
+
+প্রতিটা SQL statement `;` দিয়ে শেষ হয়। ভুলে গেলে MySQL `->` দেখিয়ে অপেক্ষা করে, `;` দিয়ে Enter দাও। অর্ধেক লেখা statement ফেলে দিতে `\c`। File থেকে SQL চালাতে `SOURCE notes.sql;`।
+
+</Bn>
+
+## Mac
+
+With [Homebrew](https://brew.sh/) installed:
+
+```bash
+brew install mysql@8.4
+```
+
+Then follow the notes Homebrew prints after installing: they tell you how to start the service and where the `mysql` program is. These Mac steps have not been run for this book.
+
+<Bn>
+
+Mac-এ Homebrew থাকলে `brew install mysql@8.4`, তারপর install শেষে Homebrew যে নির্দেশ দেখায় সেগুলো মানো।
+
+</Bn>
+
+## Troubleshooting
+
+| You see | What it means | Fix |
+|---|---|---|
+| `ERROR 2002 (HY000): Can't connect to local MySQL server` | The server is not running | Ubuntu: `sudo systemctl start mysql`. Windows: start the MySQL service in the **Services** app |
+| `ERROR 1045 (28000): Access denied for user` | Wrong user name or password | Check `-u`, and type the password again. On Ubuntu, `root` needs `sudo mysql` |
+| `ERROR 1046 (3D000): No database selected` | You did not choose a database | Run `USE practice;` |
+| `'mysql' is not recognized` (Windows) | Windows does not know where the program is | Use the Command Line Client from the Start menu, or go to the `bin` folder first |
+| `E: Unable to locate package mysql-server` | The software list is old | Run `sudo apt update` first |
+| The prompt shows `->` | The statement is not finished | Type `;` and press Enter |
+
+## Checklist
+
+<Checklist
+  id="dbms/set-up-mysql"
+  items={[
+    'MySQL server is installed and running',
+    'I can sign in and see the mysql prompt',
+    'I created my own user and a practice database',
+    'I created a table, inserted a row and selected it',
+    'I know what -u and -p mean',
+  ]}
+/>
