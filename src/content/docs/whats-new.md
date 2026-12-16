@@ -5,6 +5,7 @@ description: What has been added to the book.
 
 ## 16 December 2026
 
+- [Introduction to Software](/class-book/it-fundamentals/introduction-to-software/): the types-of-software diagram now shows examples under every branch
 - New chapter: [Connecting Computers and Requirements for a Network](/class-book/it-fundamentals/connecting-computers-and-networks/)
 - New chapter: [Internet, WWW, URL, Browsers and Search Engines](/class-book/it-fundamentals/internet-web-and-search/)
 - New chapter: [Internet Connections: ISP, Dial-up, DSL, Wi-Fi and Others](/class-book/it-fundamentals/internet-connections/)
