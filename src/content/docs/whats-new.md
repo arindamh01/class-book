@@ -5,6 +5,11 @@ description: What has been added to the book.
 
 ## 16 December 2026
 
+- New chapter: [Connecting Computers and Requirements for a Network](/class-book/it-fundamentals/connecting-computers-and-networks/)
+- New chapter: [Internet, WWW, URL, Browsers and Search Engines](/class-book/it-fundamentals/internet-web-and-search/)
+- New chapter: [Internet Connections: ISP, Dial-up, DSL, Wi-Fi and Others](/class-book/it-fundamentals/internet-connections/)
+- New chapter: [Email and Email Software Features](/class-book/it-fundamentals/email-and-its-features/)
+- New chapter: [Web-based Systems, Web Pages and Web Programming Languages](/class-book/it-fundamentals/web-pages-and-web-programming/)
 - New chapter: [Files, Folders and Types of Operating Systems](/class-book/it-fundamentals/files-folders-and-operating-system-types/)
 - New chapter: [Booting, POST, Windows and Linux Desktop](/class-book/it-fundamentals/booting-post-and-desktops/)
 - New chapter: [Programming Languages, Compiler and Interpreter](/class-book/it-fundamentals/programming-languages-compiler-and-interpreter/)

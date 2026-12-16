@@ -1,0 +1,222 @@
+---
+title: "Connecting Computers and Requirements for a Network"
+description: "What a network needs: hardware, media, addresses and protocols, plus servers, switches, routers, layers and subnets."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Two laptops on one table cannot share a file by being near each other. What is the minimum they need to talk?
+
+## What is a network?
+
+A **computer network** is two or more devices connected so they can exchange data and share resources such as files, printers and internet access.
+
+| By reach | Meaning |
+|---|---|
+| **PAN** | Personal: phone and earbuds |
+| **LAN** | A room, office or campus |
+| **MAN** | A city |
+| **WAN** | Countries; the internet is the largest |
+
+<Bn>
+
+**Network** মানে দুই বা বেশি যন্ত্র জুড়ে data ও resource ভাগ করা। দূরত্বে: **PAN**, **LAN**, **MAN**, **WAN**।
+
+</Bn>
+
+## Requirements for a network
+
+1. At least two devices with a **network interface card** (NIC), wired or wireless.
+2. A **medium**: copper (twisted pair), optical fibre, or radio.
+3. Connecting devices: **switch**, **router**, access point.
+4. **Addresses** to identify devices.
+5. **Protocols**: agreed rules, such as TCP/IP.
+6. Software, including an operating system that supports networking.
+
+<Bn>
+
+দরকার: **NIC**, **medium** (তার, fibre, radio), **switch/router**, **address**, **protocol** (নিয়ম), আর software।
+
+</Bn>
+
+## Roles and devices
+
+| Thing | Job |
+|---|---|
+| **Server** | A computer or program that provides a service to others |
+| **Client / workstation** | Uses the service; a workstation can also mean a powerful desktop for design or engineering |
+| **Switch** | Connects devices in one LAN; forwards frames by **MAC address** |
+| **Router** | Connects different networks; forwards packets by **IP address** |
+| **Hub** | Old device that copies everything to every port |
+| **Network OS** | Manages users, sharing and security for a network, such as Windows Server or Linux |
+
+<Bn>
+
+**Server** সেবা দেয়, **client** নেয়। **Switch** এক LAN-এ **MAC address** দেখে, **router** আলাদা network-এর মধ্যে **IP address** দেখে। **Network OS** user, sharing, security সামলায়।
+
+</Bn>
+
+<Explain>
+
+"A network needs interfaces, a medium, addresses and protocols. A switch connects devices inside a network using MAC addresses; a router connects networks using IP addresses."
+
+</Explain>
+
+**Analogy.** A switch is the mailroom of one building; a router is the post office between towns.
+
+<Bn>
+
+উপমা: switch এক বাড়ির ভেতরের ডাক বিলি; router শহর থেকে শহরে পাঠানো পোস্ট অফিস।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    L1[Laptop] --> SW[Switch]
+    PC[Desktop] --> SW
+    PR[Printer] --> SW
+    SW --> R[Router] --> I((Internet))
+```
+
+## Topologies and layers
+
+<Level level="intermediate" />
+
+A **topology** is the shape of the connections: **bus**, **star** (common today), **ring**, **mesh** (many paths, resilient). **Peer-to-peer** networks have equal machines; **client-server** networks have dedicated servers.
+
+Protocols are organised in layers. The **TCP/IP** model has four: **Application** (HTTP, DNS), **Transport** (TCP, UDP), **Internet** (IP), **Link** (Ethernet, Wi-Fi). The **OSI** model has seven (Physical, Data link, Network, Transport, Session, Presentation, Application) and is mostly used for teaching and troubleshooting. **TCP** delivers reliably and in order, starting with a three-way handshake; **UDP** sends without those guarantees, with less delay.
+
+<Bn>
+
+**Topology**: bus, star, ring, mesh। **TCP/IP** চার স্তর: Application, Transport, Internet, Link; **OSI** সাত স্তর। **TCP** নির্ভরযোগ্য ও ক্রমানুসারে, **UDP** দ্রুত কিন্তু নিশ্চয়তা ছাড়া।
+
+</Bn>
+
+## IP addresses and subnets
+
+<Level level="advanced" />
+
+An **IPv4** address is 32 bits, written as four numbers, such as `192.168.10.77`. A suffix like `/26` says the first 26 bits name the network and the rest name the host. Ranges `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16` are **private**; a router uses **NAT** to let many private devices share a public address. **IPv6** has 128 bits, so addresses are plentiful. **DHCP** hands out addresses automatically; **ARP** finds the MAC address for an IPv4 address on a LAN.
+
+<Bn>
+
+**IPv4** 32 bit; `/26` মানে প্রথম 26 bit network। **Private** range আর **NAT** দিয়ে অনেক যন্ত্র এক public address ভাগ করে। **IPv6** 128 bit। **DHCP** নিজে address দেয়; **ARP** IP থেকে MAC খোঁজে।
+
+</Bn>
+
+## Code
+
+Work out a subnet. Run `node subnet.js`. `>>> 0` keeps the number unsigned; `&` and `|` are bitwise AND and OR; `~` flips bits.
+
+```js title="subnet.js"
+const toInt = (ip) => ip.split(".").reduce((n, p) => (n << 8) + Number(p), 0) >>> 0;
+const toIp = (n) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join(".");
+const [ip, bits] = "192.168.10.77/26".split("/");
+const mask = (0xffffffff << (32 - Number(bits))) >>> 0;
+const net = (toInt(ip) & mask) >>> 0;
+console.log("Mask:     ", toIp(mask));
+console.log("Network:  ", toIp(net));
+console.log("Broadcast:", toIp((net | ~mask) >>> 0));
+console.log("Usable hosts:", 2 ** (32 - Number(bits)) - 2);
+```
+
+```text
+Mask:      255.255.255.192
+Network:   192.168.10.64
+Broadcast: 192.168.10.127
+Usable hosts: 62
+```
+
+The network and broadcast addresses cannot be given to hosts, hence `- 2` (for ordinary subnets, not `/31` or `/32`).
+
+<Bn>
+
+Network ও broadcast address host-কে দেওয়া যায় না, তাই `- 2`।
+
+</Bn>
+
+## Lab
+
+1. Change the input to `192.168.10.200/24`.
+
+   **Expected output:** `Network:   192.168.10.0`, `Broadcast: 192.168.10.255`, `Usable hosts: 254`
+
+2. On Linux run `ip addr`. `ip` manages network settings; `addr` asks for addresses.
+
+   **Expected result:** a list of interfaces including `lo` with `127.0.0.1`. (Some minimal containers do not include `ip`.)
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Switch and router are the same" | LAN by MAC versus networks by IP |
+| "Server must be a big machine" | It is a role |
+| "OSI layers are how the internet is built" | TCP/IP is what runs; OSI is a reference |
+| Counting network and broadcast as usable | Subtract 2 |
+
+## In an interview
+
+:::tip[How to say it]
+"I describe the path: device, switch, router, internet. Then the layers: application, transport, internet, link."
+
+Likely follow-ups: TCP versus UDP, what happens when a new device joins (DHCP), what NAT does, subnet calculation.
+:::
+
+<Bn>
+
+একটা packet-এর পথ ধরে বলো, তারপর layer।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A router forwards using:
+   a) MAC address  b) IP address  c) file name  d) port colour
+2. Which topology connects all devices to a central device?
+   a) bus  b) ring  c) star  d) mesh
+3. Which is private?
+   a) 8.8.8.8  b) 192.168.1.5  c) 1.1.1.1  d) 200.1.1.1
+4. DHCP:
+   a) encrypts email  b) assigns addresses  c) stores files  d) draws pages
+5. An IPv6 address has:
+   a) 32 bits  b) 64 bits  c) 128 bits  d) 256 bits
+
+## Review questions
+
+**Short**
+
+1. What is a LAN?
+2. What is a protocol?
+3. What is a server?
+
+**Long**
+
+1. Explain the requirements for setting up a network.
+2. Compare switch, router and hub.
+3. Explain the TCP/IP layers.
+
+## Summary
+
+- Network: devices, medium, addresses, protocols.
+- Switch inside, router between.
+- Topologies; client-server and peer-to-peer.
+- TCP/IP layers; IPv4 subnets; NAT, DHCP, ARP.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/connecting-computers-and-networks"
+  items={[
+    'I can list what a network needs',
+    'I can compare switch and router',
+    'I can name the TCP/IP layers',
+    'I can work out a subnet',
+    'I can explain TCP versus UDP',
+  ]}
+/>

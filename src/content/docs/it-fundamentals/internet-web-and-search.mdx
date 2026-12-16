@@ -1,0 +1,261 @@
+---
+title: "Internet, WWW, URL, Browsers and Search Engines"
+description: "The internet versus the web, a short history, the parts of a URL, DNS and HTTP, and how to search well."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You type a name and press Enter. A page from another continent appears in a second. Who did you ask, and how did they know where to go?
+
+## Internet and World Wide Web
+
+The **internet** is the worldwide network of networks. The **World Wide Web** is one service on it: pages linked by hyperlinks, fetched with HTTP. Email also uses the internet but is not the web.
+
+| Year | Event |
+|---|---|
+| 1969 | **ARPANET** begins in the US |
+| 1983 | ARPANET switches to **TCP/IP**; DNS is introduced |
+| 1989-1991 | **Tim Berners-Lee** proposes and releases the Web at CERN |
+| 1995 | Public internet access launched in India by VSNL |
+
+<Bn>
+
+**Internet** হলো network-এর network; **Web** তার ওপর একটা সেবা। ARPANET (১৯৬৯), TCP/IP (১৯৮৩), Berners-Lee-র Web (১৯৮৯-৯১), ভারতে সাধারণের internet (১৯৯৫, VSNL)।
+
+</Bn>
+
+## URL
+
+A **URL** (Uniform Resource Locator) is the address of a resource:
+
+`https://www.example.com:8080/books/list?subject=it&page=2#top`
+
+| Part | Meaning |
+|---|---|
+| `https` | **Scheme**: protocol |
+| `www.example.com` | **Host** name |
+| `8080` | **Port** (defaults: 80 for HTTP, 443 for HTTPS) |
+| `/books/list` | **Path** |
+| `?subject=it&page=2` | **Query** |
+| `#top` | **Fragment**, used by the browser, not sent to the server |
+
+<Bn>
+
+URL-এর অংশ: **scheme**, **host**, **port** (80, 443), **path**, **query**, **fragment** (server-এ যায় না)।
+
+</Bn>
+
+## Browsers and search engines
+
+A **browser** (Chrome, Firefox, Safari, Edge) requests pages and displays them. A **search engine** (Google, Bing, DuckDuckGo) crawls the web, builds an index and ranks results. A browser is not a search engine.
+
+<Bn>
+
+**Browser** page আনে ও দেখায়; **search engine** web ঘুরে index বানিয়ে ফল সাজায়। দুটো আলাদা।
+
+</Bn>
+
+<Explain>
+
+"The internet is the network; the web is a service on it. My browser asks DNS for the address of a host, then sends an HTTP request, and renders what comes back."
+
+</Explain>
+
+**Analogy.** Internet: the road system. Web: the delivery service using the roads. DNS: the phone directory.
+
+<Bn>
+
+উপমা: internet রাস্তা, web ডেলিভারি সেবা, DNS ফোন বই।
+
+</Bn>
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant D as DNS
+    participant S as Web server
+    B->>D: Address of www.example.com?
+    D-->>B: IP address
+    B->>S: TCP and TLS setup
+    B->>S: HTTP GET /books/list
+    S-->>B: 200 OK and HTML
+```
+
+## DNS, HTTP and HTTPS
+
+<Level level="intermediate" />
+
+**DNS** turns names into IP addresses; answers are cached for a time (**TTL**). **HTTP** is a request-response protocol: methods such as `GET` and `POST`, and status codes such as **200** (OK), **301** (moved), **404** (not found), **500** (server error). **HTTPS** is HTTP inside **TLS**, which encrypts the data and checks the server's certificate. The padlock means the connection is private, **not** that the site is honest.
+
+<Bn>
+
+**DNS** নাম থেকে IP। **HTTP**: `GET`, `POST`; status 200, 301, 404, 500। **HTTPS** = HTTP + **TLS**; padlock মানে connection গোপন, site সৎ, তা নয়।
+
+</Bn>
+
+## Searching well
+
+| Trick | Effect |
+|---|---|
+| `"exact phrase"` | Match the words together |
+| `-word` | Exclude a word |
+| `site:gov.in` | Only that site or domain |
+| `filetype:pdf` | Only that file type (supported by major engines) |
+| `OR` | Either term |
+
+Check the source, date and author, and compare with a second reliable source.
+
+<Bn>
+
+`"..."` হুবহু, `-word` বাদ, `site:` নির্দিষ্ট site, `filetype:` ধরন, `OR`। উৎস, তারিখ, লেখক যাচাই করো।
+
+</Bn>
+
+## Ranking, caching and privacy
+
+<Level level="advanced" />
+
+- **Crawling, indexing, ranking:** an **inverted index** maps each word to the pages that contain it. **PageRank** scored pages by the links pointing to them; modern ranking uses many signals and machine learning.
+- `robots.txt` asks crawlers what to skip; it is not access control.
+- **CDNs** keep copies near users to reduce delay.
+- **HTTP/2** multiplexes many requests on one connection; **HTTP/3** runs over **QUIC** (on UDP).
+- **Cookies** remember state; third-party cookies can track across sites. Private browsing hides history on your device, not your activity from the network or the site.
+
+<Bn>
+
+**Inverted index**: শব্দ → page-এর তালিকা। **PageRank** link গুনে গুরুত্ব। `robots.txt` অনুরোধ মাত্র। **CDN** কাছে copy রাখে। **HTTP/2** multiplex, **HTTP/3** **QUIC**-এ। Private mode শুধু তোমার যন্ত্রে history রাখে না।
+
+</Bn>
+
+## Code
+
+Split a URL. Run `node url.js`.
+
+```js title="url.js"
+const u = new URL("https://www.example.com:8080/books/list?subject=it&page=2#top");
+for (const k of ["protocol", "hostname", "port", "pathname", "search", "hash"]) console.log(k.padEnd(8), u[k]);
+console.log(u.searchParams.get("subject"));
+```
+
+```text
+protocol https:
+hostname www.example.com
+port     8080
+pathname /books/list
+search   ?subject=it&page=2
+hash     #top
+it
+```
+
+Ask DNS and a server:
+
+```bash
+dig +short example.com
+curl -sI https://example.com
+```
+
+```text
+172.66.147.243
+104.20.23.154
+HTTP/2 200 
+content-type: text/html; charset=utf-8
+server: cloudflare
+```
+
+`dig` queries DNS; `+short` prints only the answer. `curl` fetches URLs; `-s` is **silent** (no progress), `-I` asks for **headers** only. The header list is shortened here, and your addresses may differ.
+
+<Bn>
+
+`dig +short`: শুধু উত্তর। `curl -sI`: `-s` = silent, `-I` = শুধু header। Address বদলাতে পারে।
+
+</Bn>
+
+## Lab
+
+1. Open the browser's developer tools, **Network** tab, reload a page.
+
+   **Expected result:** a list of requests; the first has status 200 (or 304 from cache).
+
+2. Search `site:wikipedia.org "von Neumann"`.
+
+   **Expected result:** only Wikipedia pages.
+
+3. Run `node url.js` with `?page=5` in the address.
+
+   **Expected output:** the `search` line shows `?subject=it&page=5`.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Internet and web are the same" | Web is one service |
+| "Padlock means safe site" | It means an encrypted connection |
+| "A browser is a search engine" | Different things |
+| "Private mode makes me anonymous" | It does not |
+
+## In an interview
+
+:::tip[How to say it]
+"When I enter a URL the browser resolves the name by DNS, opens a connection, does TLS, sends an HTTP request and renders the response."
+
+This is a favourite question. Likely follow-ups: status codes, caching, HTTP versus HTTPS.
+:::
+
+<Bn>
+
+"URL লিখলে কী হয়" প্রশ্নটা খুব আসে; ক্রম: DNS → connection → TLS → request → render।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. The Web was invented by:
+   a) Vint Cerf  b) Tim Berners-Lee  c) Bill Gates  d) Charles Babbage
+2. Default HTTPS port:
+   a) 80  b) 443  c) 25  d) 21
+3. Status 404 means:
+   a) success  b) not found  c) server crashed  d) moved
+4. DNS maps:
+   a) names to addresses  b) files to folders  c) words to sounds  d) users to roles
+5. To exclude a word in search use:
+   a) +  b) -  c) *  d) #
+
+## Review questions
+
+**Short**
+
+1. What is a URL?
+2. What is a browser?
+3. What does DNS do?
+
+**Long**
+
+1. Differentiate the internet and the web and give a short history.
+2. Explain what happens when a URL is entered.
+3. Explain how a search engine works and how to search well.
+
+## Summary
+
+- Internet is the network; web is a service.
+- URL: scheme, host, port, path, query, fragment.
+- DNS, HTTP, TLS.
+- Search engines crawl, index and rank.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/internet-web-and-search"
+  items={[
+    'I can explain internet versus web',
+    'I can name the parts of a URL',
+    'I can explain what happens after pressing Enter',
+    'I can use search operators',
+    'I know what the padlock does and does not mean',
+  ]}
+/>

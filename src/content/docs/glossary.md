@@ -14,6 +14,8 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Argument | The thing a command works on, such as a file or folder name | command যার ওপর কাজ করে, যেমন file-এর নাম |
 | ASCII | A 7-bit code that gives numbers to English characters | ইংরেজি অক্ষরের ৭ bit-এর code |
 | Assembler | A program that translates assembly language into machine code | assembly থেকে machine code |
+| Bandwidth | The amount of data a link can carry per second | প্রতি সেকেন্ডে বহন ক্ষমতা |
+| BCC | Recipients hidden from other recipients | অন্যদের কাছে লুকানো প্রাপক |
 | Binary | A number system with only 0 and 1 | 0 আর 1-এর সংখ্যা পদ্ধতি |
 | Bit | One binary digit | একটা binary ঘর |
 | Booting | Starting a computer and loading the operating system | computer চালু করে OS load |
@@ -40,6 +42,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Device driver | Software that lets the OS control a device | OS-কে device চালাতে শেখায় |
 | Distribution (distro) | A complete OS built around the Linux kernel | Linux kernel দিয়ে বানানো পুরো OS |
 | DML | Data Manipulation Language: works on rows | row নিয়ে কাজের SQL |
+| DNS | The system that turns names into IP addresses | নাম থেকে IP address |
 | DRAM | RAM that stores bits as charge and needs refreshing | refresh লাগা RAM |
 | Driver | Temporary code that calls a module so it can be tested on its own, used in bottom-up testing | একটা অংশ আলাদাভাবে test করতে তাকে ডাকার সাময়িক code |
 | Economies of scale | Sharing one system costs less than running many separate ones | অনেকগুলোর বদলে একটা ভাগ করে খরচ কমানো |
@@ -53,14 +56,18 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Foreign key | A column whose value must exist in another table | যে column-এর মান অন্য table-এ থাকতেই হবে |
 | GIGO | Garbage In, Garbage Out: bad input gives bad output | ভুল input-এ ভুল output |
 | Hardware | The physical parts of a computer | যে অংশ ছোঁয়া যায় |
+| HTTP | The request-response protocol of the web | web-এর request-response protocol |
 | Import | Bringing a function or value from another file into this one | অন্য file থেকে function বা মান নিয়ে আসা |
 | Inconsistency | Copies of the same fact showing different values | একই তথ্যের দুই জায়গায় দুই মান |
 | Index | A storage structure that helps find rows quickly | দ্রুত row খোঁজার কাঠামো |
 | Instance | The data in a database at a particular moment | কোনো মুহূর্তের data |
 | Integrity | Keeping data correct according to declared rules | নিয়ম মেনে data সঠিক রাখা |
 | Interpreter | Executes a program while reading it | পড়তে পড়তে চালায় |
+| IP address | A number that identifies a device on a network | network-এ যন্ত্রের ঠিকানা |
+| ISP | Internet Service Provider | internet সেবাদাতা |
 | Junction table | A table that links two tables in a many-to-many relationship | many-to-many জোড়ার মাঝের table |
 | Kernel | The core of an OS; manages CPU, memory (মেমরি), files and devices | OS-এর মূল অংশ |
+| LAN | A network in a small area | ছোট এলাকার network |
 | Latency | The delay before something starts | শুরু হওয়ার আগের দেরি |
 | Least privilege | Give each user only the permissions the job needs | কাজের জন্য যতটুকু দরকার ততটুকু অনুমতি |
 | LTS | Long Term Support: a version that receives fixes for a long time | দীর্ঘদিন support পাওয়া version |
@@ -87,6 +94,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Primary key | The column that uniquely identifies each row | প্রতিটা row আলাদা করে চেনার column |
 | Process | A running program | চলন্ত program |
 | Program counter | The register that holds the address of the next instruction | পরের নির্দেশের address রাখে |
+| Protocol | Agreed rules for communication | যোগাযোগের নিয়ম |
 | Pseudo code | An informal, language-neutral, English-like description of an algorithm | algorithm-কে সহজ English বাক্যে লেখা |
 | RAID | Combining several disks for speed or safety | অনেক disk একসাথে |
 | Ransomware | Malware that locks files and demands money | file আটকে টাকা চাওয়া |
@@ -94,10 +102,13 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Register | Tiny, very fast storage inside the CPU | CPU-র ভেতরের খুব দ্রুত ছোট memory |
 | Return value | The result a function gives back to its caller | function যে ফল ফেরত দেয় |
 | Role | A named set of permissions that can be given to users | অনুমতির নাম-দেওয়া গুচ্ছ |
+| Router | A device that forwards data between networks | network থেকে network-এ পাঠায় |
 | Savepoint | A bookmark inside a transaction to roll back to | transaction-এর ভেতরের bookmark |
 | Schema | The design of a database: tables, columns, types and rules | database-এর নকশা |
 | Scope | The part of a program where a name can be seen; local scope is inside a function | কোথায় একটা নাম দেখা যায়, local মানে function-এর ভেতরে |
+| Server | A computer or program that provides a service | সেবা দেয় এমন computer বা program |
 | Shell | A program that reads commands and runs programs | command পড়ে program চালায় |
+| SMTP | The protocol for sending email | email পাঠানোর protocol |
 | Software | Programs and the data they use | program আর তার data |
 | SQL | The language of relational databases | relational database-এর ভাষা |
 | SQL injection | An attack where user input changes the meaning of an SQL statement | input দিয়ে SQL-এর মানে বদলে দেওয়া আক্রমণ |
@@ -106,6 +117,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Stub | A temporary placeholder function that returns a fake value, used in top-down testing | নকল মান ফেরত দেওয়া সাময়িক function |
 | sudo | Runs one command with administrator rights | একটা command administrator-এর ক্ষমতায় চালায় |
 | Supercomputer | A very large machine for heavy calculation | ভারী হিসাবের বিশাল computer |
+| Switch | A device that connects devices within a LAN | LAN-এর ভেতরে জোড়ে |
 | System call | A program's request to the kernel | kernel-কে program-এর অনুরোধ |
 | System catalog | Where the DBMS keeps its metadata | যেখানে DBMS metadata রাখে |
 | Task (macrotask) | An ordinary queued callback such as a timer | সাধারণ callback, যেমন timer |
@@ -118,6 +130,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Transaction | A group of operations saved completely or not at all | কয়েকটা কাজ, হয় সব নয়তো কিছুই না |
 | Unicode | A standard that numbers the characters of almost all scripts | প্রায় সব লিপির অক্ষরের সংখ্যা |
 | Unstructured programming | A program written as one long block, with copied code and sometimes jumps | একটা লম্বা block-এ লেখা program, copy-paste করা code সহ |
+| URL | The address of a resource on the web | web-এর ঠিকানা |
 | Utility | A program that helps maintain the system | system দেখাশোনার program |
 | View | A saved query used like a table; it stores no copy of the rows | সংরক্ষিত query যা table-এর মতো ব্যবহার হয় |
 | Volatile | Losing its contents when power is off | বিদ্যুৎ গেলে হারায় |

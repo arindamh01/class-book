@@ -1,0 +1,233 @@
+---
+title: "Email and Email Software Features"
+description: "How email travels, its addresses and protocols, the features of mail software, and how to recognise a fake."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You send one mail to your teacher, copy your partner, and hide a third address. Who can see whom?
+
+## Email
+
+**Electronic mail** sends messages between accounts over a network. An address has a **local part** and a **domain**: `meera@example.com`.
+
+A **mail client** (Outlook, Thunderbird, a phone app) or **webmail** (in a browser) is how you read and write it.
+
+<Bn>
+
+**Email** network-এ বার্তা। ঠিকানায় **local part** `@` **domain**। পড়া-লেখা **mail client** বা **webmail**-এ।
+
+</Bn>
+
+## Features
+
+| Feature | What it does |
+|---|---|
+| **To** | Main recipients |
+| **CC** (carbon copy) | Others kept informed; visible to all |
+| **BCC** (blind carbon copy) | Hidden from the other recipients |
+| **Subject** | One-line summary |
+| **Attachment** | A file sent with the message |
+| **Reply / Reply all** | Answer the sender, or everyone visible |
+| **Forward** | Send the message on to someone new |
+| **Filter / rules** | Automatically label, move or delete incoming mail |
+| **Signature** | Text added at the end |
+| **Spam folder** | Where suspected junk goes |
+
+<Bn>
+
+**CC** সবাই দেখে; **BCC** লুকানো। **Reply all** দৃশ্যমান সবাইকে। **Forward** নতুন কাউকে। **Filter** নিজে সাজায়। **Attachment** সঙ্গে file।
+
+</Bn>
+
+<Explain>
+
+"To is for action, CC is for information, and BCC hides an address from others. Filters sort incoming mail automatically."
+
+</Explain>
+
+**Analogy.** A letter with photocopies: CC copies are listed on the letter; BCC copies are slipped out quietly.
+
+<Bn>
+
+উপমা: CC-র copy চিঠিতে উল্লেখ থাকে, BCC-র copy চুপচাপ যায়।
+
+</Bn>
+
+```mermaid
+sequenceDiagram
+    participant A as Sender's app
+    participant S as Sender's mail server
+    participant R as Recipient's mail server
+    participant B as Recipient's app
+    A->>S: SMTP submit
+    S->>R: SMTP (server found by DNS MX record)
+    B->>R: IMAP or POP3 fetch
+```
+
+## Protocols
+
+<Level level="intermediate" />
+
+- **SMTP** sends mail. Apps submit on port **587** (or 465); servers relay on **25**.
+- **IMAP** keeps mail on the server and syncs all devices (ports 143, 993 with TLS).
+- **POP3** downloads mail, often removing it from the server (110, 995).
+- **MIME** lets a message carry attachments and non-English text by encoding them, often as **base64**, which makes data about one third larger.
+
+<Bn>
+
+**SMTP** পাঠায় (587, 25)। **IMAP** server-এ রেখে সব যন্ত্রে মেলায়; **POP3** নামিয়ে আনে। **MIME** attachment ও অন্য ভাষা বহন করে; base64-এ আকার প্রায় এক-তৃতীয়াংশ বাড়ে।
+
+</Bn>
+
+## Spoofing and protection
+
+<Level level="advanced" />
+
+The "From" line can be forged. Domains publish DNS records to fight this: **SPF** lists servers allowed to send, **DKIM** signs messages with a key, and **DMARC** says what to do when checks fail and sends reports.
+
+Transport encryption (TLS) protects mail between hops, but servers can still read it. **End-to-end encryption** (PGP, S/MIME) protects the content from them.
+
+Warning signs of phishing: urgency, a link whose real address differs from its text, unexpected attachments, requests for passwords or OTPs.
+
+<Bn>
+
+"From" নকল করা যায়। **SPF**, **DKIM**, **DMARC** domain যাচাই করে। **TLS** পথে রক্ষা করে, **end-to-end** (PGP, S/MIME) server-এর কাছ থেকেও। তাড়া, ভুল link, OTP চাওয়া = phishing-এর লক্ষণ।
+
+</Bn>
+
+## Code
+
+Build a message with CC and an attachment. Run `python3 mail.py`. It only prints; nothing is sent.
+
+```python title="mail.py"
+from email.message import EmailMessage
+m = EmailMessage()
+m["From"] = "meera@example.com"
+m["To"] = "arun@example.org"
+m["Cc"] = "office@example.com"
+m["Subject"] = "Lab report"
+m.set_content("Please find the report attached.")
+m.add_attachment(b"Lab done.\n", maintype="text", subtype="plain", filename="report.txt")
+m.set_boundary("BOUNDARY")
+print(m.as_string())
+```
+
+```text
+From: meera@example.com
+To: arun@example.org
+Cc: office@example.com
+Subject: Lab report
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="BOUNDARY"
+
+--BOUNDARY
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Please find the report attached.
+
+--BOUNDARY
+Content-Type: text/plain
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="report.txt"
+MIME-Version: 1.0
+
+TGFiIGRvbmUuCg==
+
+--BOUNDARY--
+```
+
+The boundary line separates the parts. The attachment travels as base64 text.
+
+<Bn>
+
+Boundary দিয়ে অংশ আলাদা; attachment base64 অক্ষরে যায়। এটা encryption নয়, যে কেউ খুলতে পারে।
+
+</Bn>
+
+## Lab
+
+1. Run `printf 'TGFiIGRvbmUuCg==' | base64 -d`. `-d` here means **decode** (on macOS `-d` or `-D` both work).
+
+   **Expected output:** `Lab done.`
+
+2. In your mail app create a filter that labels mail from one address.
+
+   **Expected result:** the next mail from it arrives with the label.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "BCC recipients see each other" | They are hidden |
+| Reply all to a large list by habit | Reply only to those who need it |
+| "base64 is encryption" | It is only encoding |
+| Trusting the display name | Check the real address |
+
+## In an interview
+
+:::tip[How to say it]
+"SMTP sends, IMAP or POP3 retrieves. The From line is not proof, which is why SPF, DKIM and DMARC exist."
+
+Likely follow-ups: IMAP versus POP3, CC versus BCC, how to spot phishing.
+:::
+
+<Bn>
+
+পাঠানো ও আনা আলাদা protocol, এটা আগে বলো।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which hides recipients?
+   a) To  b) CC  c) BCC  d) Subject
+2. Sending mail uses:
+   a) SMTP  b) FTP  c) DHCP  d) ARP
+3. Which keeps mail on the server and syncs?
+   a) POP3  b) IMAP  c) SMTP  d) SNMP
+4. SPF is published in:
+   a) DNS  b) the email body  c) a floppy  d) the BIOS
+5. Forward means:
+   a) answer the sender  b) send the message to someone new  c) delete  d) encrypt
+
+## Review questions
+
+**Short**
+
+1. What are the parts of an email address?
+2. Differentiate CC and BCC.
+3. What is a mail filter?
+
+**Long**
+
+1. Explain the features of email software.
+2. Explain how an email reaches its recipient.
+3. Explain email security threats and protections.
+
+## Summary
+
+- Address: local part and domain.
+- Features: CC, BCC, attach, reply, forward, filter.
+- SMTP sends; IMAP/POP3 retrieve; MIME carries attachments.
+- SPF, DKIM, DMARC; beware phishing.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/email-and-its-features"
+  items={[
+    'I can use CC and BCC correctly',
+    'I can explain SMTP, IMAP and POP3',
+    'I can set up a filter',
+    'I can spot a phishing mail',
+    'I know what SPF, DKIM and DMARC are for',
+  ]}
+/>

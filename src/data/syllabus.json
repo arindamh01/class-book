@@ -146,19 +146,24 @@
         "title": "Computer Networks and Internet",
         "topics": [
           {
-            "title": "Connecting Computers and Requirements for a Network"
+            "title": "Connecting Computers and Requirements for a Network",
+            "slug": "it-fundamentals/connecting-computers-and-networks"
           },
           {
-            "title": "Internet, WWW, URL, Browsers and Search Engines"
+            "title": "Internet, WWW, URL, Browsers and Search Engines",
+            "slug": "it-fundamentals/internet-web-and-search"
           },
           {
-            "title": "Internet Connections: ISP, Dial-up, DSL, Wi-Fi and Others"
+            "title": "Internet Connections: ISP, Dial-up, DSL, Wi-Fi and Others",
+            "slug": "it-fundamentals/internet-connections"
           },
           {
-            "title": "Email and Email Software Features"
+            "title": "Email and Email Software Features",
+            "slug": "it-fundamentals/email-and-its-features"
           },
           {
-            "title": "Web-based Systems, Web Pages and Web Programming Languages"
+            "title": "Web-based Systems, Web Pages and Web Programming Languages",
+            "slug": "it-fundamentals/web-pages-and-web-programming"
           }
         ]
       }

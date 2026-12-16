@@ -1,0 +1,241 @@
+---
+title: "Web-based Systems, Web Pages and Web Programming Languages"
+description: "Client and server, static and dynamic pages, HTML, CSS, JavaScript and server-side languages, and the main web risks."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A result portal shows every student a different page at the same address. Who makes the page, and when?
+
+## Web-based systems
+
+A **web-based system** is an application used through a browser, with a server doing the work and storing data: webmail, net banking, online admission.
+
+The **client** (browser) sends a **request**; the **server** sends a **response**.
+
+<Bn>
+
+**Web-based system** browser দিয়ে ব্যবহার হয়; কাজ ও data server-এ। **Client** অনুরোধ, **server** উত্তর।
+
+</Bn>
+
+## Web pages
+
+| Kind | Meaning |
+|---|---|
+| **Static** | The same stored file for everyone |
+| **Dynamic** | Built for the request, often from a database, or updated in the browser |
+
+A **website** is a set of related pages; the first is the **home page**. A **web server** (nginx, Apache) delivers them.
+
+<Bn>
+
+**Static** সবার জন্য একই file; **dynamic** অনুরোধ অনুযায়ী তৈরি। **Website** পাতার সমষ্টি, প্রথমটা **home page**।
+
+</Bn>
+
+## Web languages
+
+| Language | Job | Runs in |
+|---|---|---|
+| **HTML** | Structure and content (markup) | Browser |
+| **CSS** | Appearance | Browser |
+| **JavaScript** | Behaviour | Browser, and servers with Node.js |
+| **PHP, Python, Java, C#, Ruby** | Server logic | Server |
+| **SQL** | Data queries | Database |
+
+HTML is a **markup** language, not a programming language.
+
+<Bn>
+
+**HTML** গঠন, **CSS** সাজ, **JavaScript** আচরণ; server-এ PHP, Python, Java ইত্যাদি; data-য় SQL। HTML programming language নয়, markup।
+
+</Bn>
+
+<Explain>
+
+"In a web system the browser asks and the server answers. HTML gives structure, CSS style and JavaScript behaviour, while server code builds dynamic pages from a database."
+
+</Explain>
+
+**Analogy.** A house: HTML is walls and rooms, CSS the paint, JavaScript the switches that do things.
+
+<Bn>
+
+উপমা: বাড়ি: HTML দেওয়াল, CSS রং, JavaScript সুইচ।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    B[Browser] -->|HTTP request| S[Web server + app]
+    S --> DB[(Database)]
+    S -->|HTML, CSS, JS, JSON| B
+```
+
+## A page and its parts
+
+<Level level="intermediate" />
+
+```html title="index.html"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Marks</title>
+  <style>h1 { color: navy; }</style>
+</head>
+<body>
+  <h1>Marks</h1>
+  <button onclick="document.querySelector('p').textContent = 'Average: 60'">Show</button>
+  <p></p>
+</body>
+</html>
+```
+
+The browser turns HTML into a tree called the **DOM**, which JavaScript can change. **HTTP is stateless**: each request stands alone, so **cookies** and **sessions** remember who you are. An **API** returns data, commonly **JSON**, instead of a page.
+
+<Bn>
+
+Browser HTML থেকে **DOM** tree বানায়, JavaScript তা বদলায়। **HTTP stateless**, তাই **cookie/session**। **API** page না দিয়ে data (**JSON**) দেয়।
+
+</Bn>
+
+## Rendering and security
+
+<Level level="advanced" />
+
+- **Server-side rendering** sends ready HTML; **client-side rendering** builds it in the browser with JavaScript; **static generation** builds pages ahead of time. Each trades speed of first view, server load and interactivity.
+- **SQL injection:** user text treated as SQL. Use parameterised queries.
+- **Cross-site scripting (XSS):** attacker's script runs in another user's browser. Escape output; use a Content Security Policy.
+- **CSRF:** another site makes your browser send a request with your cookie. Use tokens and `SameSite` cookies.
+- Never trust the browser: validate on the server.
+- **Accessibility:** use real headings, labels and `alt` text so everyone can use the page.
+
+<Bn>
+
+**SSR/CSR/SSG** তিন ভাবে page বানানো। **SQL injection** (parameterised query), **XSS** (escape, CSP), **CSRF** (token, SameSite)। Browser-কে বিশ্বাস নয়, server-এ যাচাই। **Accessibility**: heading, label, `alt`।
+
+</Bn>
+
+## Code
+
+A tiny dynamic server. Run `node server.mjs`.
+
+```js title="server.mjs"
+import { createServer } from "node:http";
+
+const server = createServer((req, res) => {
+  const url = new URL(req.url, "http://localhost");
+  const name = url.searchParams.get("name") ?? "world";
+  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  res.end(`Hello, ${name}!\n`);
+});
+
+server.listen(0, async () => {
+  const port = server.address().port; // 0 = pick any free port
+  const r = await fetch(`http://localhost:${port}/?name=Meera`);
+  console.log(r.status, r.headers.get("content-type"));
+  console.log((await r.text()).trim());
+  server.close();
+});
+```
+
+```text
+200 text/plain; charset=utf-8
+Hello, Meera!
+```
+
+The same address gives a different response for a different `name`: that is a dynamic response. It sends plain text, so the name cannot run as a script.
+
+<Bn>
+
+`name` বদলালে উত্তর বদলায়: dynamic। Plain text পাঠানোয় নাম script হয়ে চলতে পারে না।
+
+</Bn>
+
+## Lab
+
+1. Save `index.html` and open it in a browser; click **Show**.
+
+   **Expected output:** `Average: 60` appears under the button.
+
+2. Change `Meera` to `Arun` in `server.mjs` and run.
+
+   **Expected output:** `Hello, Arun!`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "HTML is a programming language" | It is markup |
+| "Java and JavaScript are the same" | Unrelated languages |
+| Validating only in the browser | Validate on the server |
+| Building SQL by joining strings | Use parameters |
+
+## In an interview
+
+:::tip[How to say it]
+"Front end is HTML, CSS and JavaScript in the browser; back end handles logic and data. HTTP is stateless, so sessions or tokens carry identity."
+
+Likely follow-ups: static versus dynamic, cookie versus session, how you prevent SQL injection.
+:::
+
+<Bn>
+
+Front end/back end, stateless, তারপর নিরাপত্তা, এই ক্রমে বলো।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. CSS is used for:
+   a) appearance  b) database  c) routing  d) booting
+2. Which runs natively in browsers?
+   a) PHP  b) JavaScript  c) C#  d) Ruby
+3. HTTP is:
+   a) stateless  b) a database  c) a markup language  d) a cable
+4. SQL injection is prevented by:
+   a) bigger fonts  b) parameterised queries  c) longer URLs  d) more images
+5. JSON is commonly:
+   a) a data format  b) a printer  c) a protocol layer  d) a virus
+
+## Review questions
+
+**Short**
+
+1. What is a dynamic web page?
+2. What is a web server?
+3. What is the DOM?
+
+**Long**
+
+1. Explain the client-server working of a web-based system.
+2. Explain the roles of HTML, CSS and JavaScript.
+3. Describe common web security risks and their prevention.
+
+## Summary
+
+- Web-based systems: browser client, server, database.
+- Static versus dynamic pages.
+- HTML, CSS, JavaScript; server languages; SQL.
+- Stateless HTTP; guard against injection, XSS, CSRF.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/web-pages-and-web-programming"
+  items={[
+    'I can explain client and server',
+    'I can compare static and dynamic pages',
+    'I can name the job of HTML, CSS and JavaScript',
+    'I can run a small web server',
+    'I can explain SQL injection and XSS',
+  ]}
+/>

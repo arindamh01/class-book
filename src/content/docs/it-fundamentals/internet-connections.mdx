@@ -1,0 +1,217 @@
+---
+title: "Internet Connections: ISP, Dial-up, DSL, Wi-Fi and Others"
+description: "The ways to reach the internet, from dial-up and leased lines to fibre, mobile and Wi-Fi, and how to compare them."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Two homes pay for "100 Mbps". One streams smoothly; the other stutters on video calls. What else matters?
+
+## ISP
+
+An **Internet Service Provider** sells access to the internet, and often email, phone or TV too. Your connection is the "last mile" between you and the provider.
+
+<Bn>
+
+**ISP** internet-এ যাওয়ার সেবা বিক্রি করে। তোমার থেকে provider পর্যন্ত অংশ "last mile"।
+
+</Bn>
+
+## Types of connection
+
+| Type | Medium | Notes |
+|---|---|---|
+| **Dial-up** | Telephone line with a modem | Up to about 56 kbps; ties up the line; largely gone |
+| **DSL** | Telephone copper | Uses higher frequencies so phone and data work together; ADSL downloads faster than it uploads; speed falls with distance |
+| **Cable modem** | Cable TV network | Fast; bandwidth shared with neighbours |
+| **WLL** (wireless local loop) | Radio instead of the last copper wire | Used where laying cable was costly; largely overtaken by mobile and fibre |
+| **Leased line** | A dedicated line for one customer | Guaranteed, symmetric bandwidth; costly; used by organisations |
+| **Fibre (FTTH)** | Optical fibre | Very fast, low delay |
+| **Mobile (4G, 5G)** | Cellular radio | Portable; depends on signal and load |
+| **Satellite** | Satellite link | Reaches remote places; geostationary links have high delay, low-orbit ones much less |
+
+<Bn>
+
+**Dial-up**: ফোন line, প্রায় 56 kbps। **DSL**: ফোনের তামার তার, কথা ও data একসাথে। **Cable**: TV network, পাড়ায় ভাগাভাগি। **WLL** (wireless local loop, syllabus-এর "well"): শেষ অংশে radio। **Leased line**: শুধু তোমার, নিশ্চিত গতি। **Fibre**, **mobile**, **satellite**।
+
+</Bn>
+
+## Wi-Fi
+
+**Wi-Fi** is wireless local networking based on the IEEE **802.11** standards. It links your devices to a router; it is not itself the internet connection.
+
+| Name | Standard |
+|---|---|
+| Wi-Fi 4 | 802.11n |
+| Wi-Fi 5 | 802.11ac |
+| Wi-Fi 6 / 6E | 802.11ax (6E adds the 6 GHz band) |
+| Wi-Fi 7 | 802.11be (published 2025) |
+
+<Bn>
+
+**Wi-Fi** (802.11) ঘরের wireless network; সেটাই internet নয়। Wi-Fi 4=n, 5=ac, 6=ax, 7=be।
+
+</Bn>
+
+<Explain>
+
+"An ISP connects me to the internet over some last-mile technology: fibre, cable, DSL or mobile. Wi-Fi only covers the last few metres inside the building."
+
+</Explain>
+
+**Analogy.** Water supply: the ISP's main pipe to your house, and Wi-Fi the taps in the rooms.
+
+<Bn>
+
+উপমা: ISP বাড়ি পর্যন্ত জলের main pipe, Wi-Fi ঘরের কল।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    D[Devices] -.Wi-Fi.-> R[Router] --> M[Modem or ONT] --> I[ISP] --> N((Internet))
+```
+
+## Bandwidth, latency and more
+
+<Level level="intermediate" />
+
+- **Bandwidth:** how much data per second, in bits (Mbps). Divide by 8 for bytes.
+- **Latency:** delay, measured as **ping** in ms; matters for calls and games.
+- **Jitter:** variation in delay. **Packet loss:** data that never arrives.
+- A **modem** converts between the line's signals and digital data; the fibre version is an **ONT**.
+
+<Bn>
+
+**Bandwidth** প্রতি সেকেন্ডে কত (bit), 8 দিয়ে ভাগে byte। **Latency** দেরি (ping), **jitter** দেরির ওঠানামা, **packet loss**। **Modem/ONT** signal বদলায়।
+
+</Bn>
+
+## Security and performance
+
+<Level level="advanced" />
+
+- Secure Wi-Fi with **WPA2** or **WPA3** and a strong password; open networks expose traffic that is not otherwise encrypted.
+- 2.4 GHz reaches farther but is crowded; 5 and 6 GHz are faster with shorter range.
+- A shared cable segment or mobile cell slows at busy hours (**contention**).
+- A **VPN** encrypts traffic to a VPN server; it moves trust to that provider rather than removing it.
+- **Bandwidth-delay product** (bandwidth × round-trip time) is how much data is "in flight"; long high-speed links need large TCP windows.
+
+<Bn>
+
+Wi-Fi-তে **WPA2/WPA3**। 2.4 GHz দূরে যায় কিন্তু ভিড়, 5/6 GHz দ্রুত কিন্তু কম দূর। ব্যস্ত সময়ে ভাগের গতি কমে। **VPN** বিশ্বাস সরায়, মুছে দেয় না। **BDP** = bandwidth × RTT।
+
+</Bn>
+
+## Code
+
+Time to download 100 MB at different speeds. Run `node speed.js`.
+
+```js title="speed.js"
+const sizeMB = 100;
+for (const [name, mbps] of [["Dial-up 56 kbps", 0.056], ["DSL 8 Mbps", 8], ["Fibre 100 Mbps", 100], ["Fibre 1 Gbps", 1000]]) {
+  const s = (sizeMB * 8) / mbps;
+  console.log(name.padEnd(17), s >= 120 ? (s / 60).toFixed(1) + " min" : s.toFixed(1) + " s");
+}
+```
+
+```text
+Dial-up 56 kbps   238.1 min
+DSL 8 Mbps        100.0 s
+Fibre 100 Mbps    8.0 s
+Fibre 1 Gbps      0.8 s
+```
+
+These are ideal figures; real downloads are slower.
+
+<Bn>
+
+MB × 8 = megabit; তাকে Mbps দিয়ে ভাগ করলে সেকেন্ড। বাস্তবে আরও ধীর।
+
+</Bn>
+
+## Lab
+
+1. Change `sizeMB` to `700` and run.
+
+   **Expected output:** `Fibre 100 Mbps    56.0 s`
+
+2. Run `ping -c 4 127.0.0.1` on Linux or macOS. `-c 4` sends a **count** of 4 (on Windows use `ping -n 4`).
+
+   **Expected result:** four replies, well under 1 ms, 0% loss.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Wi-Fi is the internet" | It is the local wireless link |
+| Reading Mbps as MB/s | Divide by 8 |
+| "More bandwidth fixes lag" | Lag is latency |
+| "Open Wi-Fi is fine for anything" | Use encrypted sites and care |
+
+## In an interview
+
+:::tip[How to say it]
+"I compare connections by bandwidth, latency, reliability, sharing and cost. A leased line buys guarantees; broadband is cheaper but best-effort."
+
+Likely follow-ups: DSL versus cable, bandwidth versus latency, what WPA protects.
+:::
+
+<Bn>
+
+তুলনার পাঁচটা মাপকাঠি বলো।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Dial-up modems reach about:
+   a) 56 kbps  b) 56 Mbps  c) 5 Gbps  d) 1 kbps
+2. A dedicated line for one organisation is a:
+   a) leased line  b) dial-up  c) hotspot  d) NAT
+3. Wi-Fi is defined by:
+   a) IEEE 802.3  b) IEEE 802.11  c) RFC 822  d) ISO 9660
+4. 80 Mbps equals about:
+   a) 80 MB/s  b) 10 MB/s  c) 640 MB/s  d) 8 MB/s
+5. WLL replaces the last copper wire with:
+   a) radio  b) water  c) a floppy  d) coax only
+
+## Review questions
+
+**Short**
+
+1. What is an ISP?
+2. What is DSL?
+3. What is latency?
+
+**Long**
+
+1. Compare dial-up, DSL, cable and fibre.
+2. Explain leased lines and WLL.
+3. Explain Wi-Fi and how to secure it.
+
+## Summary
+
+- ISPs provide the last-mile link.
+- Dial-up, DSL, cable, WLL, leased line, fibre, mobile, satellite.
+- Wi-Fi is 802.11; secure with WPA2/3.
+- Compare bandwidth and latency.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/internet-connections"
+  items={[
+    'I can explain what an ISP does',
+    'I can compare connection types',
+    'I can convert Mbps to MB/s',
+    'I can explain latency',
+    'I can secure a home Wi-Fi',
+  ]}
+/>
