@@ -1,0 +1,211 @@
+---
+title: "Indian IT Act"
+description: "The Information Technology Act, 2000, its 2008 amendment and main offences, and how data protection law now sits beside it. An introduction, not legal advice."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Someone logs into your account without permission and sends rude messages in your name. Is that a crime in India, and which law says so?
+
+:::note
+This page is an introduction for learning, not legal advice. It reflects the law as checked in December 2026. Laws change; confirm the current text on [India Code](https://www.indiacode.nic.in/) or the Gazette before relying on it.
+:::
+
+## The IT Act, 2000
+
+The **Information Technology Act, 2000** gives **legal recognition to electronic records and electronic signatures**, supports e-commerce and e-governance, and defines **cyber offences** and penalties. It was passed in June 2000 and came into force on **17 October 2000**. A major **amendment in 2008** (in force October 2009) added many offences and data-protection duties.
+
+<Bn>
+
+**IT Act, 2000** electronic record ও electronic signature-কে আইনি স্বীকৃতি দেয়, e-commerce/e-governance-কে সাহায্য করে, আর **cyber অপরাধ** ও শাস্তি ঠিক করে। ১৭ অক্টোবর ২০০০ থেকে কার্যকর; ২০০৮-এর সংশোধনী অনেক নতুন অপরাধ যোগ করে।
+
+</Bn>
+
+## Key provisions
+
+| Section | Subject |
+|---|---|
+| 43 | Compensation for unauthorised access, copying, damage, introducing viruses |
+| 65 | Tampering with computer source documents |
+| 66 | Computer related offences done dishonestly or fraudulently |
+| 66C | Identity theft (misusing password, electronic signature and the like) |
+| 66D | Cheating by personation using a computer resource |
+| 66E | Violation of privacy (capturing or publishing private images) |
+| 66F | Cyber terrorism |
+| 67, 67A, 67B | Publishing obscene, sexually explicit, or child sexual abuse material electronically |
+| 69 / 69A | Government powers to intercept or decrypt / block public access |
+| 70 | Protected systems (critical infrastructure) |
+| 72, 72A | Breach of confidentiality; disclosure in breach of a lawful contract |
+| 79 | Conditional **safe harbour** for intermediaries |
+
+For example, section 66 carries up to three years' imprisonment, a fine up to ₹5 lakh, or both; section 66F can carry imprisonment for life.
+
+<Bn>
+
+গুরুত্বপূর্ণ ধারা: **43** ক্ষতিপূরণ, **66** অসৎভাবে computer অপরাধ, **66C** identity চুরি, **66D** ছদ্মবেশে প্রতারণা, **66E** privacy ভঙ্গ, **66F** cyber terrorism, **67** অশ্লীল বিষয়, **69/69A** সরকারের নজরদারি ও block করার ক্ষমতা, **79** intermediary-র শর্তাধীন সুরক্ষা।
+
+</Bn>
+
+<Explain>
+
+"The IT Act 2000 makes electronic records and signatures legally valid and punishes cyber offences. The 2008 amendment widened it, and data protection now has its own law, the DPDP Act of 2023."
+
+</Explain>
+
+**Analogy.** Traffic law for the digital road: who may go where, what is an offence, and what papers are valid.
+
+<Bn>
+
+উপমা: digital রাস্তার traffic আইন।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    A[IT Act 2000] --> R[Legal recognition: records and signatures]
+    A --> O[Offences and compensation]
+    A --> I[Intermediary duties and safe harbour]
+    D[DPDP Act 2023] --> P[Personal data rights and duties]
+```
+
+## Important changes since 2008
+
+<Level level="intermediate" />
+
+- **Section 66A** (offensive messages) was **struck down** by the Supreme Court in *Shreya Singhal v. Union of India* (2015) as violating free speech. It was later formally omitted from the Act.
+- The **Jan Vishwas (Amendment of Provisions) Act, 2023** changed several penalties; for instance section 72A moved from imprisonment or fine to a monetary penalty of up to ₹25 lakh.
+- **CERT-In** (the national computer emergency response team, section 70B) directed in 2022 that specified cyber incidents be reported within **six hours**.
+- The **IT (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021** set duties for platforms; a 2026 amendment added rules for **synthetically generated** (AI-made or AI-altered) content, including labelling and much faster takedown.
+- Electronic evidence: the old Indian Evidence Act was replaced from 1 July 2024 by the **Bharatiya Sakshya Adhiniyam, 2023**; section 63 deals with electronic records.
+
+<Bn>
+
+**66A** ২০১৫-য় Supreme Court বাতিল করে (*Shreya Singhal*)। **Jan Vishwas Act, 2023** কিছু শাস্তি বদলায় (72A এখন জরিমানা)। **CERT-In**-এ কিছু incident ৬ ঘণ্টায় জানাতে হয়। **IT Rules 2021** ও ২০২৬ সংশোধনী platform-এর দায়িত্ব বাড়ায়, AI-তৈরি content-ও। Electronic প্রমাণ এখন **Bharatiya Sakshya Adhiniyam**-এর ধারা 63।
+
+</Bn>
+
+## Data protection: the DPDP Act
+
+<Level level="advanced" />
+
+The **Digital Personal Data Protection Act, 2023** governs digital personal data. A **Data Principal** is the person the data is about; a **Data Fiduciary** decides why and how it is processed. It centres on notice and **consent**, rights to access, correct and erase, security safeguards, breach reporting, extra care for children's data, and a **Data Protection Board**. Maximum penalties reach ₹250 crore.
+
+The **DPDP Rules, 2025** (notified November 2025) phase it in: the Board first, consent managers after 12 months, and most duties after **18 months, around May 2027**. Until then, the older duty in **section 43A** of the IT Act and its rules on sensitive personal data continue; section 43A is to be removed when the DPDP amendment takes effect. **Check the current dates**, because the schedule can be amended.
+
+<Bn>
+
+**DPDP Act 2023**: যার data সে **Data Principal**, যে ঠিক করে কেন-কীভাবে ব্যবহার সে **Data Fiduciary**; consent, দেখা-সংশোধন-মোছার অধিকার, সুরক্ষা, breach জানানো; জরিমানা ₹২৫০ কোটি পর্যন্ত। **Rules 2025** ধাপে কার্যকর, বেশিরভাগ দায়িত্ব মে ২০২৭ নাগাদ; ততদিন IT Act-এর **43A** চালু। তারিখ যাচাই করো।
+
+</Bn>
+
+## Code
+
+A digital signature's idea: a **hash** fingerprints a message; a signature made with a private key can be checked with the public key. Run `node hash.js`. This shows the technique, not the legal process of an electronic signature certificate.
+
+```js title="hash.js"
+const { createHash, generateKeyPairSync, sign, verify } = require("node:crypto");
+const h = (t) => createHash("sha256").update(t).digest("hex").slice(0, 16);
+console.log(h("Pay Rs 100"));
+console.log(h("Pay Rs 900"));
+const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+const sig = sign(null, Buffer.from("Pay Rs 100"), privateKey);
+console.log(verify(null, Buffer.from("Pay Rs 100"), publicKey, sig));
+console.log(verify(null, Buffer.from("Pay Rs 900"), publicKey, sig));
+```
+
+```text
+0cfd7383e4b7f099
+d6286cf62120414c
+true
+false
+```
+
+<Bn>
+
+একটা অঙ্ক বদলাতেই hash পুরো বদলে গেল, আর পুরনো signature আর মিলল না। এটাই "record বদলানো হয়নি" প্রমাণের ভিত্তি।
+
+</Bn>
+
+## Lab
+
+1. Change `"Pay Rs 900"` in the last line to `"Pay Rs 100"`.
+
+   **Expected output:** the last line becomes `true`.
+
+2. For each, name the likely section: (a) using another person's password; (b) a fake bank page that tricks users; (c) secretly filming a private area of a person.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Quoting 66A as in force | It was struck down in 2015 |
+| "The IT Act is India's data protection law" | DPDP Act 2023 is the data protection statute, phasing in |
+| "Safe harbour means platforms are never liable" | It is conditional on due diligence |
+| Treating a typed name as a certified electronic signature | The Act and rules define accepted methods |
+
+## In an interview
+
+:::tip[How to say it]
+"The IT Act 2000 gives legal validity to electronic records and defines cyber offences; 2008 strengthened it; personal data is now addressed by the DPDP Act 2023, being phased in."
+
+Likely follow-ups: what safe harbour is, why 66A went, what to do after a cyber incident. Say when you are unsure of a date.
+:::
+
+<Bn>
+
+তারিখ নিশ্চিত না হলে বলো "আমি সর্বশেষ অবস্থা যাচাই করব", এটাই পরিণত উত্তর।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. The IT Act came into force in:
+   a) 1995  b) 2000  c) 2008  d) 2015
+2. Identity theft is under section:
+   a) 43  b) 66C  c) 70  d) 79
+3. Which case struck down section 66A?
+   a) Shreya Singhal  b) Kesavananda Bharati  c) Vishaka  d) Puttaswamy
+4. CERT-In's reporting window in the 2022 directions is:
+   a) 6 hours  b) 6 days  c) 30 days  d) 1 year
+5. Under the DPDP Act, the person whose data it is, is the:
+   a) Data Fiduciary  b) Data Principal  c) intermediary  d) controller
+
+## Review questions
+
+**Short**
+
+1. What are two aims of the IT Act?
+2. What is an intermediary?
+3. What is CERT-In?
+
+**Long**
+
+1. Explain the main offences under the IT Act with sections.
+2. Describe the significance of the 2008 amendment and later changes.
+3. Compare the role of the IT Act with that of the DPDP Act.
+
+## Summary
+
+- IT Act 2000: legal recognition and cyber offences; amended 2008.
+- 66A struck down; Jan Vishwas changed penalties.
+- DPDP Act 2023 and Rules 2025 for personal data, phased to 2027.
+- Law changes; check the current text.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/indian-it-act"
+  items={[
+    'I can state the purpose of the IT Act',
+    'I can match common offences to sections',
+    'I know what happened to section 66A',
+    'I can explain DPDP in outline',
+    'I know how to report a cyber incident',
+  ]}
+/>

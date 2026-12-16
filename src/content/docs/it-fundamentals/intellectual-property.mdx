@@ -1,0 +1,215 @@
+---
+title: "Intellectual Property Rights and Issues"
+description: "Copyright, patents, trademarks, designs and trade secrets in India, how they apply to software, and the open questions."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You copy a paragraph, a logo and a piece of code from the web into your project. All three were free to see. Were they free to use?
+
+:::note
+This is a learning introduction, not legal advice. Terms below are the usual rules in India; exceptions exist, so check the statute for a real case.
+:::
+
+## Intellectual property
+
+**Intellectual property (IP)** is a set of legal rights over creations of the mind. It lets creators control use for a limited time (or, for some rights, as long as conditions are met).
+
+<Bn>
+
+**IP** হলো মস্তিষ্কের সৃষ্টির ওপর আইনি অধিকার।
+
+</Bn>
+
+## The main rights
+
+| Right | Protects | Usual term in India | Law |
+|---|---|---|---|
+| **Copyright** | Original expression: text, music, art, film, **computer programs** | Author's life + 60 years (literary and similar works) | Copyright Act, 1957 |
+| **Patent** | A new, inventive, industrially applicable invention | 20 years from filing | Patents Act, 1970 |
+| **Trademark** | A sign that identifies goods or services | 10 years, renewable repeatedly | Trade Marks Act, 1999 |
+| **Design** | The look of an article | 10 years, extendable by 5 | Designs Act, 2000 |
+| **Geographical indication** | A product tied to a place, such as Darjeeling tea | 10 years, renewable | GI Act, 1999 |
+| **Trade secret** | Valuable confidential information | As long as kept secret | Contracts and common law |
+
+<Bn>
+
+**Copyright** প্রকাশের রূপ (লেখা, গান, **program**) রক্ষা করে; **patent** নতুন উদ্ভাবন (২০ বছর); **trademark** পরিচয়চিহ্ন (১০ বছর, নবায়নযোগ্য); **design** বাহ্যিক রূপ; **GI** স্থানের সাথে জড়িত পণ্য (যেমন Darjeeling tea); **trade secret** গোপন রাখলেই সুরক্ষা।
+
+</Bn>
+
+## Copyright and software
+
+Copyright protects the **expression**, not the **idea**. You may write your own sorting program; you may not copy someone's source code without permission. Copyright arises automatically when the work is created; registration helps as evidence. Under section 3(k) of the Patents Act, "computer programmes per se" are **not patentable** in India, though some computer-related inventions with a technical effect have been accepted.
+
+<Bn>
+
+Copyright **idea** নয়, **প্রকাশ** রক্ষা করে। নিজের sorting program লিখতে পারো, অন্যের code copy করতে পারো না। সৃষ্টি হলেই copyright; India-য় শুধু program patent হয় না (ধারা 3(k)), তবে technical effect-ওয়ালা কিছু উদ্ভাবন গৃহীত হয়েছে।
+
+</Bn>
+
+<Explain>
+
+"Copyright covers the expression of a work, patents cover inventions, and trademarks cover brand identity. Free to view online does not mean free to use; the licence decides."
+
+</Explain>
+
+**Analogy.** A recipe: the idea of rice with spices belongs to no one; your written recipe book is copyright; the restaurant's name is a trademark; the secret spice mix is a trade secret.
+
+<Bn>
+
+উপমা: রান্নার ধারণা সবার; তোমার লেখা রেসিপি-বই copyright; দোকানের নাম trademark; গোপন মশলা trade secret।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    I[Intellectual property] --> C[Copyright]
+    I --> P[Patent]
+    I --> T[Trademark]
+    I --> D[Design]
+    I --> G[Geographical indication]
+    I --> S[Trade secret]
+```
+
+## Licences and fair dealing
+
+<Level level="intermediate" />
+
+A **licence** gives permission under conditions: proprietary licences, [open source licences](/class-book/it-fundamentals/utilities-viruses-and-open-source/), **Creative Commons** for content (BY = credit, SA = share alike, NC = non-commercial, ND = no derivatives). Indian law allows certain uses without permission as **fair dealing** (section 52), for example private study, criticism or review. It is narrower than a general right to copy.
+
+<Bn>
+
+**Licence** শর্তসহ অনুমতি। **Creative Commons**: BY (কৃতিত্ব), SA (একই শর্তে ভাগ), NC (অ-বাণিজ্যিক), ND (বদল নয়)। **Fair dealing** (ধারা 52): পড়াশোনা, সমালোচনা ইত্যাদিতে সীমিত ব্যবহার।
+
+</Bn>
+
+## Issues today
+
+<Level level="advanced" />
+
+- **Software piracy** and unlicensed copies bring legal and malware risk.
+- **Plagiarism** is using others' work without credit: an ethical breach even where no law is broken.
+- **AI and copyright:** whether training on copyrighted material is permitted, and who owns AI output, is being argued in courts, including in India. Treat it as unsettled.
+- **Employer ownership:** work made as part of a job often belongs to the employer; read the contract.
+- **Patent trade-off:** a temporary monopoly in exchange for publishing how the invention works.
+- **Licence compatibility:** combining copyleft code with closed code can create obligations.
+
+<Bn>
+
+**Piracy**, **plagiarism** (আইন না ভাঙলেও অনৈতিক), **AI ও copyright** (আদালতে অমীমাংসিত), চাকরির কাজ প্রায়ই employer-এর, patent-এর বিনিময়ে পদ্ধতি প্রকাশ, **licence compatibility**।
+
+</Bn>
+
+## Code
+
+A common good practice: a licence header in your source file, using a standard **SPDX** identifier.
+
+```js title="average.js"
+// SPDX-License-Identifier: MIT
+export const average = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+console.log(average([80, 70, 90]));
+```
+
+```bash
+node average.js
+```
+
+```text
+80
+```
+
+The comment tells people and tools which licence applies. Choose a licence only for code you own.
+
+<Bn>
+
+`SPDX-License-Identifier` comment বলে কোন licence। শুধু নিজের code-এ licence দাও। (`.js` file-এ `export` লেখায় নতুন Node নিজে থেকেই ES module ধরে।)
+
+</Bn>
+
+## Lab
+
+1. For each, name the right: a phone's brand name; a novel; a new battery chemistry; the shape of a bottle.
+
+   **Expected result:** write your answers, then check them against the table.
+
+2. Find the licence file of an open source project you use and name its licence.
+
+3. Run `node average.js` after changing the marks to `[60, 70, 80]`.
+
+   **Expected output:** `70`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "It is on the internet, so it is free" | Copyright applies unless licensed |
+| "Giving credit is permission" | Credit is not a licence |
+| "Patent and copyright are the same" | Invention versus expression |
+| "Ideas can be copyrighted" | Only expression |
+
+## In an interview
+
+:::tip[How to say it]
+"For software, copyright protects the code automatically, licences decide reuse, patents are limited for programs in India, and trademarks protect names."
+
+Likely follow-ups: idea versus expression, copyleft, who owns code written at work.
+:::
+
+<Bn>
+
+Software-এ: code copyright, ব্যবহার licence, নাম trademark, এই তিন ভাগে বলো।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A patent in India usually lasts:
+   a) 10 years  b) 20 years  c) 60 years  d) forever
+2. A brand logo is protected mainly by:
+   a) trademark  b) patent  c) trade secret  d) GI
+3. Darjeeling tea is an example of a:
+   a) design  b) geographical indication  c) patent  d) licence
+4. Copyright protects:
+   a) ideas  b) expression  c) facts  d) mathematical laws
+5. In Creative Commons, NC means:
+   a) no credit  b) non-commercial  c) new copy  d) no computer
+
+## Review questions
+
+**Short**
+
+1. What is intellectual property?
+2. What is a trade secret?
+3. What is fair dealing?
+
+**Long**
+
+1. Explain the types of intellectual property with examples.
+2. Explain how software is protected in India.
+3. Discuss current IP issues raised by the internet and AI.
+
+## Summary
+
+- Copyright, patent, trademark, design, GI, trade secret.
+- Software: copyright and licences; programs per se not patentable in India.
+- Fair dealing is limited; AI questions are open.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/intellectual-property"
+  items={[
+    'I can name the types of IP with examples',
+    'I can explain idea versus expression',
+    'I can read a basic licence',
+    'I can say what fair dealing is',
+    'I know why copying from the web can be a problem',
+  ]}
+/>

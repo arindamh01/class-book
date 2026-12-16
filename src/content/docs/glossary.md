@@ -24,9 +24,11 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Bytecode | An intermediate code run by a virtual machine | virtual machine-এর মাঝামাঝি code |
 | Cache | Small, fast memory that keeps recently used data near the CPU | CPU-র কাছের ছোট দ্রুত memory |
 | Call stack | The list of functions currently running | এখন চলা function-গুলোর তালিকা |
+| CERT-In | India's national computer emergency response team | ভারতের cyber incident সামলানোর দল |
 | CHECK constraint | A condition every row must satisfy | প্রতিটা row-কে যে শর্ত মানতে হয় |
 | Compiler | Translates a whole program before it runs | চালানোর আগে পুরো অনুবাদ |
 | Connector | A small circle that joins separate parts of a flowchart | flowchart-এর দুই অংশ জোড়ার ছোট বৃত্ত |
+| Copyright | The right over original expression such as text, art or code | প্রকাশিত সৃষ্টির ওপর অধিকার |
 | CPU | Central processing unit: carries out instructions | নির্দেশ চালানোর অংশ |
 | Data abstraction | Hiding storage details and showing only what is needed | খুঁটিনাটি লুকিয়ে দরকারি অংশ দেখানো |
 | Data independence | Changing one schema level without changing the level above | এক স্তর বদলালেও ওপরের স্তর না বদলানো |
@@ -43,6 +45,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Distribution (distro) | A complete OS built around the Linux kernel | Linux kernel দিয়ে বানানো পুরো OS |
 | DML | Data Manipulation Language: works on rows | row নিয়ে কাজের SQL |
 | DNS | The system that turns names into IP addresses | নাম থেকে IP address |
+| DPDP Act | India's Digital Personal Data Protection Act, 2023 | ব্যক্তিগত digital data সুরক্ষার আইন |
 | DRAM | RAM that stores bits as charge and needs refreshing | refresh লাগা RAM |
 | Driver | Temporary code that calls a module so it can be tested on its own, used in bottom-up testing | একটা অংশ আলাদাভাবে test করতে তাকে ডাকার সাময়িক code |
 | Economies of scale | Sharing one system costs less than running many separate ones | অনেকগুলোর বদলে একটা ভাগ করে খরচ কমানো |
@@ -57,16 +60,19 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | GIGO | Garbage In, Garbage Out: bad input gives bad output | ভুল input-এ ভুল output |
 | Hardware | The physical parts of a computer | যে অংশ ছোঁয়া যায় |
 | HTTP | The request-response protocol of the web | web-এর request-response protocol |
+| Idempotency | Repeating a request has the same effect as doing it once | বারবার করলেও ফল একবারের সমান |
 | Import | Bringing a function or value from another file into this one | অন্য file থেকে function বা মান নিয়ে আসা |
 | Inconsistency | Copies of the same fact showing different values | একই তথ্যের দুই জায়গায় দুই মান |
 | Index | A storage structure that helps find rows quickly | দ্রুত row খোঁজার কাঠামো |
 | Instance | The data in a database at a particular moment | কোনো মুহূর্তের data |
 | Integrity | Keeping data correct according to declared rules | নিয়ম মেনে data সঠিক রাখা |
+| Intellectual property | Legal rights over creations of the mind | সৃষ্টির ওপর আইনি অধিকার |
 | Interpreter | Executes a program while reading it | পড়তে পড়তে চালায় |
 | IP address | A number that identifies a device on a network | network-এ যন্ত্রের ঠিকানা |
 | ISP | Internet Service Provider | internet সেবাদাতা |
 | Junction table | A table that links two tables in a many-to-many relationship | many-to-many জোড়ার মাঝের table |
 | Kernel | The core of an OS; manages CPU, memory (মেমরি), files and devices | OS-এর মূল অংশ |
+| Kiosk | A self-service computer terminal | নিজে ব্যবহারের terminal |
 | LAN | A network in a small area | ছোট এলাকার network |
 | Latency | The delay before something starts | শুরু হওয়ার আগের দেরি |
 | Least privilege | Give each user only the permissions the job needs | কাজের জন্য যতটুকু দরকার ততটুকু অনুমতি |
@@ -87,6 +93,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Option (flag, switch) | A `-x` or `--word` that changes how a command behaves | `-` বা `--` দিয়ে লেখা, command-এর আচরণ বদলায় |
 | Package manager | A tool that installs and updates software, such as `apt` on Ubuntu | software install আর update করার tool |
 | Parameter | An input a function or module receives | function বা module যে input পায় |
+| Patent | A time-limited right over a new invention | উদ্ভাবনের ওপর সীমিত সময়ের অধিকার |
 | Pixel | The smallest dot of a digital picture | ছবির সবচেয়ে ছোট বিন্দু |
 | Placeholder | A ? in a prepared statement, filled safely with a value | statement-এর ?, যেখানে মান নিরাপদে বসে |
 | Port | A numbered door on a computer where a server listens | যে নম্বরের দরজায় server অপেক্ষা করে |
@@ -100,6 +107,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Ransomware | Malware that locks files and demands money | file আটকে টাকা চাওয়া |
 | Redundancy | The same data stored in more than one place | একই data অনেক জায়গায় থাকা |
 | Register | Tiny, very fast storage inside the CPU | CPU-র ভেতরের খুব দ্রুত ছোট memory |
+| Reorder point | The stock level at which to order again | যে মজুতে আবার order |
 | Return value | The result a function gives back to its caller | function যে ফল ফেরত দেয় |
 | Role | A named set of permissions that can be given to users | অনুমতির নাম-দেওয়া গুচ্ছ |
 | Router | A device that forwards data between networks | network থেকে network-এ পাঠায় |
@@ -127,6 +135,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Time-sharing | Sharing CPU time in short slices | CPU-র সময় ছোট ভাগে |
 | Top-down approach | Design that starts with the whole problem and breaks it into smaller steps | পুরো সমস্যা থেকে শুরু করে ছোট ধাপে ভাঙার design |
 | Trace table | A table of variable values after each step, made by running an algorithm by hand | হাতে চালিয়ে প্রতিটা ধাপের পরে variable-এর মান লেখার table |
+| Trademark | A sign that identifies goods or services | পণ্য বা সেবার পরিচয়চিহ্ন |
 | Transaction | A group of operations saved completely or not at all | কয়েকটা কাজ, হয় সব নয়তো কিছুই না |
 | Unicode | A standard that numbers the characters of almost all scripts | প্রায় সব লিপির অক্ষরের সংখ্যা |
 | Unstructured programming | A program written as one long block, with copied code and sometimes jumps | একটা লম্বা block-এ লেখা program, copy-paste করা code সহ |

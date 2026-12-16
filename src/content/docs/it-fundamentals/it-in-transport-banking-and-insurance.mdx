@@ -1,0 +1,241 @@
+---
+title: "IT in Railways, Airlines, Banking and Insurance"
+description: "How information systems run reservations, payments and policies, and what makes them hard: many users, one seat, one rupee."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Lakhs of people try to book a ticket at ten in the morning. One seat remains. Why is it never sold twice?
+
+## IT applications
+
+An **IT application** uses computers, databases and networks to do the work of an organisation. These four share a need: **many transactions, correct, available, and secure**.
+
+<Bn>
+
+**IT application** মানে computer, database, network দিয়ে প্রতিষ্ঠানের কাজ। এই চার ক্ষেত্রে দরকার: বহু transaction, নির্ভুল, সবসময় চালু, নিরাপদ।
+
+</Bn>
+
+## Railways
+
+- **Passenger Reservation System (PRS):** computerised reservation began in India in the mid 1980s; online booking through **IRCTC** followed in the 2000s.
+- Unreserved and mobile ticketing, **PNR** status, live train running, freight operations, signalling.
+- **Kavach** is an Indian automatic train protection system that can apply brakes if a driver fails to act.
+
+<Bn>
+
+Rail-এ **PRS**, **IRCTC**, PNR, live অবস্থান, মাল পরিবহন, signalling; **Kavach** স্বয়ংক্রিয় ব্রেক সুরক্ষা।
+
+</Bn>
+
+## Airlines
+
+- **Reservation and distribution systems** (SABRE, from the 1960s, was a pioneer), seat inventory, e-tickets.
+- **Dynamic pricing**, check-in, baggage tracking, flight planning.
+- **DigiYatra** in India uses face verification for airport entry, on a voluntary basis.
+
+<Bn>
+
+Airlines-এ reservation system (SABRE), e-ticket, **dynamic pricing**, baggage tracking, **DigiYatra** (মুখ যাচাই, ঐচ্ছিক)।
+
+</Bn>
+
+## Banking
+
+- **Core banking:** all branches share one central account system.
+- **ATM**, internet and mobile banking, **UPI** (launched 2016), **NEFT**, **RTGS**, **IMPS**.
+- **MICR/CTS** cheque clearing, fraud detection, **KYC**.
+
+UPI handled more than 20 billion transactions in a month in 2026.
+
+<Bn>
+
+Bank-এ **core banking** (সব branch এক system), ATM, mobile banking, **UPI**, **NEFT/RTGS/IMPS**, cheque clearing, **KYC**, প্রতারণা ধরা।
+
+</Bn>
+
+| Transfer | Feature |
+|---|---|
+| **NEFT** | Settled in batches, available all day |
+| **RTGS** | Real time, one by one, for large values |
+| **IMPS / UPI** | Instant, 24×7 |
+
+## Insurance
+
+Online policy sale and renewal, **premium** calculation from risk data, claim processing, fraud checks, electronic policy accounts. The regulator is **IRDAI**.
+
+<Bn>
+
+Insurance-এ online policy, **premium** হিসাব, claim, প্রতারণা যাচাই; নিয়ন্ত্রক **IRDAI**।
+
+</Bn>
+
+<Explain>
+
+"In railways, airlines, banking and insurance, IT handles huge numbers of transactions against shared data, so the hard part is correctness when many people act at the same time."
+
+</Explain>
+
+**Analogy.** One shared ledger that thousands of clerks write in at once, with a rule that a line can be taken by only one of them.
+
+<Bn>
+
+উপমা: হাজার কেরানি এক খাতায় লিখছে; নিয়ম, এক লাইন একজনেরই।
+
+</Bn>
+
+```mermaid
+sequenceDiagram
+    participant M as Meera
+    participant S as Booking server
+    participant A as Arun
+    M->>S: Book last seat
+    A->>S: Book last seat
+    S-->>M: Confirmed
+    S-->>A: Sold out
+```
+
+## ACID and concurrency
+
+<Level level="intermediate" />
+
+A **transaction** must be all or nothing and leave data valid: the **ACID** properties (atomicity, consistency, isolation, durability). Selling a seat, the database **locks** the row, or checks that it has not changed since it was read (**optimistic concurrency**).
+
+<Bn>
+
+Transaction **ACID**: সব হবে নয়তো কিছুই না, data বৈধ থাকবে, অন্যরা মাঝপথ দেখবে না, হয়ে গেলে টিকবে। Seat বিক্রিতে **lock** বা **optimistic** যাচাই।
+
+</Bn>
+
+## Designing for scale
+
+<Level level="advanced" />
+
+- **Idempotency:** if a payment request is retried after a timeout, a unique ID stops a double charge.
+- **High availability:** replicas and failover; **disaster recovery** sites.
+- **Queues** absorb booking rushes; **caches** serve reads such as train schedules.
+- The **CAP** trade-off: during a network partition a distributed system must give up some consistency or some availability; money usually keeps consistency.
+- **Audit trails** record who did what, and are required by regulators.
+
+<Bn>
+
+**Idempotency** retry-তে দুবার টাকা কাটা আটকায়। **High availability**, **disaster recovery**। ভিড়ে **queue**, পড়ার জন্য **cache**। Network ভাঙলে **CAP** অনুযায়ী consistency বা availability-র একটা ছাড়তে হয়; টাকায় consistency। **Audit trail** লাগে।
+
+</Bn>
+
+## Code
+
+Two people see the same last seat. A version number stops the second sale. Run `node seat.js`.
+
+```js title="seat.js"
+let seats = 1, version = 0;
+function book(name, seenVersion) {
+  if (seenVersion !== version) return `${name}: data changed, try again`;
+  if (seats === 0) return `${name}: sold out`;
+  seats--; version++;
+  return `${name}: confirmed`;
+}
+const a = version, b = version; // both looked at the same moment
+console.log(book("Meera", a));
+console.log(book("Arun", b));
+console.log(book("Arun", version));
+```
+
+```text
+Meera: confirmed
+Arun: data changed, try again
+Arun: sold out
+```
+
+This shows the idea in one program; a real database does the check and the update as one atomic step.
+
+<Bn>
+
+পুরনো version দেখে করা অনুরোধ বাতিল। বাস্তব database যাচাই আর বদল এক **atomic** ধাপে করে।
+
+</Bn>
+
+## Lab
+
+1. Start with `seats = 2` and run.
+
+   **Expected output:** `Meera: confirmed`, `Arun: data changed, try again`, `Arun: confirmed`.
+
+2. Remove the version check and run with `seats = 1`.
+
+   **Expected output:** `Meera: confirmed`, `Arun: sold out`, `Arun: sold out`. Explain why a real multi-server system still needs the check.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "UPI and NEFT are the same" | Different rails and timing |
+| Thinking speed matters more than correctness | Money needs both, correctness first |
+| Retrying payments blindly | Use an idempotency key |
+| "A backup is disaster recovery" | Recovery also needs a plan and a site |
+
+## In an interview
+
+:::tip[How to say it]
+"Pick one domain and walk through a transaction: request, check, lock, commit, confirm, audit. Then say how it survives failure."
+
+Likely follow-ups: ACID, double booking, idempotency, NEFT versus RTGS.
+:::
+
+<Bn>
+
+একটা transaction-এর পথ ধরে বলো, তারপর failure-এ কী হয়।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. RTGS settles:
+   a) in weekly batches  b) in real time, individually  c) only by cheque  d) offline
+2. Core banking means:
+   a) one central system for branches  b) a bank's lobby  c) ATM cash  d) a cheque
+3. The A in ACID is:
+   a) availability  b) atomicity  c) access  d) audit
+4. IRDAI regulates:
+   a) insurance  b) railways  c) airlines  d) telecom
+5. Kavach is:
+   a) a payment app  b) a train protection system  c) a ticket type  d) a bank
+
+## Review questions
+
+**Short**
+
+1. What is PRS?
+2. What is core banking?
+3. What is an audit trail?
+
+**Long**
+
+1. Explain IT applications in railways and airlines.
+2. Explain IT applications in banking and insurance.
+3. How do reservation systems prevent double booking?
+
+## Summary
+
+- Railways: PRS, IRCTC, Kavach. Airlines: reservations, pricing.
+- Banking: core banking, UPI, NEFT, RTGS. Insurance: online policies and claims.
+- ACID, idempotency and availability make them trustworthy.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/it-in-transport-banking-and-insurance"
+  items={[
+    'I can describe IT use in four sectors',
+    'I can compare NEFT, RTGS and UPI',
+    'I can explain how double booking is prevented',
+    'I know what ACID stands for',
+  ]}
+/>

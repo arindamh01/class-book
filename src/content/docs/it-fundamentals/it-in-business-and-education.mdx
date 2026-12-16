@@ -1,0 +1,211 @@
+---
+title: "IT in Inventory Control, Financial Systems, Hotel Management and Education"
+description: "Stock and reorder points, accounting and loans, hotel property systems and digital learning."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A shop runs out of the best-selling item on a festival day, while a shelf of slow goods gathers dust. What should the computer have told the owner, and when?
+
+## Inventory control
+
+**Inventory control** keeps enough stock to meet demand without tying up too much money. A system records every receipt and sale, often by **bar code**, **QR code** or **RFID** tag, and warns when stock falls to the **reorder point**.
+
+<Bn>
+
+**Inventory control**: চাহিদা মেটানোর মতো মাল, বেশি টাকা আটকে না রেখে। **Bar code/QR/RFID**-তে হিসাব, **reorder point**-এ পৌঁছলে সতর্কতা।
+
+</Bn>
+
+## Financial systems
+
+Accounting software records **double-entry** transactions (every entry has equal debit and credit), produces ledgers and statements, handles payroll, billing and tax returns such as **GST**. **ERP** systems join finance, stock, sales and HR.
+
+<Bn>
+
+**Double entry**: প্রতি লেনদেনে debit = credit। Ledger, payroll, billing, **GST**। **ERP** সব বিভাগ এক system-এ।
+
+</Bn>
+
+## Hotel management
+
+A **property management system (PMS)** handles reservations, check-in, room status, housekeeping, billing and point of sale. A **channel manager** keeps availability consistent across booking websites, so one room is not sold twice.
+
+<Bn>
+
+Hotel-এর **PMS**: booking, check-in, ঘরের অবস্থা, housekeeping, bill। **Channel manager** সব booking site-এ একই হিসাব রাখে।
+
+</Bn>
+
+## Education
+
+**Learning management systems** (such as Moodle) hold material, assignments and marks. India runs public platforms such as **SWAYAM** (online courses) and **DIKSHA** (school content). Online classes, computer-based tests and automatic feedback are common. Access, devices and attention remain real limits.
+
+<Bn>
+
+**LMS** (Moodle), **SWAYAM**, **DIKSHA**, online class ও test। তবে device, internet, মনোযোগ এখনো সীমা।
+
+</Bn>
+
+<Explain>
+
+"In each case IT records events once, shares them, and turns them into decisions: when to reorder, what is owed, which room is free, which student needs help."
+
+</Explain>
+
+**Analogy.** A shared notice board that updates itself the moment anything happens.
+
+<Bn>
+
+উপমা: যা ঘটে সঙ্গে সঙ্গে নিজে বদলে যাওয়া notice board।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    Sale[Sale scanned] --> Stock[Stock updated] --> Check{Below reorder point?}
+    Check -->|Yes| PO[Purchase order]
+    Check -->|No| Wait[Wait]
+    Sale --> Acc[Accounts updated]
+```
+
+## Reorder point and EOQ
+
+<Level level="intermediate" />
+
+- **Reorder point** = daily demand × lead time in days + **safety stock**.
+- **Economic order quantity (EOQ)** = √(2DS / H): D is yearly demand, S the cost of placing one order, H the cost of holding one unit for a year. It balances ordering cost against holding cost, assuming steady demand.
+- **FIFO** (first in, first out) suits goods that expire.
+
+<Bn>
+
+**Reorder point** = দৈনিক চাহিদা × সরবরাহের দিন + **safety stock**। **EOQ** = √(2DS/H): order খরচ আর রাখার খরচের ভারসাম্য (চাহিদা স্থির ধরে)। **FIFO**: আগে আসা আগে যায়।
+
+</Bn>
+
+## Analytics and integrity
+
+<Level level="advanced" />
+
+- Forecasting demand with past sales and season; its errors should be measured, not assumed away.
+- **Data quality:** wrong stock counts mislead every report; **cycle counts** correct them.
+- **Controls:** separation of duties (who orders is not who approves payment), immutable logs.
+- Learning analytics can spot struggling students early but must protect privacy and avoid labelling people from a model's guess.
+
+<Bn>
+
+Forecast-এর ভুল মাপো; **cycle count** দিয়ে data ঠিক রাখো; **separation of duties**; learning analytics-এ privacy ও ভুল label-এর সাবধানতা।
+
+</Bn>
+
+## Code
+
+Run `node eoq.js`: EOQ, reorder point, and a loan **EMI** (equated monthly instalment).
+
+```js title="eoq.js"
+const D = 1200, S = 500, H = 30; // yearly demand, cost per order, holding cost per unit per year
+const eoq = Math.sqrt((2 * D * S) / H);
+console.log("EOQ:", Math.round(eoq), "units");
+const daily = D / 365, leadDays = 10, safety = 20;
+console.log("Reorder point:", Math.round(daily * leadDays + safety), "units");
+const emi = (p, r, n) => (p * r * (1 + r) ** n) / ((1 + r) ** n - 1);
+console.log("EMI:", emi(100000, 0.01, 12).toFixed(2));
+```
+
+```text
+EOQ: 200 units
+Reorder point: 53 units
+EMI: 8884.88
+```
+
+The EMI is for ₹1,00,000 at 1% a month for 12 months.
+
+<Bn>
+
+EOQ 200 করে order; stock 53-এ নামলে order। EMI: ₹১ লাখ, মাসে ১%, ১২ মাস।
+
+</Bn>
+
+## Lab
+
+1. Change `D` to `4800` and run.
+
+   **Expected output:** `EOQ: 400 units`. Four times the demand doubles the order size.
+
+2. Set `safety` to `0` with the original `D`.
+
+   **Expected output:** `Reorder point: 33 units`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Ordering only when stock is zero | Use a reorder point |
+| Ignoring holding cost | Stock ties up money and space |
+| "ERP is just accounting" | It joins many functions |
+| Trusting a report without checking data | Verify counts |
+
+## In an interview
+
+:::tip[How to say it]
+"I explain the loop: capture, update, alert, decide. For inventory I give the reorder point formula with a small example."
+
+Likely follow-ups: EOQ assumptions, what ERP is, how a hotel avoids overbooking.
+:::
+
+<Bn>
+
+ছোট সংখ্যার উদাহরণ দাও, আর formula-র অনুমান বলো।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. RFID is used for:
+   a) tagging and tracking items  b) cooling  c) printing  d) compiling
+2. Double entry means:
+   a) typing twice  b) equal debit and credit  c) two backups  d) two logins
+3. PMS in a hotel is a:
+   a) property management system  b) payment mail server  c) paper marking sheet  d) protocol
+4. EOQ balances:
+   a) ordering and holding cost  b) speed and colour  c) RAM and ROM  d) tax and salary
+5. SWAYAM offers:
+   a) online courses  b) train tickets  c) insurance  d) bar codes
+
+## Review questions
+
+**Short**
+
+1. What is a reorder point?
+2. What is ERP?
+3. What is an LMS?
+
+**Long**
+
+1. Explain how IT supports inventory control.
+2. Explain IT in financial systems and hotel management.
+3. Discuss benefits and limits of IT in education.
+
+## Summary
+
+- Inventory: tags, reorder point, EOQ.
+- Finance: double entry, ERP, GST.
+- Hotels: PMS and channel manager. Education: LMS and public platforms.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/it-in-business-and-education"
+  items={[
+    'I can compute a reorder point',
+    'I can explain EOQ and its assumption',
+    'I can describe a hotel property system',
+    'I can discuss IT in education fairly',
+  ]}
+/>

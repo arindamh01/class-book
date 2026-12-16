@@ -5,6 +5,11 @@ description: What has been added to the book.
 
 ## 16 December 2026
 
+- New chapter: [Indian IT Act](/class-book/it-fundamentals/indian-it-act/)
+- New chapter: [Intellectual Property Rights and Issues](/class-book/it-fundamentals/intellectual-property/)
+- New chapter: [IT in Railways, Airlines, Banking and Insurance](/class-book/it-fundamentals/it-in-transport-banking-and-insurance/)
+- New chapter: [IT in Inventory Control, Financial Systems, Hotel Management and Education](/class-book/it-fundamentals/it-in-business-and-education/)
+- New chapter: [IT in Video Games, Telephone Exchanges, Mobile Phones, Kiosks and Movies](/class-book/it-fundamentals/it-in-entertainment-and-communication/)
 - [Introduction to Software](/class-book/it-fundamentals/introduction-to-software/): the types-of-software diagram now shows examples under every branch
 - New chapter: [Connecting Computers and Requirements for a Network](/class-book/it-fundamentals/connecting-computers-and-networks/)
 - New chapter: [Internet, WWW, URL, Browsers and Search Engines](/class-book/it-fundamentals/internet-web-and-search/)

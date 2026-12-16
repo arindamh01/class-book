@@ -1,0 +1,224 @@
+---
+title: "IT in Video Games, Telephone Exchanges, Mobile Phones, Kiosks and Movies"
+description: "Game loops, how calls are switched, what a mobile phone is, self-service kiosks and computer graphics in films."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A game character jumps and lands. A call reaches a friend in another state. A film shows a dinosaur. What kind of computing is behind each?
+
+## Video games
+
+A **video game** repeatedly reads input, updates the game world and draws a **frame**: the **game loop**. At 60 frames per second each frame has about 16.7 ms. **Game engines** (Unity, Unreal, Godot) supply graphics, physics and sound. Early games such as **Spacewar!** (1962) ran on research computers.
+
+<Bn>
+
+**Game loop**: input পড়া → world বদলানো → frame আঁকা, বারবার। 60 fps-এ প্রতি frame-এ প্রায় 16.7 ms। **Game engine** graphics, physics দেয়।
+
+</Bn>
+
+## Telephone exchanges
+
+An **exchange** connects one line to another. It moved from manual switchboards to electromechanical switches, then to **stored-program** computer-controlled digital exchanges. In India, **C-DOT** (founded 1984) developed digital exchanges. **Circuit switching** reserves a path for the whole call; **packet switching** splits data into packets that share the network, and voice calls now often travel this way (**VoIP**).
+
+<Bn>
+
+**Exchange** এক line-কে আরেকটার সাথে জোড়ে: হাতে → যন্ত্রে → computer। **Circuit switching** পুরো call-এ পথ ধরে রাখে; **packet switching** টুকরো করে ভাগের পথে (**VoIP**)।
+
+</Bn>
+
+## Mobile phones
+
+A **smartphone** is a small computer with radios, sensors and an OS (**Android**, **iOS**). The network divides an area into **cells**, each with a tower, and hands a call over as you move. Frequencies are reused in distant cells. The first mobile phone call in India was made in 1995.
+
+<Bn>
+
+**Smartphone** radio, sensor, OS-সহ ছোট computer। এলাকা **cell**-এ ভাগ, চলতে থাকলে **handover**; দূরের cell-এ একই frequency আবার ব্যবহার।
+
+</Bn>
+
+## Kiosks
+
+A **kiosk** is a self-service terminal: ticket machines, ATMs, information and check-in kiosks. Good design needs large touch targets, several languages, clear errors, privacy and accessibility.
+
+<Bn>
+
+**Kiosk** নিজে-ব্যবহারের terminal। বড় button, নানা ভাষা, পরিষ্কার বার্তা, privacy, সবার ব্যবহারযোগ্যতা।
+
+</Bn>
+
+## Movies
+
+**CGI** (computer-generated imagery) creates scenes by modelling, texturing, animating, lighting and **rendering**. **Motion capture** records an actor's movement; **compositing** blends it with real footage. *Toy Story* (1995) was the first fully computer-animated feature film.
+
+<Bn>
+
+**CGI**: model → texture → animation → আলো → **render**। **Motion capture**, **compositing**। *Toy Story* (১৯৯৫) প্রথম পুরো computer-animated feature।
+
+</Bn>
+
+<Explain>
+
+"Games run a loop of input, update and draw; exchanges switch calls; phones are computers on a cellular network; kiosks offer self-service; films use rendering and compositing."
+
+</Explain>
+
+**Analogy.** A flip book: many still drawings shown fast look like movement, in games and films alike.
+
+<Bn>
+
+উপমা: flip book: স্থির ছবি দ্রুত দেখালে নড়াচড়া।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    I[Read input] --> U[Update world] --> D[Draw frame] --> I
+```
+
+## Real time and offline
+
+<Level level="intermediate" />
+
+A game must finish a frame **in time**; a film frame may take **hours** to render on a **render farm**, because quality matters more than time. Online games predict movement to hide **latency**, and the server remains the authority to stop cheating.
+
+<Bn>
+
+Game-এ সময়সীমা কড়া; film-এর এক frame **render farm**-এ ঘণ্টা লাগতে পারে। Online game latency ঢাকতে **prediction**, আর server-ই চূড়ান্ত (cheat ঠেকাতে)।
+
+</Bn>
+
+## Advanced ideas
+
+<Level level="advanced" />
+
+- **Rasterisation** projects triangles to pixels quickly; **ray tracing** follows light paths for realism at higher cost.
+- A fixed **time step** keeps physics the same on fast and slow machines.
+- Cellular generations: 2G digital voice, 3G data, 4G all-IP broadband, 5G lower delay and many devices.
+- **AI-made media** and face replacement raise consent and authenticity questions, which the law has begun to address (see [Indian IT Act](/class-book/it-fundamentals/indian-it-act/)).
+- ATMs and payment kiosks need tamper protection against card **skimming**.
+
+<Bn>
+
+**Rasterisation** দ্রুত, **ray tracing** বাস্তবসম্মত কিন্তু ভারী। স্থির **time step**। 2G-5G। AI-নির্মিত media-য় সম্মতি ও সত্যতার প্রশ্ন। **Skimming** থেকে kiosk রক্ষা।
+
+</Bn>
+
+## Code
+
+A tiny physics loop: a falling, moving ball that bounces with half its speed. Run `node loop.js`. `dt` is the time step in seconds.
+
+```js title="loop.js"
+let x = 0, v = 4;
+const dt = 0.2, ground = 0;
+let y = 5, vy = 0;
+for (let frame = 1; frame <= 8; frame++) {
+  vy -= 9.8 * dt; y += vy * dt; x += v * dt;
+  if (y < ground) { y = ground; vy = -vy * 0.5; }
+  console.log(`frame ${frame}: x=${x.toFixed(1)} y=${y.toFixed(2)}`);
+}
+```
+
+```text
+frame 1: x=0.8 y=4.61
+frame 2: x=1.6 y=3.82
+frame 3: x=2.4 y=2.65
+frame 4: x=3.2 y=1.08
+frame 5: x=4.0 y=0.00
+frame 6: x=4.8 y=0.59
+frame 7: x=5.6 y=0.78
+frame 8: x=6.4 y=0.59
+```
+
+Watch `y`: fall, hit the ground at frame 5, rise, fall again.
+
+<Bn>
+
+`y` নামছে, frame 5-এ মাটি, তারপর অর্ধেক গতিতে লাফিয়ে আবার নামছে।
+
+</Bn>
+
+## Lab
+
+1. Change `0.5` to `0` and run.
+
+   **Expected result:** from frame 5 onwards `y` stays `0.00`.
+
+2. Compute the time per frame at 30 fps.
+
+   **Expected result:** about 33.3 ms.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Tying game speed to frame rate | Use a time step |
+| "A call uses one wire end to end today" | Much voice is packet switched |
+| "CGI is only cartoons" | It is widely used in live-action films |
+| Designing kiosks only for one language or height | Design for everyone |
+
+## In an interview
+
+:::tip[How to say it]
+"I compare real-time systems, such as games and calls, with offline work such as film rendering, then give one technique for each."
+
+Likely follow-ups: circuit versus packet switching, game loop, cellular handover.
+:::
+
+<Bn>
+
+Real-time বনাম offline, এই তুলনায় সাজালে উত্তর গোছানো হয়।
+
+</Bn>
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. At 60 fps one frame lasts about:
+   a) 1 ms  b) 16.7 ms  c) 60 ms  d) 600 ms
+2. Circuit switching:
+   a) reserves a path for the call  b) sends only letters  c) has no path  d) is used only in films
+3. An ATM is a kind of:
+   a) kiosk  b) compiler  c) plotter  d) scanner only
+4. Rendering means:
+   a) producing the final images  b) typing a script  c) answering a call  d) storing money
+5. Moving between cells during a call is:
+   a) handover  b) booting  c) spooling  d) paging only
+
+## Review questions
+
+**Short**
+
+1. What is a game loop?
+2. What is a telephone exchange?
+3. What is motion capture?
+
+**Long**
+
+1. Explain how IT is used in video games and movies.
+2. Compare circuit and packet switching.
+3. Describe kiosks and design principles for them.
+
+## Summary
+
+- Games: loop, engines, real time.
+- Exchanges: switching, C-DOT, packets.
+- Mobiles: cells and handover. Kiosks: self-service. Films: CGI and rendering.
+
+## Checklist
+
+<Checklist
+  id="it-fundamentals/it-in-entertainment-and-communication"
+  items={[
+    'I can explain a game loop',
+    'I can compare circuit and packet switching',
+    'I can explain cells and handover',
+    'I can list good kiosk design rules',
+    'I can outline how CGI is made',
+  ]}
+/>

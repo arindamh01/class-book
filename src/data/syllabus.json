@@ -37,19 +37,24 @@
         "title": "Information Technology and Society",
         "topics": [
           {
-            "title": "Indian IT Act"
+            "title": "Indian IT Act",
+            "slug": "it-fundamentals/indian-it-act"
           },
           {
-            "title": "Intellectual Property Rights and Issues"
+            "title": "Intellectual Property Rights and Issues",
+            "slug": "it-fundamentals/intellectual-property"
           },
           {
-            "title": "IT in Railways, Airlines, Banking and Insurance"
+            "title": "IT in Railways, Airlines, Banking and Insurance",
+            "slug": "it-fundamentals/it-in-transport-banking-and-insurance"
           },
           {
-            "title": "IT in Inventory Control, Financial Systems, Hotel Management and Education"
+            "title": "IT in Inventory Control, Financial Systems, Hotel Management and Education",
+            "slug": "it-fundamentals/it-in-business-and-education"
           },
           {
-            "title": "IT in Video Games, Telephone Exchanges, Mobile Phones, Kiosks and Movies"
+            "title": "IT in Video Games, Telephone Exchanges, Mobile Phones, Kiosks and Movies",
+            "slug": "it-fundamentals/it-in-entertainment-and-communication"
           }
         ]
       },
