@@ -1,0 +1,220 @@
+---
+title: "Schemas and Instances"
+description: The difference between the design of a database and the data in it at a moment, shown with real MySQL tables.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A printed timetable has columns for day, period and subject. The columns stay the same all year. What is written in the boxes changes. That is the whole idea of this chapter.
+
+## Schema
+
+The **schema** is the **design** of a database: the tables, their columns, data types, keys and rules. It is decided while designing and changes only occasionally. It is also called the **intension**.
+
+## Instance
+
+An **instance** is the **data in the database at a particular moment**. It changes every time someone inserts, updates or deletes. It is also called the **database state** or **extension**.
+
+<Bn>
+
+**Schema** হলো database-এর **নকশা**: table, column, type, key আর নিয়ম। এটা কদাচিৎ বদলায় (একে **intension**-ও বলে)। **Instance** হলো **কোনো এক মুহূর্তে database-এ থাকা data**, প্রতিটা insert, update, delete-এ বদলায় (**state** বা **extension**)।
+
+</Bn>
+
+<Explain>
+
+"The schema is the blueprint of the database, the tables and their rules. An instance is what is inside those tables right now. The schema rarely changes, while the instance changes all the time."
+
+</Explain>
+
+**Analogy.** A class in programming is like a schema; the objects that exist while the program runs are like the instance. An empty attendance register is the schema; the ticks in it today are the instance.
+
+<Bn>
+
+খালি attendance register হলো schema, আর তাতে আজকের দাগগুলো instance। Program-এর class আর চলার সময়ের object-ও একই রকম।
+
+</Bn>
+
+| Point | Schema | Instance |
+|---|---|---|
+| Meaning | Structure | Data at a moment |
+| Changes | Rarely | Very often |
+| Changed by | `CREATE`, `ALTER`, `DROP` | `INSERT`, `UPDATE`, `DELETE` |
+| Other name | Intension | State, extension |
+
+## See both in MySQL
+
+<Level level="intermediate" />
+
+```sql
+CREATE DATABASE college_si;
+USE college_si;
+
+CREATE TABLE students (
+    roll INT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL
+);
+
+SHOW CREATE TABLE students\G
+```
+
+Output:
+
+```text
+*************************** 1. row ***************************
+       Table: students
+Create Table: CREATE TABLE `students` (
+  `roll` int NOT NULL,
+  `name` varchar(50) NOT NULL,
+  PRIMARY KEY (`roll`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+```
+
+That text **is** the schema of this table. `SHOW CREATE TABLE` prints the statement that would rebuild it. The `\G` ending shows the result **vertically**, one field per line, which is easier to read for long values.
+
+Now change the instance, twice:
+
+```sql
+INSERT INTO students VALUES (1, 'Meera');
+SELECT * FROM students;
+INSERT INTO students VALUES (2, 'Arjun');
+SELECT * FROM students;
+```
+
+Output:
+
+```text
++------+-------+
+| roll | name  |
++------+-------+
+|    1 | Meera |
++------+-------+
++------+-------+
+| roll | name  |
++------+-------+
+|    1 | Meera |
+|    2 | Arjun |
++------+-------+
+```
+
+Two different instances, one unchanged schema.
+
+<Bn>
+
+`SHOW CREATE TABLE` যে লেখাটা দেখায় সেটাই এই table-এর **schema**। শেষের `\G` ফলাফল **লম্বালম্বি** দেখায়, লম্বা মান পড়তে সুবিধা। দুবার insert করে দুটো আলাদা **instance** পাওয়া গেল, কিন্তু schema একই রইল।
+
+</Bn>
+
+## Schema changes, and valid states
+
+<Level level="advanced" />
+
+Changing the schema of a database that is in use is called **schema evolution**. Existing rows must fit the new design:
+
+```sql
+ALTER TABLE students ADD COLUMN city VARCHAR(30) NOT NULL DEFAULT 'Unknown';
+SELECT * FROM students;
+```
+
+Output:
+
+```text
++------+-------+---------+
+| roll | name  | city    |
++------+-------+---------+
+|    1 | Meera | Unknown |
+|    2 | Arjun | Unknown |
++------+-------+---------+
+```
+
+The old rows received the `DEFAULT` value. A state that satisfies the schema and all its rules is a **valid state**. The DBMS refuses changes that would produce an invalid one.
+
+Two more meanings of the word, so that you are not confused:
+
+- In the **three-schema architecture** there are three schemas: external, conceptual and internal. See [the next chapter](/class-book/dbms/three-schema-architecture/).
+- In **MySQL**, `SCHEMA` is also just another word for `DATABASE`: `CREATE SCHEMA x;` does the same as `CREATE DATABASE x;`.
+
+<Bn>
+
+চালু database-এর schema বদলানোকে **schema evolution** বলে। পুরোনো row-গুলোকেও নতুন নকশায় মানাতে হয়, তাই `DEFAULT` মান বসল। যে state সব নিয়ম মানে তা **valid state**। দুটো বাড়তি অর্থ মনে রাখো: three-schema architecture-এ schema তিনটে, আর MySQL-এ `SCHEMA` মানে `DATABASE`-ই।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run all the blocks.
+
+   **Expected output:** the table definition, then one row, then two rows, then two rows with `city` as `Unknown`.
+
+2. Run `INSERT INTO students (roll, name) VALUES (3, NULL);`
+
+   **Expected result:** error `1048`, because `name` cannot be null. The instance stays valid.
+
+3. Say which of these changes the schema and which the instance: adding a student; adding a `phone` column; deleting all rows.
+
+   **Expected result:** instance; schema; instance (the table remains).
+
+4. Clean up: `DROP DATABASE college_si;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Schema means the data" | Schema is the structure; the data is the instance |
+| "`DELETE` changes the schema" | It changes only the instance |
+| Adding a `NOT NULL` column without thinking about existing rows | Give a sensible `DEFAULT` |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. The structure of a database is its:
+   a) instance  b) schema  c) state  d) row
+2. The data present at a moment is the:
+   a) instance  b) intension  c) design  d) key
+3. Which changes more often?
+   a) schema  b) instance  c) neither  d) both the same
+4. Another word for schema is:
+   a) extension  b) intension  c) state  d) tuple
+5. Which statement changes the schema?
+   a) `INSERT`  b) `UPDATE`  c) `ALTER TABLE`  d) `SELECT`
+6. Which shows the statement that defines a table?
+   a) `SHOW CREATE TABLE`  b) `SELECT *`  c) `GRANT`  d) `COMMIT`
+7. In MySQL, `CREATE SCHEMA` is the same as:
+   a) `CREATE TABLE`  b) `CREATE DATABASE`  c) `CREATE VIEW`  d) `CREATE USER`
+
+## Review questions
+
+**Short**
+
+1. Define schema.
+2. Define instance.
+3. What is schema evolution?
+
+**Long**
+
+1. Distinguish between schema and instance with an example.
+2. Explain what makes a database state valid.
+
+## Summary
+
+- **Schema** is the design (intension); **instance** is the data now (state, extension).
+- `CREATE` and `ALTER` change the schema; `INSERT`, `UPDATE`, `DELETE` change the instance.
+- A **valid state** obeys every rule of the schema.
+
+## Checklist
+
+<Checklist
+  id="dbms/schemas-and-instances"
+  items={[
+    'I can explain schema and instance with my own example',
+    'I have read a table schema with SHOW CREATE TABLE',
+    'I can say which statements change the schema',
+  ]}
+/>

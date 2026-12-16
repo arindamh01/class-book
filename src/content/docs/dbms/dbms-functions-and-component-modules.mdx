@@ -1,0 +1,250 @@
+---
+title: "DBMS Functions and Component Modules"
+description: What a DBMS must do, and the internal parts that do it, followed through the journey of one query.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You type one line of SQL and press Enter. In a few milliseconds the DBMS checks who you are, understands the line, decides how to run it, reads the data, and keeps others from interfering. Who does all that work inside?
+
+## Functions of a DBMS
+
+| Function | What it means |
+|---|---|
+| **Data storage and retrieval** | Keep data on disk and fetch it |
+| **Data dictionary management** | Keep metadata (the catalog) |
+| **Query processing** | Understand and run SQL efficiently |
+| **Transaction management** | All or nothing |
+| **Concurrency control** | Many users without spoiling each other's work |
+| **Recovery** | Return to a correct state after a failure |
+| **Integrity enforcement** | Apply keys and rules |
+| **Security and authorization** | Check who may do what |
+| **Communication** | Accept requests from clients over a network |
+
+<Bn>
+
+DBMS-এর কাজ: data রাখা ও আনা, **data dictionary** (metadata) দেখাশোনা, **query processing**, **transaction**, **concurrency control**, **recovery**, **integrity**, **security** আর client-এর সঙ্গে **যোগাযোগ**।
+
+</Bn>
+
+## Component modules
+
+The DBMS is built from modules, each with one job (the idea of [modular programming](/class-book/it-fundamentals/unstructured-and-modular-programming/)).
+
+```mermaid
+flowchart TD
+    C[Client] --> CM[Connection and authorization]
+    CM --> P[Parser]
+    P --> O[Optimizer]
+    O --> E[Execution engine]
+    E --> S[Storage engine]
+    subgraph S2[Storage engine parts]
+      BM[Buffer manager]
+      TM[Transaction and lock manager]
+      RM[Recovery and log manager]
+    end
+    S --> S2
+    S2 --> D[(Data files, indexes, logs)]
+    P -.-> CAT[(Catalog)]
+    O -.-> CAT
+```
+
+| Module | Job |
+|---|---|
+| **Connection and authorization manager** | Accepts the client, checks identity and permission |
+| **Parser** | Checks the SQL syntax and that the names exist |
+| **Optimizer** | Chooses a cheap way to run the query |
+| **Execution engine** | Carries out the chosen plan |
+| **Storage engine** | Reads and writes rows and indexes |
+| **Buffer manager** | Keeps frequently used pages in memory |
+| **Transaction and lock manager** | Gives atomicity and isolation |
+| **Recovery and log manager** | Writes logs so committed work survives a crash |
+
+Textbooks group and name these modules differently, for example DDL interpreter, DML compiler, and query evaluation engine. The jobs are the same.
+
+<Bn>
+
+DBMS অনেক **module** দিয়ে তৈরি: **authorization manager** (পরিচয় ও অনুমতি), **parser** (syntax ও নাম যাচাই), **optimizer** (সস্তা পথ বাছাই), **execution engine** (চালানো), **storage engine** (row ও index পড়া-লেখা), **buffer manager** (বারবার লাগা page memory-তে রাখা), **transaction ও lock manager**, আর **recovery ও log manager**। বইভেদে নাম আলাদা হতে পারে, কাজ একই।
+
+</Bn>
+
+<Explain>
+
+"A query goes through the parser, then the optimizer picks a plan, the execution engine runs it, and the storage engine reads the data, while the transaction and recovery managers keep everything safe."
+
+</Explain>
+
+**Analogy.** A courier company: the front desk checks your identity, a clerk reads the address, a planner picks the route, the driver delivers, and a logbook records every step.
+
+<Bn>
+
+Courier company ভাবো: desk পরিচয় দেখে, clerk ঠিকানা পড়ে, planner পথ বাছে, driver পৌঁছায়, আর logbook-এ সব লেখা থাকে।
+
+</Bn>
+
+## Looking inside MySQL
+
+<Level level="intermediate" />
+
+```sql
+CREATE DATABASE college_fn;
+USE college_fn;
+CREATE TABLE students (roll INT PRIMARY KEY, name VARCHAR(50));
+INSERT INTO students VALUES (1, 'Meera'), (2, 'Arjun');
+
+SELECT ENGINE, TRANSACTIONS
+FROM information_schema.ENGINES
+WHERE ENGINE IN ('InnoDB', 'MyISAM', 'MEMORY')
+ORDER BY ENGINE;
+
+SHOW VARIABLES LIKE 'innodb_buffer_pool_size';
+
+EXPLAIN FORMAT=TREE SELECT name FROM students WHERE roll = 2;
+```
+
+Output:
+
+```text
++--------+--------------+
+| ENGINE | TRANSACTIONS |
++--------+--------------+
+| InnoDB | YES          |
+| MEMORY | NO           |
+| MyISAM | NO           |
++--------+--------------+
++-------------------------+-----------+
+| Variable_name           | Value     |
++-------------------------+-----------+
+| innodb_buffer_pool_size | 134217728 |
++-------------------------+-----------+
++-------------------------------------------------------+
+| EXPLAIN                                               |
++-------------------------------------------------------+
+| -> Rows fetched before execution  (cost=0..0 rows=1)
+ |
++-------------------------------------------------------+
+```
+
+- MySQL lets you choose the **storage engine** per table. **InnoDB**, the default, supports transactions; MyISAM and MEMORY do not.
+- `innodb_buffer_pool_size` is the memory given to the **buffer manager**, in bytes. `134217728` is 128 MB.
+- `Rows fetched before execution` shows the **optimizer** at work: the primary key can match only one row, so MySQL reads it while planning and never scans the table.
+
+To see a **parser** error, misspell a keyword:
+
+```sql
+SELEC name FROM students;
+```
+
+Output:
+
+```text
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'SELEC name FROM students'
+```
+
+<Bn>
+
+MySQL-এ প্রতি table-এর **storage engine** বাছা যায়; default **InnoDB** transaction সমর্থন করে, MyISAM ও MEMORY করে না। `innodb_buffer_pool_size` হলো **buffer manager**-কে দেওয়া memory (byte-এ; এখানে 128 MB)। Plan দেখায় **optimizer** primary key ব্যবহার করেছে। বানান ভুল করলে **parser** `1064` error দেয়।
+
+</Bn>
+
+## Following one update
+
+<Level level="advanced" />
+
+For `UPDATE accounts SET balance = balance - 500 WHERE id = 1;` InnoDB, in simplified form:
+
+1. Locks the row, so that no one else changes it at the same time.
+2. Reads the page into the buffer pool, if it is not already there.
+3. Records **undo** information, so the change can be rolled back.
+4. Changes the page **in memory**.
+5. Records the change in the **redo log**. At `COMMIT`, the log is made safe on disk.
+6. Writes the changed data page to disk later.
+
+The log is written before the data pages. This is **write-ahead logging**, and it is why committed changes survive a power cut, with the default durability settings.
+
+<Bn>
+
+একটা update-এ InnoDB (সহজ করে): row **lock** করে, page **buffer pool**-এ আনে, **undo** তথ্য রাখে (ফেরানোর জন্য), memory-তে বদলায়, **redo log**-এ লেখে (`COMMIT`-এ disk-এ নিশ্চিত করে), আর data page পরে লেখে। Data-র আগে log লেখাকে **write-ahead logging** বলে, তাই default setting-এ commit করা পরিবর্তন power গেলেও টেকে।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the first block.
+
+   **Expected output:** InnoDB with `YES`, MEMORY and MyISAM with `NO`. The buffer pool size depends on your configuration.
+
+2. Run the misspelled statement.
+
+   **Expected output:** error `1064`.
+
+3. Run `SELECT age FROM students;`
+
+   **Expected result:** error `1054`, an unknown column. The syntax is correct, but the name does not exist in the catalog.
+
+4. Clean up: `DROP DATABASE college_fn;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "The DBMS only stores data" | It also checks, protects, plans and recovers |
+| "The optimizer changes my results" | It chooses how, not what |
+| "Commit writes every data page immediately" | The log is made safe; pages are written later |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which module checks SQL syntax?
+   a) parser  b) buffer manager  c) log manager  d) driver
+2. Which module chooses the execution plan?
+   a) optimizer  b) parser  c) recovery manager  d) client
+3. Metadata is kept in the:
+   a) catalog  b) screen  c) cable  d) buffer only
+4. Frequently used pages are kept in memory by the:
+   a) buffer manager  b) optimizer  c) authorization manager  d) parser
+5. MySQL's default storage engine is:
+   a) InnoDB  b) MyISAM  c) MEMORY  d) CSV
+6. Which helps recover committed changes after a crash?
+   a) logs  b) views  c) roles  d) comments
+7. A misspelled keyword gives MySQL error:
+   a) 1064  b) 1062  c) 1142  d) 1452
+
+## Review questions
+
+**Short**
+
+1. List any four functions of a DBMS.
+2. What does the optimizer do?
+3. What is write-ahead logging?
+
+**Long**
+
+1. Explain the functions of a DBMS.
+2. Draw and explain the component modules of a DBMS.
+3. Trace what happens when an `UPDATE` is run and committed.
+
+## Summary
+
+- A DBMS stores, retrieves, checks, protects, shares and recovers data.
+- **Parser → optimizer → execution engine → storage engine**, with buffer, transaction and log managers.
+- Logs are written before data pages.
+
+## Checklist
+
+<Checklist
+  id="dbms/dbms-functions-and-component-modules"
+  items={[
+    'I can list the main functions of a DBMS',
+    'I can draw the component modules and explain each',
+    'I can trace a query from client to disk',
+    'I can tell a syntax error from an unknown column error',
+  ]}
+/>

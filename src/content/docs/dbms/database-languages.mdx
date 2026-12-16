@@ -1,0 +1,241 @@
+---
+title: "Database Languages: DDL, DML, DCL, TCL"
+description: The four families of SQL statements, what each does, and why TRUNCATE and DELETE are not the same.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+"I deleted the rows by mistake. Can I get them back?" The answer depends on **which kind of statement** you used. SQL statements come in families, and they behave differently.
+
+## The four families
+
+| Family | Stands for | What it works on | Main statements |
+|---|---|---|---|
+| **DDL** | Data **Definition** Language | Structure | `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, `RENAME` |
+| **DML** | Data **Manipulation** Language | Rows | `INSERT`, `UPDATE`, `DELETE`, `SELECT` |
+| **DCL** | Data **Control** Language | Permissions | `GRANT`, `REVOKE` |
+| **TCL** | Transaction **Control** Language | Transactions | `START TRANSACTION`, `COMMIT`, `ROLLBACK`, `SAVEPOINT` |
+
+Some books put `SELECT` in a family of its own, **DQL** (Data Query Language). Both conventions are used, so follow your question paper.
+
+<Bn>
+
+SQL statement-এর চারটে পরিবার: **DDL** (গঠন বানানো ও বদলানো), **DML** (row নিয়ে কাজ), **DCL** (অনুমতি), **TCL** (transaction)। কিছু বই `SELECT`-কে আলাদা **DQL** বলে; দুই রকমই চলে, প্রশ্নপত্র দেখে লেখো।
+
+</Bn>
+
+<Explain>
+
+"DDL defines the structure, DML works on the rows, DCL controls who may do what, and TCL decides whether a group of changes is kept or thrown away."
+
+</Explain>
+
+**Analogy.** Building a house: DDL builds the rooms, DML moves the furniture, DCL hands out keys, and TCL is the "confirm or cancel" button before the movers leave.
+
+<Bn>
+
+বাড়ির উপমা: DDL ঘর বানায়, DML আসবাব সরায়, DCL চাবি বিলি করে, TCL হলো "নিশ্চিত করো, না বাতিল" বোতাম।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    SQL --> DDL[DDL: structure]
+    SQL --> DML[DML: rows]
+    SQL --> DCL[DCL: permissions]
+    SQL --> TCL[TCL: transactions]
+```
+
+## DDL and DML
+
+```sql
+CREATE DATABASE college_lang;
+USE college_lang;
+
+CREATE TABLE students (roll INT PRIMARY KEY, name VARCHAR(50), marks INT);
+
+INSERT INTO students VALUES (1,'Meera',82), (2,'Arjun',67), (3,'Nila',91);
+UPDATE students SET marks = 70 WHERE roll = 2;
+DELETE FROM students WHERE roll = 3;
+SELECT * FROM students;
+```
+
+Output:
+
+```text
++------+-------+-------+
+| roll | name  | marks |
++------+-------+-------+
+|    1 | Meera |    82 |
+|    2 | Arjun |    70 |
++------+-------+-------+
+```
+
+<Bn>
+
+`CREATE` হলো DDL (table বানানো)। `INSERT`, `UPDATE`, `DELETE`, `SELECT` হলো DML (row যোগ, বদল, মোছা, পড়া)।
+
+</Bn>
+
+## TCL: keep or cancel
+
+<Level level="intermediate" />
+
+A **savepoint** is a bookmark inside a transaction. You can roll back to it without losing what came before.
+
+```sql
+START TRANSACTION;
+UPDATE students SET marks = 100 WHERE roll = 1;
+SAVEPOINT before_delete;
+DELETE FROM students;
+ROLLBACK TO SAVEPOINT before_delete;
+COMMIT;
+SELECT * FROM students;
+```
+
+Output:
+
+```text
++------+-------+-------+
+| roll | name  | marks |
++------+-------+-------+
+|    1 | Meera |   100 |
+|    2 | Arjun |    70 |
++------+-------+-------+
+```
+
+The `DELETE` was undone, but the update before the savepoint was kept and committed. Note that MySQL normally runs with **autocommit** on: outside `START TRANSACTION`, each statement is committed immediately and cannot be rolled back.
+
+<Bn>
+
+**Savepoint** হলো transaction-এর ভেতরে একটা bookmark, যেখানে ফিরে যাওয়া যায়। উদাহরণে `DELETE` বাতিল হলো, কিন্তু তার আগের update থেকে গেল ও commit হলো। মনে রেখো: MySQL-এ সাধারণত **autocommit** চালু, তাই `START TRANSACTION` ছাড়া প্রতিটা statement সঙ্গে সঙ্গে commit হয়, আর ফেরানো যায় না।
+
+</Bn>
+
+## The trap: DDL commits by itself
+
+<Level level="advanced" />
+
+In MySQL, most DDL statements perform an **implicit commit**: they end the current transaction and save it, before doing their own work.
+
+```sql
+START TRANSACTION;
+INSERT INTO students VALUES (4, 'Ravi', 55);
+CREATE TABLE notes (id INT);
+ROLLBACK;
+SELECT * FROM students;
+```
+
+Output:
+
+```text
++------+-------+-------+
+| roll | name  | marks |
++------+-------+-------+
+|    1 | Meera |   100 |
+|    2 | Arjun |    70 |
+|    4 | Ravi  |    55 |
++------+-------+-------+
+```
+
+Ravi is still there. `CREATE TABLE` committed the insert, so the later `ROLLBACK` had nothing to undo.
+
+### DELETE, TRUNCATE and DROP
+
+| Statement | Family | Removes | `WHERE` allowed | Can be rolled back in MySQL |
+|---|---|---|---|---|
+| `DELETE` | DML | Chosen rows | Yes | Yes, inside a transaction |
+| `TRUNCATE TABLE` | DDL | All rows, keeps the table | No | No |
+| `DROP TABLE` | DDL | The table and its rows | No | No |
+
+<Bn>
+
+MySQL-এ বেশিরভাগ DDL statement **implicit commit** করে: নিজের কাজের আগে চলতে থাকা transaction শেষ করে save করে দেয়। তাই উদাহরণে `ROLLBACK`-এর পরও Ravi থেকে গেল। **`DELETE`** বেছে row মোছে, ফেরানো যায়; **`TRUNCATE`** সব row মোছে, table রাখে, ফেরানো যায় না; **`DROP`** table-টাই মোছে, ফেরানো যায় না।
+
+</Bn>
+
+**DCL** (`GRANT`, `REVOKE`) is covered with examples in [Database Users and Their Roles](/class-book/dbms/database-users-and-roles/).
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the blocks in order.
+
+   **Expected output:** as printed above.
+
+2. Run `START TRANSACTION; DELETE FROM students; ROLLBACK; SELECT COUNT(*) FROM students;`
+
+   **Expected result:** `3`. `DELETE` can be undone.
+
+3. Run `START TRANSACTION; TRUNCATE TABLE students; ROLLBACK; SELECT COUNT(*) FROM students;`
+
+   **Expected result:** `0`. `TRUNCATE` cannot be undone. Only try this on practice data.
+
+4. Clean up: `DROP DATABASE college_lang;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "`TRUNCATE` is DML because it removes rows" | It is DDL |
+| Expecting `ROLLBACK` to undo a statement run with autocommit | Start a transaction first |
+| Running DDL in the middle of a transaction | It commits what came before |
+| "`DELETE` without `WHERE` removes the table" | It removes all rows; the table remains |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `ALTER TABLE` belongs to:
+   a) DDL  b) DML  c) DCL  d) TCL
+2. `UPDATE` belongs to:
+   a) DDL  b) DML  c) DCL  d) TCL
+3. `GRANT` belongs to:
+   a) DDL  b) DML  c) DCL  d) TCL
+4. `COMMIT` belongs to:
+   a) DDL  b) DML  c) DCL  d) TCL
+5. Which removes a table completely?
+   a) `DELETE`  b) `TRUNCATE`  c) `DROP`  d) `REVOKE`
+6. A bookmark inside a transaction is a:
+   a) savepoint  b) view  c) role  d) schema
+7. In MySQL, `CREATE TABLE` inside a transaction:
+   a) is ignored  b) commits the earlier changes  c) rolls everything back  d) locks the server forever
+8. Which can take a `WHERE` clause?
+   a) `TRUNCATE`  b) `DROP`  c) `DELETE`  d) `CREATE`
+
+## Review questions
+
+**Short**
+
+1. Expand DDL, DML, DCL and TCL.
+2. Give two statements of each family.
+3. What is autocommit?
+
+**Long**
+
+1. Explain the four categories of SQL statements with examples.
+2. Distinguish between `DELETE`, `TRUNCATE` and `DROP`.
+3. Explain `COMMIT`, `ROLLBACK` and `SAVEPOINT`.
+
+## Summary
+
+- **DDL** structure, **DML** rows, **DCL** permissions, **TCL** transactions.
+- DDL in MySQL **commits implicitly**.
+- `DELETE` can be rolled back inside a transaction; `TRUNCATE` and `DROP` cannot.
+
+## Checklist
+
+<Checklist
+  id="dbms/database-languages"
+  items={[
+    'I can classify SQL statements into the four families',
+    'I have used COMMIT, ROLLBACK and SAVEPOINT',
+    'I can explain DELETE, TRUNCATE and DROP',
+    'I know that DDL commits implicitly in MySQL',
+  ]}
+/>

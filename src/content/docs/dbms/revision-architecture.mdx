@@ -1,0 +1,129 @@
+---
+title: "Revision and Practice Questions: Architecture"
+description: A recap of data models, schemas, the three-schema architecture, data independence, languages, interfaces and modules, with practice questions and a task.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Use this page after finishing the architecture chapters. Answer from memory first, then reopen the chapter you found hard.
+
+## The whole unit on one page
+
+| Chapter | The one idea to remember |
+|---|---|
+| [Data Models](/class-book/dbms/data-models/) | Tree, graph, tables |
+| [Schemas and Instances](/class-book/dbms/schemas-and-instances/) | Design against data at a moment |
+| [Three-Schema Architecture](/class-book/dbms/three-schema-architecture/) | External, conceptual, internal, joined by mappings |
+| [Data Independence](/class-book/dbms/data-independence/) | Change one level without rewriting the one above |
+| [Database Languages](/class-book/dbms/database-languages/) | DDL, DML, DCL, TCL |
+| [Interfaces](/class-book/dbms/database-interfaces/) | How people and programs reach the DBMS |
+| [Functions and Modules](/class-book/dbms/dbms-functions-and-component-modules/) | Parser, optimizer, engine and managers |
+
+```mermaid
+flowchart LR
+    A[Model the data] --> B[Define the schema] --> C[Separate the levels] --> D[Talk to it in SQL] --> E[The modules do the work]
+```
+
+<Bn>
+
+এক লাইনে: data-র **model** বেছে **schema** বানাও → স্তরগুলো আলাদা রাখো (**three-schema**, **independence**) → **SQL**-এ নানা **interface** দিয়ে কথা বলো → ভেতরে **module**-গুলো কাজ করে।
+
+</Bn>
+
+<Explain>
+
+"We choose a data model, define a schema, keep external, conceptual and internal levels separate so they can change independently, talk to the database in SQL through different interfaces, and the DBMS modules parse, optimise and execute safely."
+
+</Explain>
+
+## Pairs that students mix up
+
+| This | Is not this |
+|---|---|
+| **Schema**: design | **Instance**: data now |
+| **Logical independence**: tables change | **Physical independence**: storage changes |
+| **Three-schema**: levels of description | **Three-tier**: parts of an application |
+| **DDL**: structure | **DML**: rows |
+| `DELETE`: rows, can be rolled back | `TRUNCATE`: all rows, cannot |
+| **Parser**: is it valid? | **Optimizer**: how best to run it? |
+
+<Bn>
+
+গুলিয়ে যাওয়া জোড়া: schema বনাম instance, logical বনাম physical independence, three-schema বনাম three-tier, DDL বনাম DML, `DELETE` বনাম `TRUNCATE`, parser বনাম optimizer।
+
+</Bn>
+
+## Practice questions
+
+<Level level="intermediate" />
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A tree-shaped data model is:
+   a) relational  b) hierarchical  c) network  d) document
+2. The data in a database at one moment is the:
+   a) schema  b) instance  c) intension  d) mapping
+3. The view level corresponds to the:
+   a) external schema  b) conceptual schema  c) internal schema  d) storage file
+4. Adding an index without changing queries shows:
+   a) logical independence  b) physical independence  c) integration  d) redundancy
+5. `REVOKE` belongs to:
+   a) DDL  b) DML  c) DCL  d) TCL
+6. Which cannot be rolled back in MySQL?
+   a) `DELETE` in a transaction  b) `UPDATE` in a transaction  c) `TRUNCATE`  d) `INSERT` in a transaction
+7. Safe way to put user input into SQL:
+   a) string joining  b) placeholders  c) comments  d) views
+8. The module that picks an index is the:
+   a) optimizer  b) parser  c) log manager  d) client
+9. CODASYL is linked with the:
+   a) network model  b) relational model  c) ER model  d) object model
+10. A mapping connects:
+    a) two levels of schema  b) two keyboards  c) two users  d) two servers only
+
+## Long questions
+
+1. Compare the three classical data models.
+2. Explain the three-schema architecture and its mappings.
+3. Explain logical and physical data independence.
+4. Describe the database languages with examples.
+5. Explain the component modules of a DBMS with a diagram.
+
+## Hands-on task
+
+In a database `shop_db`:
+
+1. Create `products` (id, name, price) with a primary key and a `CHECK` that price is above zero.
+2. Insert three products.
+3. Create a view `price_list` showing name and price.
+4. Add an index on `name`, then run `EXPLAIN` for a search by name.
+5. In a transaction, delete all products, then roll back.
+6. Say which statements were DDL, DML and TCL.
+
+**Expected result:** the view shows three rows, the plan uses the index, and after the rollback all three products are still there.
+
+<Bn>
+
+`shop_db` বানাও: `products` table (`CHECK` সহ), তিনটে row, একটা view, `name`-এর ওপর index আর `EXPLAIN`, transaction-এ সব মুছে `ROLLBACK`। শেষে বলো কোনটা DDL, DML, TCL।
+
+</Bn>
+
+## Summary
+
+- You can now explain **how a database is modelled, described, layered, used and run**.
+- Next comes the Entity-Relationship model: designing the database itself.
+
+## Checklist
+
+<Checklist
+  id="dbms/revision-architecture"
+  items={[
+    'I can explain each chapter idea aloud in under 30 seconds',
+    'I can separate the commonly confused pairs',
+    'I answered the practice questions without looking back',
+    'I completed the shop task',
+  ]}
+/>

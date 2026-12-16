@@ -1,0 +1,227 @@
+---
+title: "Database Interfaces"
+description: The many ways people and programs talk to a DBMS, from menus to command lines to program code, and how to do it safely.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+The same database can be used by typing SQL, clicking a form, or by a program that no person watches. The **interface** is the door through which a request reaches the DBMS.
+
+## Kinds of interfaces
+
+| Interface | How it works | Suits |
+|---|---|---|
+| **Menu based** | Choose from lists | Occasional users |
+| **Form based** | Fill in fields and submit | Data entry, naive users |
+| **Graphical (GUI)** | Click tables and diagrams, as in MySQL Workbench | Designers, developers |
+| **Command line** | Type statements, as in the `mysql` client | DBAs, developers |
+| **Natural language** | Ask in ordinary language; the system translates it | Casual users; results need checking |
+| **Speech** | Speak the question | Phone and voice assistants |
+| **Program (API)** | Code sends requests through a library or driver | Applications |
+| **DBA interface** | Privileged commands for accounts, backup, tuning | Administrators |
+
+<Bn>
+
+**Interface** হলো যে দরজা দিয়ে অনুরোধ DBMS-এ পৌঁছায়: **menu**, **form**, **GUI** (Workbench), **command line** (`mysql` client), **natural language**, **speech**, **program/API** (code থেকে driver দিয়ে), আর **DBA interface** (বিশেষ অনুমতিওয়ালা command)। কোনটা কার জন্য তা table-এ আছে।
+
+</Bn>
+
+<Explain>
+
+"A database interface is how a user or program communicates with the DBMS: forms and menus for ordinary users, a command line or GUI for developers and administrators, and APIs for programs."
+
+</Explain>
+
+**Analogy.** A bank: an ATM screen (menu), a paper slip (form), the branch manager's console (DBA), and a payment app talking to the bank's system (API).
+
+<Bn>
+
+ব্যাংক ভাবো: ATM-এর screen (menu), জমার slip (form), manager-এর console (DBA), আর payment app থেকে সরাসরি system-এ যোগাযোগ (API)।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    U1[Form or menu] --> A[Application]
+    A -->|driver or API| D[DBMS]
+    U2[Command line] --> D
+    U3[GUI tool] --> D
+```
+
+## The command line, three ways
+
+<Level level="intermediate" />
+
+```bash
+mysql -u student -p practice
+mysql -u student -p practice -e "SHOW TABLES;"
+mysql -u student -p practice < report.sql
+```
+
+| Part | Meaning |
+|---|---|
+| `-u student` | Sign in as the user `student` |
+| `-p` | Ask for the password |
+| `practice` | The database to use |
+| `-e "..."` | **e**xecute this statement and leave. Good for a quick check |
+| `< report.sql` | The shell feeds the file into `mysql`. Good for scripts |
+
+The first line opens an interactive session, the second runs one statement, the third runs a whole file.
+
+<Bn>
+
+Command line তিনভাবে: **interactive** session, `-e` দিয়ে **একটা statement** চালিয়ে বেরিয়ে আসা (**e** = execute), আর `<` দিয়ে পুরো **file** চালানো। `<` shell-এর চিহ্ন, file-এর লেখা `mysql`-এ ঢুকিয়ে দেয়।
+
+</Bn>
+
+## A program interface
+
+Node.js has a small embedded DBMS, **SQLite**, built in (as `node:sqlite`), so this runs without any server.
+
+```js
+const { DatabaseSync } = require("node:sqlite");
+
+const db = new DatabaseSync(":memory:");
+db.exec("CREATE TABLE students (roll INTEGER PRIMARY KEY, name TEXT)");
+
+const add = db.prepare("INSERT INTO students VALUES (?, ?)");
+add.run(1, "Meera");
+add.run(2, "Arjun");
+
+const find = db.prepare("SELECT name FROM students WHERE roll = ?");
+console.log(find.get(2).name);
+```
+
+Output:
+
+```text
+Arjun
+```
+
+`:memory:` keeps the database in memory, so it disappears when the program ends. `prepare` builds a statement once; each `?` is a **placeholder** that is filled in safely by `run` or `get`. This needs a recent version of Node.js, and some versions print an "experimental" warning.
+
+<Bn>
+
+Node.js-এর ভেতরেই **SQLite** নামের ছোট DBMS আছে, আলাদা server লাগে না। `:memory:` মানে database শুধু memory-তে, program শেষ হলে মুছে যায়। `prepare` statement একবার তৈরি করে, আর `?` হলো **placeholder**, যেখানে মান নিরাপদে বসে।
+
+</Bn>
+
+## Why placeholders matter: SQL injection
+
+<Level level="advanced" />
+
+If a program builds SQL by **gluing user input into the text**, the input can change the meaning of the statement. This is **SQL injection**.
+
+```js
+const { DatabaseSync } = require("node:sqlite");
+
+const db = new DatabaseSync(":memory:");
+db.exec("CREATE TABLE students (roll INTEGER, name TEXT)");
+db.exec("INSERT INTO students VALUES (1, 'Meera'), (2, 'Arjun')");
+
+const input = "1 OR 1=1";
+
+const unsafe = db.prepare("SELECT name FROM students WHERE roll = " + input);
+console.log("Glued:", unsafe.all().length, "rows");
+
+const safe = db.prepare("SELECT name FROM students WHERE roll = ?");
+console.log("Placeholder:", safe.all(input).length, "rows");
+```
+
+Output:
+
+```text
+Glued: 2 rows
+Placeholder: 0 rows
+```
+
+The glued version returned **every** student, because `OR 1=1` is always true. With a placeholder the whole input is treated as one **value**, which matches no roll number. Every language and driver has placeholders. Use them for all input.
+
+<Bn>
+
+User-এর input সরাসরি SQL-এর লেখায় জুড়ে দিলে input statement-এর মানে বদলে দিতে পারে, একে **SQL injection** বলে। উদাহরণে `1 OR 1=1` সব student ফেরত দিল, কারণ `1=1` সবসময় সত্য। Placeholder ব্যবহার করলে পুরো input একটা **মান** হিসেবে ধরা হয়, তাই কোনো row মেলে না। সব input-এর জন্য placeholder ব্যবহার করো।
+
+</Bn>
+
+## Lab
+
+**Setup:** Node.js. A working MySQL for task 3.
+
+1. Save the first program as `app.js` and run `node app.js`.
+
+   **Expected output:** `Arjun`.
+
+2. Run the injection program.
+
+   **Expected output:** `Glued: 2 rows` and `Placeholder: 0 rows`.
+
+3. Run `mysql -u student -p practice -e "SELECT 1 + 1;"`
+
+   **Expected result:** a one-cell table containing `2`.
+
+4. List the interface you would give: a shop cashier, a data analyst, a nightly backup job.
+
+   **Expected result:** form or menu; command line or GUI; program or script.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Building SQL with `+` and user input | Use placeholders |
+| Typing the password after `-p` on a shared screen | Type `-p` alone and wait for the prompt |
+| "GUI and DBMS are the same" | The GUI is only a client |
+| Trusting a natural language answer without checking | Check the generated query and result |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. MySQL Workbench is mainly a:
+   a) GUI  b) DBMS server  c) network cable  d) language
+2. The option `-e` in `mysql` means:
+   a) execute a statement  b) erase  c) export  d) exit on error only
+3. A program talks to a DBMS through:
+   a) a driver or API  b) a monitor  c) a printer  d) a font
+4. The `?` in a prepared statement is a:
+   a) comment  b) placeholder  c) wildcard for tables  d) error
+5. SQL injection happens when:
+   a) input is glued into the SQL text  b) an index is added  c) a backup runs  d) a view is created
+6. A form-based interface suits:
+   a) data entry by ordinary users  b) kernel programming  c) wiring  d) none
+7. Which keeps a SQLite database only in memory?
+   a) `:memory:`  b) `--temp`  c) `RAM()`  d) `*`
+
+## Review questions
+
+**Short**
+
+1. What is a database interface?
+2. Name four kinds of interfaces.
+3. What is SQL injection?
+
+**Long**
+
+1. Describe the different types of database interfaces and their users.
+2. Explain SQL injection with an example and how to prevent it.
+
+## Summary
+
+- Interfaces: menu, form, GUI, command line, natural language, speech, program, DBA.
+- Programs use a **driver or API** with **placeholders**.
+- Gluing input into SQL invites **SQL injection**.
+
+## Checklist
+
+<Checklist
+  id="dbms/database-interfaces"
+  items={[
+    'I can name the kinds of interfaces and who uses them',
+    'I can run a statement from the command line with -e',
+    'I have run SQL from a program',
+    'I can explain SQL injection and prevent it',
+  ]}
+/>

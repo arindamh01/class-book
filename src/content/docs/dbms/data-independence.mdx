@@ -1,0 +1,222 @@
+---
+title: "Data Independence: Logical and Physical"
+description: Changing one level of a database without rewriting the levels above it, shown by splitting a table and adding an index.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+The office wants to split the student table into two. Twenty screens use that table. Must all twenty be rewritten? With **data independence**, maybe none.
+
+## What is data independence?
+
+**Data independence** is the ability to change the schema at one level of a database **without having to change the schema at the next higher level**. It comes in two kinds.
+
+| Kind | What changes | What stays the same | How hard |
+|---|---|---|---|
+| **Physical** | Internal schema: indexes, file layout, storage | Conceptual schema and programs | Easier |
+| **Logical** | Conceptual schema: tables and columns | External views and programs | Harder |
+
+<Bn>
+
+**Data independence** মানে database-এর এক স্তরের schema বদলালেও **ওপরের স্তরের schema বদলাতে না হওয়া**। **Physical:** index, file-এর বিন্যাস বদলায়, table আর program একই থাকে (সহজ)। **Logical:** table বা column বদলায়, view আর program একই থাকে (কঠিন)।
+
+</Bn>
+
+<Explain>
+
+"Physical data independence means I can change how data is stored, like adding an index, without touching queries. Logical data independence means I can change the tables themselves and keep old programs working, usually by putting a view in between. The logical kind is harder."
+
+</Explain>
+
+**Analogy.** Physical: a library moves books to new shelves, and you still ask for them by title. Logical: the library splits one register into two, but the librarian still hands you the same report.
+
+<Bn>
+
+Physical: library বই অন্য তাকে সরাল, তুমি তবু নাম ধরেই চাও। Logical: একটা খাতা ভেঙে দুটো হলো, কিন্তু librarian তোমাকে আগের মতোই report দেয়।
+
+</Bn>
+
+## Physical independence
+
+<Level level="intermediate" />
+
+`EXPLAIN` shows **how** MySQL plans to run a query. We ask the same question before and after adding an index.
+
+```sql
+CREATE DATABASE college_di;
+USE college_di;
+
+CREATE TABLE students (roll INT PRIMARY KEY, name VARCHAR(50), city VARCHAR(30));
+INSERT INTO students VALUES (1,'Meera','Kolkata'), (2,'Arjun','Howrah'), (3,'Nila','Siliguri');
+
+EXPLAIN FORMAT=TREE SELECT name FROM students WHERE city = 'Howrah';
+
+CREATE INDEX idx_city ON students(city);
+
+EXPLAIN FORMAT=TREE SELECT name FROM students WHERE city = 'Howrah';
+```
+
+Output:
+
+```text
++--------------------------------------------------------------------------------------------------------------+
+| EXPLAIN                                                                                                      |
++--------------------------------------------------------------------------------------------------------------+
+| -> Filter: (students.city = 'Howrah')  (cost=0.55 rows=1)
+    -> Table scan on students  (cost=0.55 rows=3)
+ |
++--------------------------------------------------------------------------------------------------------------+
++---------------------------------------------------------------------------------+
+| EXPLAIN                                                                         |
++---------------------------------------------------------------------------------+
+| -> Index lookup on students using idx_city (city='Howrah')  (cost=0.35 rows=1)
+ |
++---------------------------------------------------------------------------------+
+```
+
+The query did not change at all. Before the index, MySQL plans a **table scan** (read every row). After it, an **index lookup**. `FORMAT=TREE` prints the plan as an indented tree. The cost numbers are MySQL's estimates and can differ on your machine.
+
+<Bn>
+
+`EXPLAIN` দেখায় MySQL query **কীভাবে** চালাবে। Query একই, কিন্তু index-এর আগে **table scan** (সব row পড়া), পরে **index lookup**। অর্থাৎ নিচের স্তর বদলাল, ওপরেরটা নয়। `cost` সংখ্যাগুলো অনুমান, তোমার machine-এ আলাদা হতে পারে।
+
+</Bn>
+
+## Logical independence
+
+A program uses `SELECT roll, name, city FROM students`. Now the design changes: city moves to a separate table. We keep the old name `students` alive as a **view**.
+
+```sql
+CREATE TABLE student_city (roll INT PRIMARY KEY, city VARCHAR(30));
+INSERT INTO student_city SELECT roll, city FROM students;
+
+ALTER TABLE students DROP COLUMN city;
+RENAME TABLE students TO student_core;
+
+CREATE VIEW students AS
+    SELECT c.roll, c.name, a.city
+    FROM student_core AS c
+    JOIN student_city AS a ON a.roll = c.roll;
+
+SELECT roll, name, city FROM students ORDER BY roll;
+```
+
+Output:
+
+```text
++------+-------+----------+
+| roll | name  | city     |
++------+-------+----------+
+|    1 | Meera | Kolkata  |
+|    2 | Arjun | Howrah   |
+|    3 | Nila  | Siliguri |
++------+-------+----------+
+```
+
+The old query returns the same answer, although the tables underneath are completely different. `INSERT INTO ... SELECT` copies rows produced by a query, `DROP COLUMN` removes a column, and `RENAME TABLE` gives a table a new name.
+
+<Bn>
+
+Design বদলে city আলাদা table-এ গেল। পুরোনো নাম `students` রাখলাম একটা **view** হিসেবে, তাই পুরোনো query আগের উত্তরই দেয়, যদিও নিচের table পুরো আলাদা। `INSERT INTO ... SELECT` query-র ফল copy করে, `DROP COLUMN` column মোছে, `RENAME TABLE` নাম বদলায়।
+
+</Bn>
+
+## Where it stops
+
+<Level level="advanced" />
+
+Views do not give complete logical independence. A view built from a join may not accept every `INSERT` or `UPDATE` the old table did:
+
+```sql
+INSERT INTO students (roll, name, city) VALUES (4, 'Ravi', 'Durgapur');
+```
+
+Output:
+
+```text
+ERROR 1393 (HY000): Can not modify more than one base table through a join view 'college_di.students'
+```
+
+Reading worked, but this write failed: the view covers two tables and MySQL cannot insert into both at once. The application would need a change, or a stored procedure to handle the two inserts. Also, **removing** information that a view needs cannot be hidden by any view.
+
+<Bn>
+
+View দিয়ে পুরো logical independence পাওয়া যায় না। Join থেকে বানানো view-এ পড়া চলল, কিন্তু একসঙ্গে দুই table-এ insert করতে পারল না। তখন application বদলাতে হয় বা stored procedure লাগে। আর view-এর যে তথ্য দরকার তা মুছে ফেললে কোনো view তা ঢাকতে পারে না। এই কারণেই logical independence বেশি কঠিন।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run all the blocks in order.
+
+   **Expected output:** a table scan, then an index lookup; three rows from the view; then error `1393` on the insert.
+
+2. Run `SHOW FULL TABLES;`
+
+   **Expected result:** `student_city` and `student_core` are `BASE TABLE`, and `students` is a `VIEW`.
+
+3. State whether each is physical or logical: moving the data to a faster disk; merging two tables; adding an index.
+
+   **Expected result:** physical; logical; physical.
+
+4. Clean up: `DROP DATABASE college_di;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Swapping the two kinds | Physical is about storage; logical is about tables |
+| "Views make every change invisible" | Writes may still fail |
+| "Adding an index changes the schema the programmer sees" | Queries stay the same |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Adding an index without changing queries is an example of:
+   a) logical independence  b) physical independence  c) redundancy  d) integration
+2. Changing tables while keeping old views working is:
+   a) logical independence  b) physical independence  c) recovery  d) indexing
+3. Which is harder to achieve?
+   a) physical  b) logical  c) both equally  d) neither is possible
+4. Which statement shows the query plan?
+   a) `EXPLAIN`  b) `GRANT`  c) `COMMIT`  d) `RENAME`
+5. Reading every row of a table is called:
+   a) index lookup  b) table scan  c) mapping  d) rollback
+6. A common tool for logical independence is:
+   a) a view  b) a password  c) a larger disk  d) a comment
+
+## Review questions
+
+**Short**
+
+1. Define data independence.
+2. Give one example of each kind.
+
+**Long**
+
+1. Explain logical and physical data independence with examples.
+2. Why is logical data independence harder than physical?
+
+## Summary
+
+- **Physical independence:** change storage, keep tables and queries.
+- **Logical independence:** change tables, keep views and programs, with limits.
+
+## Checklist
+
+<Checklist
+  id="dbms/data-independence"
+  items={[
+    'I can define both kinds of data independence',
+    'I have seen a query plan change after adding an index',
+    'I have kept an old query working with a view',
+    'I can explain why logical independence is harder',
+  ]}
+/>

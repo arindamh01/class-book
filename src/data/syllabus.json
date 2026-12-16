@@ -311,28 +311,36 @@
         "title": "Database Systems Concepts and Architecture",
         "topics": [
           {
-            "title": "Data Models: Hierarchical, Network, Relational"
+            "title": "Data Models: Hierarchical, Network, Relational",
+            "slug": "dbms/data-models"
           },
           {
-            "title": "Schemas and Instances"
+            "title": "Schemas and Instances",
+            "slug": "dbms/schemas-and-instances"
           },
           {
-            "title": "Three-Schema DBMS Architecture"
+            "title": "Three-Schema DBMS Architecture",
+            "slug": "dbms/three-schema-architecture"
           },
           {
-            "title": "Data Independence: Logical and Physical"
+            "title": "Data Independence: Logical and Physical",
+            "slug": "dbms/data-independence"
           },
           {
-            "title": "Database Languages: DDL, DML, DCL, TCL"
+            "title": "Database Languages: DDL, DML, DCL, TCL",
+            "slug": "dbms/database-languages"
           },
           {
-            "title": "Database Interfaces"
+            "title": "Database Interfaces",
+            "slug": "dbms/database-interfaces"
           },
           {
-            "title": "DBMS Functions and Component Modules"
+            "title": "DBMS Functions and Component Modules",
+            "slug": "dbms/dbms-functions-and-component-modules"
           },
           {
-            "title": "Revision and Practice Questions: Architecture"
+            "title": "Revision and Practice Questions: Architecture",
+            "slug": "dbms/revision-architecture"
           }
         ]
       },

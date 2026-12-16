@@ -5,6 +5,14 @@ description: What has been added to the book.
 
 ## 16 December 2026
 
+- New chapter: [Data Models: Hierarchical, Network, Relational](/class-book/dbms/data-models/)
+- New chapter: [Schemas and Instances](/class-book/dbms/schemas-and-instances/)
+- New chapter: [Three-Schema DBMS Architecture](/class-book/dbms/three-schema-architecture/)
+- New chapter: [Data Independence: Logical and Physical](/class-book/dbms/data-independence/)
+- New chapter: [Database Languages: DDL, DML, DCL, TCL](/class-book/dbms/database-languages/)
+- New chapter: [Database Interfaces](/class-book/dbms/database-interfaces/)
+- New chapter: [DBMS Functions and Component Modules](/class-book/dbms/dbms-functions-and-component-modules/)
+- New chapter: [Revision and Practice Questions: Architecture](/class-book/dbms/revision-architecture/)
 - New chapter: [Database Users and Their Roles](/class-book/dbms/database-users-and-roles/)
 - New chapter: [Advantages and Disadvantages of DBMS](/class-book/dbms/advantages-and-disadvantages-of-dbms/)
 - New chapter: [Implications of the Database Approach](/class-book/dbms/implications-of-the-database-approach/)

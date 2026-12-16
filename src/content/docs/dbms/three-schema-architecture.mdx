@@ -1,0 +1,209 @@
+---
+title: "Three-Schema DBMS Architecture"
+description: The external, conceptual and internal schemas, the mappings between them, and how a request travels through them.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+When a student checks their result, the screen shows four lines. Behind it are many tables, and behind those are files on a disk. The **three-schema architecture** is the standard way to describe how these three worlds are kept apart, and how they are connected.
+
+## The three schemas
+
+The architecture was proposed by the **ANSI/SPARC** study group in the 1970s. Its aim is to separate user applications from the physical database.
+
+| Schema | Also called | Describes | How many |
+|---|---|---|---|
+| **External** | View level | The part of the database one group of users sees | Many |
+| **Conceptual** | Logical level | The whole database: entities, relationships, rules | One |
+| **Internal** | Physical level | How data is stored: files, records, indexes | One |
+
+```mermaid
+flowchart TB
+    U1[Teacher app] --> E1[External schema 1]
+    U2[Accounts app] --> E2[External schema 2]
+    E1 -->|external to conceptual mapping| C[Conceptual schema]
+    E2 --> C
+    C -->|conceptual to internal mapping| I[Internal schema]
+    I --> DB[(Stored database)]
+```
+
+<Bn>
+
+**Three-schema architecture** (ANSI/SPARC)-এর উদ্দেশ্য application-কে physical database থেকে আলাদা রাখা। **External schema** (view স্তর, অনেকগুলো): একদল user কী দেখে। **Conceptual schema** (logical স্তর, একটা): পুরো database-এর entity, সম্পর্ক, নিয়ম। **Internal schema** (physical স্তর, একটা): file, record, index-এ কীভাবে রাখা।
+
+</Bn>
+
+The three **levels of abstraction** in [an earlier chapter](/class-book/dbms/data-abstraction-and-integration/) are the same idea. The new part here is the **mappings**.
+
+## Mappings
+
+A **mapping** is the translation between two levels.
+
+- **External to conceptual:** a request on a view is rewritten as a request on the real tables.
+- **Conceptual to internal:** a request on tables is turned into reading particular files and indexes.
+
+A request travels **down** through the mappings, and the result is reshaped on the way **up**. Note that all three schemas are only **descriptions**. The data itself exists only at the stored (physical) level.
+
+<Bn>
+
+**Mapping** হলো দুই স্তরের মধ্যে অনুবাদ। **External → conceptual:** view-এর ওপর অনুরোধকে আসল table-এর অনুরোধে বদলানো। **Conceptual → internal:** table-এর অনুরোধকে নির্দিষ্ট file ও index পড়ায় বদলানো। অনুরোধ নামে নিচে, ফল গুছিয়ে ওঠে ওপরে। তিনটে schema-ই শুধু **বর্ণনা**, আসল data থাকে কেবল stored স্তরে।
+
+</Bn>
+
+<Explain>
+
+"The external schema is what each user group sees, the conceptual schema is the whole logical design, and the internal schema is how it is stored. Mappings translate requests between them, so one level can change without disturbing the others."
+
+</Explain>
+
+**Analogy.** A restaurant: the menu a customer reads (external), the full list of dishes and recipes (conceptual), and where each ingredient sits in the store room (internal). The waiter and the cook are the mappings.
+
+<Bn>
+
+রেস্তোরাঁ: খদ্দেরের menu (external), সব পদ ও রেসিপির পূর্ণ তালিকা (conceptual), আর ভাঁড়ারে কোন উপকরণ কোথায় (internal)। Waiter আর রাঁধুনি হলো mapping।
+
+</Bn>
+
+## The three levels in MySQL
+
+<Level level="intermediate" />
+
+```sql
+CREATE DATABASE college_arch;
+USE college_arch;
+
+CREATE TABLE students (roll INT PRIMARY KEY, name VARCHAR(50), marks INT);
+INSERT INTO students VALUES (1, 'Meera', 82), (2, 'Arjun', 35);
+
+CREATE VIEW result_board AS
+    SELECT name, IF(marks >= 40, 'Pass', 'Fail') AS result FROM students;
+
+SELECT * FROM result_board;
+```
+
+Output:
+
+```text
++-------+--------+
+| name  | result |
++-------+--------+
+| Meera | Pass   |
+| Arjun | Fail   |
++-------+--------+
+```
+
+- The **conceptual** schema is the `students` table.
+- The **external** schema is the `result_board` view. `IF(condition, a, b)` returns `a` when the condition is true and `b` otherwise.
+- The **mapping** between them is the view's query.
+
+```sql
+SHOW TABLE STATUS WHERE Name = 'students'\G
+```
+
+The output describes the storage side: among other fields, `Engine: InnoDB`, row count estimates and sizes in bytes. Those are details of the **internal** level, and they differ between machines, so no sample output is printed here.
+
+<Bn>
+
+`students` table হলো **conceptual**, `result_board` view হলো **external**, আর view-এর query-টাই দুইয়ের **mapping**। `IF(শর্ত, a, b)` শর্ত সত্য হলে `a`, নাহলে `b` দেয়। `SHOW TABLE STATUS` storage-এর দিক দেখায় (`Engine: InnoDB`, আকার), যেগুলো **internal** স্তরের এবং machine ভেদে আলাদা।
+
+</Bn>
+
+## Client, server and tiers
+
+<Level level="advanced" />
+
+Do not confuse the three **schemas** with the **tiers** of an application.
+
+| Architecture | Parts | Example |
+|---|---|---|
+| **Centralised** | Everything on one machine | SQLite inside a mobile app |
+| **Two-tier** | Client talks directly to the database server | A desktop accounts program connected to MySQL |
+| **Three-tier** | Client, application server, database server | Browser, web backend, MySQL |
+
+Three-tier is common on the web because the browser never gets direct database access: the application server checks each request first.
+
+<Bn>
+
+তিনটে **schema** আর application-এর **tier** এক জিনিস নয়। **Centralised:** সব এক machine-এ। **Two-tier:** client সরাসরি database server-এ। **Three-tier:** client, application server, database server (browser → backend → MySQL)। Web-এ three-tier-ই চলে, কারণ browser সরাসরি database ছুঁতে পারে না, আগে application server যাচাই করে।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the first block.
+
+   **Expected output:** Meera `Pass`, Arjun `Fail`.
+
+2. Run `UPDATE students SET marks = 55 WHERE roll = 2;` and select from the view again.
+
+   **Expected result:** Arjun is now `Pass`. The view held no data of its own.
+
+3. Run the `SHOW TABLE STATUS` statement and find the `Engine` line.
+
+   **Expected result:** `InnoDB`.
+
+4. Clean up: `DROP DATABASE college_arch;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "There are three copies of the data" | Three **descriptions**, one stored copy |
+| "There is one external schema" | Usually many, one per user group |
+| Mixing up three-schema and three-tier | Schemas describe data; tiers are parts of a system |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. The three-schema architecture is associated with:
+   a) ANSI/SPARC  b) HTTP  c) CODASYL only  d) W3C
+2. Which schema describes physical storage?
+   a) external  b) conceptual  c) internal  d) view
+3. How many conceptual schemas does a database have in this architecture?
+   a) one  b) many  c) none  d) three
+4. A view belongs to which schema?
+   a) external  b) internal  c) storage  d) none
+5. The translation between levels is called:
+   a) a mapping  b) an instance  c) a key  d) a backup
+6. Browser, application server and database server form:
+   a) a two-tier system  b) a three-tier system  c) a hierarchical model  d) a three-schema system
+7. Which level holds the actual data on disk?
+   a) external  b) conceptual  c) stored (physical) level  d) the browser
+
+## Review questions
+
+**Short**
+
+1. Name the three schemas.
+2. What is a mapping?
+3. What is the difference between two-tier and three-tier?
+
+**Long**
+
+1. Explain the three-schema architecture with a neat diagram.
+2. Explain the role of the two mappings with an example.
+
+## Summary
+
+- **External** (many views), **conceptual** (one logical design), **internal** (one storage description).
+- **Mappings** translate between them.
+- Schemas are not tiers.
+
+## Checklist
+
+<Checklist
+  id="dbms/three-schema-architecture"
+  items={[
+    'I can draw the three-schema architecture from memory',
+    'I can explain both mappings',
+    'I can point to each level in a MySQL example',
+    'I do not confuse three-schema with three-tier',
+  ]}
+/>

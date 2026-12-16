@@ -1,0 +1,276 @@
+---
+title: "Data Models: Hierarchical, Network, Relational"
+description: What a data model is, the hierarchical, network and relational models, and how the same college data looks in each.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+How would you draw your family? As a tree? As a web of who knows whom? As a few lists with names that match? Each picture is a different **model** of the same facts. Databases have the same choice.
+
+## What is a data model?
+
+A **data model** is a set of ideas for describing data: its structure, the relationships between items, and the rules it must follow. It also defines the operations you can perform.
+
+Data models are often grouped into three levels of detail:
+
+| Kind | Who it is for | Example |
+|---|---|---|
+| **Conceptual** (high level) | People discussing requirements | Entity-Relationship (ER) model |
+| **Representational** (logical) | Designers and programmers | Relational, hierarchical, network |
+| **Physical** (low level) | DBMS internals | Files, records, indexes |
+
+<Bn>
+
+**Data model** হলো data বর্ণনা করার কিছু ধারণা: গঠন, সম্পর্ক, নিয়ম আর কী কী কাজ করা যায়। তিন স্তরে ভাবা হয়: **conceptual** (মানুষের আলোচনার জন্য, যেমন ER model), **representational** (design ও program-এর জন্য, যেমন relational), আর **physical** (DBMS-এর ভেতরের file, index)।
+
+</Bn>
+
+## Hierarchical model
+
+Data is arranged as a **tree**. Each record (child) has **exactly one parent**; a parent can have many children. IBM's **IMS**, from the 1960s, is the classic example.
+
+```mermaid
+flowchart TD
+    C[College] --> D1[CS department]
+    C --> D2[Math department]
+    D1 --> S1[Meera]
+    D1 --> S2[Arjun]
+    D2 --> S3[Nila]
+```
+
+- **Good:** very fast when you always travel from the top down.
+- **Weak:** a child cannot have two parents. A student taking courses from two departments must be **stored twice**.
+
+<Bn>
+
+**Hierarchical model**-এ data **গাছের** মতো: প্রতিটা child-এর **ঠিক একটা parent**, parent-এর অনেক child। IBM-এর **IMS** এর উদাহরণ। ওপর থেকে নিচে খোঁজা খুব দ্রুত, কিন্তু একজন student দুই department-এর course নিলে তাকে **দুবার রাখতে হয়**।
+
+</Bn>
+
+## Network model
+
+The **network model**, standardised by the **CODASYL** group around 1969 to 1971, lets a record have **more than one parent**. Records are connected by links into a graph. The links are called **sets**, each with an **owner** and **member** records.
+
+```mermaid
+flowchart TD
+    S1[Meera] --- C1[DBMS course]
+    S1 --- C2[Maths course]
+    S2[Arjun] --- C1
+```
+
+- **Good:** handles many-to-many relationships without copying.
+- **Weak:** programs must **follow the links step by step**, so a change in the structure often means changing the programs.
+
+<Bn>
+
+**Network model**-এ একটা record-এর **একাধিক parent** থাকতে পারে, record-গুলো link দিয়ে graph-এর মতো জোড়া। CODASYL দল এটা মানকরণ করে। Link-গুলোকে **set** বলে (একটা **owner**, অনেক **member**)। Many-to-many সহজ, কিন্তু program-কে ধাপে ধাপে link ধরে যেতে হয়, তাই গঠন বদলালে program বদলাতে হয়।
+
+</Bn>
+
+## Relational model
+
+In the **relational model**, proposed by **E. F. Codd in 1970**, data is kept in **tables**. Tables are related by **matching values**, not by physical links. You say **what** you want in SQL; the DBMS decides how to find it.
+
+<Explain>
+
+"A hierarchical model is a tree with one parent per child. A network model is a graph where a record can have many owners. The relational model uses tables linked by matching values, and we ask for what we want without describing the path."
+
+</Explain>
+
+**Analogy.** A hierarchy is a company organisation chart. A network is a web of metro lines. A relational database is a set of registers that refer to each other by roll number.
+
+<Bn>
+
+**Relational model** (১৯৭০, E. F. Codd)-এ data থাকে **table**-এ, আর table-গুলো জোড়ে **মিলে যাওয়া মান** দিয়ে, কোনো physical link দিয়ে নয়। তুমি বলো **কী** চাও, DBMS ঠিক করে কীভাবে খুঁজবে। উপমা: hierarchy হলো অফিসের পদ-তালিকা, network হলো metro-র জাল, relational হলো roll number দিয়ে একে অন্যকে নির্দেশ করা কয়েকটা খাতা।
+
+</Bn>
+
+## Many-to-many, the relational way
+
+<Level level="intermediate" />
+
+One student takes many courses, and one course has many students. A third table, called a **junction table**, holds one row for each pairing.
+
+```sql
+CREATE DATABASE college_model;
+USE college_model;
+
+CREATE TABLE students (roll INT PRIMARY KEY, name VARCHAR(50));
+CREATE TABLE courses  (code VARCHAR(10) PRIMARY KEY, title VARCHAR(50));
+CREATE TABLE enrolments (
+    roll INT,
+    code VARCHAR(10),
+    PRIMARY KEY (roll, code),
+    FOREIGN KEY (roll) REFERENCES students(roll),
+    FOREIGN KEY (code) REFERENCES courses(code)
+);
+
+INSERT INTO students VALUES (1, 'Meera'), (2, 'Arjun');
+INSERT INTO courses VALUES ('DB', 'DBMS'), ('MA', 'Maths');
+INSERT INTO enrolments VALUES (1, 'DB'), (1, 'MA'), (2, 'DB');
+
+SELECT s.name, c.title
+FROM enrolments AS e
+JOIN students AS s ON s.roll = e.roll
+JOIN courses  AS c ON c.code = e.code
+ORDER BY s.name, c.title;
+```
+
+Output:
+
+```text
++-------+-------+
+| name  | title |
++-------+-------+
+| Arjun | DBMS  |
+| Meera | DBMS  |
+| Meera | Maths |
++-------+-------+
+```
+
+Meera is stored once, yet appears with two courses. `PRIMARY KEY (roll, code)` uses **two columns together**, so the same pairing cannot be entered twice.
+
+<Bn>
+
+অনেক student অনেক course নেয়। তৃতীয় একটা **junction table** প্রতি জোড়ার জন্য একটা row রাখে। Meera একবারই রাখা, অথচ দুটো course-এর সঙ্গে দেখা যায়। `PRIMARY KEY (roll, code)` দুটো column **মিলে** key, তাই একই জোড়া দুবার ঢোকে না।
+
+</Bn>
+
+## A tree inside a relational table
+
+A table can describe a tree too, by letting each row point to its parent in the same table. A **recursive query** (`WITH RECURSIVE`) walks down it.
+
+```sql
+CREATE TABLE units (id INT PRIMARY KEY, name VARCHAR(30), parent_id INT);
+INSERT INTO units VALUES
+    (1, 'College', NULL), (2, 'CS', 1), (3, 'Math', 1), (4, 'CS Lab', 2);
+
+WITH RECURSIVE tree AS (
+    SELECT id, name, 0 AS depth FROM units WHERE parent_id IS NULL
+    UNION ALL
+    SELECT u.id, u.name, t.depth + 1
+    FROM units AS u JOIN tree AS t ON u.parent_id = t.id
+)
+SELECT name, depth FROM tree ORDER BY depth, name;
+```
+
+Output:
+
+```text
++---------+-------+
+| name    | depth |
++---------+-------+
+| College |     0 |
+| CS      |     1 |
+| Math    |     1 |
+| CS Lab  |     2 |
++---------+-------+
+```
+
+The first `SELECT` picks the root (no parent). The part after `UNION ALL` repeatedly adds the children of what was found, until none are left. `depth` counts the levels below the root.
+
+<Bn>
+
+একই table-এর row তার parent-কে নির্দেশ করলে table-ও গাছ বর্ণনা করতে পারে। `WITH RECURSIVE`-এর প্রথম `SELECT` মূল (root) বেছে নেয়, `UNION ALL`-এর পরের অংশ বারবার child যোগ করে, যতক্ষণ আর না থাকে। `depth` হলো root থেকে কত স্তর নিচে।
+
+</Bn>
+
+## Beyond the three
+
+<Level level="advanced" />
+
+- **Object-oriented** and **object-relational** models add objects and user-defined types.
+- **Document** (for example MongoDB), **key-value**, **column-family** and **graph** databases are often grouped as **NoSQL**. They trade some relational strictness for flexibility or scale.
+- Relational databases have absorbed ideas too: MySQL has a `JSON` column type.
+
+No model is best for everything. Choose by the shape of the data and the questions you will ask.
+
+<Bn>
+
+পরে এসেছে **object-relational**, **document** (MongoDB), **key-value**, **column-family** আর **graph** database, এদের অনেককে **NoSQL** বলা হয়। Relational-ও ধারণা নিয়েছে: MySQL-এ `JSON` column আছে। কোনো model সবকিছুর জন্য সেরা নয়; data-র আকার আর প্রশ্নের ধরন দেখে বেছে নাও।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run both SQL blocks.
+
+   **Expected output:** three name and title rows, then four units with depths 0, 1, 1 and 2.
+
+2. Run `INSERT INTO enrolments VALUES (1, 'DB');`
+
+   **Expected result:** error `1062`, because Meera is already enrolled in DB.
+
+3. On paper, draw the same three students and two courses as a hierarchy, with courses at the top.
+
+   **Expected result:** Meera appears under both courses, which shows the copying problem.
+
+4. Clean up: `DROP DATABASE college_model;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Relational" means the tables have relationships | A **relation** is the table itself, in theory |
+| Saying the hierarchical model allows many parents | Only one parent; the network model allows many |
+| Storing several course codes in one column | Use a junction table |
+| "NoSQL replaced relational" | Both are widely used |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. In the hierarchical model each child has:
+   a) no parent  b) exactly one parent  c) any number of parents  d) two parents
+2. The network model is associated with:
+   a) CODASYL  b) HTML  c) Linux  d) HTTP
+3. The relational model was proposed by:
+   a) Charles Bachman  b) E. F. Codd  c) Alan Turing  d) Tim Berners-Lee
+4. IMS is an example of which model?
+   a) relational  b) hierarchical  c) document  d) graph
+5. Relational tables are linked by:
+   a) physical pointers written by the user  b) matching values  c) file names  d) colours
+6. A many-to-many relationship is usually built with:
+   a) a junction table  b) one wider column  c) a second database server  d) an index only
+7. The ER model is mainly:
+   a) conceptual  b) physical  c) a programming language  d) a network protocol
+8. Which is a document database?
+   a) MongoDB  b) IMS  c) SQLite  d) PostgreSQL
+
+## Review questions
+
+**Short**
+
+1. What is a data model?
+2. Who proposed the relational model, and when?
+3. What is a junction table?
+
+**Long**
+
+1. Explain the hierarchical model with a diagram, its advantages and limits.
+2. Compare the hierarchical, network and relational models.
+3. Show how a many-to-many relationship is stored in a relational database.
+
+## Summary
+
+- A **data model** describes structure, relationships and rules.
+- **Hierarchical:** tree, one parent. **Network:** graph, many owners. **Relational:** tables linked by values.
+- Many-to-many uses a **junction table**.
+
+## Checklist
+
+<Checklist
+  id="dbms/data-models"
+  items={[
+    'I can define a data model',
+    'I can compare hierarchical, network and relational models',
+    'I can build a many-to-many relationship with a junction table',
+    'I can explain why the relational model hides the access path',
+  ]}
+/>
