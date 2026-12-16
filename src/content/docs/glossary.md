@@ -10,12 +10,16 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | ACID | Atomicity, Consistency, Isolation, Durability | transaction-এর চারটি গুণ |
 | Algorithm | A finite, ordered list of clear steps that solves a problem | সমস্যা সমাধানের সীমিত, পরপর সাজানো, পরিষ্কার ধাপ |
 | ALU | The part of the CPU that does arithmetic and logic | হিসাব ও যুক্তির অংশ |
+| Anomaly | A problem with updating, inserting or deleting caused by redundancy | redundancy থেকে হওয়া update, insert, delete-এর সমস্যা |
 | Application software | Software that helps a user do a specific task | user-এর নির্দিষ্ট কাজ করার software |
 | Argument | The thing a command works on, such as a file or folder name | command যার ওপর কাজ করে, যেমন file-এর নাম |
 | ASCII | A 7-bit code that gives numbers to English characters | ইংরেজি অক্ষরের ৭ bit-এর code |
 | Assembler | A program that translates assembly language into machine code | assembly থেকে machine code |
+| Attribute | A property of an entity; a column of a table | entity-র বৈশিষ্ট্য; table-এর column |
 | Bandwidth | The amount of data a link can carry per second | প্রতি সেকেন্ডে বহন ক্ষমতা |
 | BCC | Recipients hidden from other recipients | অন্যদের কাছে লুকানো প্রাপক |
+| BCNF | Every determinant is a super key | প্রতিটা determinant super key |
+| Big data | Data too large, fast or varied for one machine | এক machine-এর পক্ষে অতি বড়, দ্রুত বা বিচিত্র data |
 | Binary | A number system with only 0 and 1 | 0 আর 1-এর সংখ্যা পদ্ধতি |
 | Bit | One binary digit | একটা binary ঘর |
 | Booting | Starting a computer and loading the operating system | computer চালু করে OS load |
@@ -24,8 +28,12 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Bytecode | An intermediate code run by a virtual machine | virtual machine-এর মাঝামাঝি code |
 | Cache | Small, fast memory that keeps recently used data near the CPU | CPU-র কাছের ছোট দ্রুত memory |
 | Call stack | The list of functions currently running | এখন চলা function-গুলোর তালিকা |
+| Candidate key | A minimal set of attributes that identifies rows uniquely | বাড়তি কিছু ছাড়া row চেনার attribute |
+| CAP theorem | In a network partition a distributed system must give up consistency or availability | partition হলে consistency বা availability ছাড়তে হয় |
+| Cardinality ratio | How many entities on one side relate to one on the other: 1:1, 1:N, M:N | সম্পর্কে কটার সঙ্গে কটা |
 | CERT-In | India's national computer emergency response team | ভারতের cyber incident সামলানোর দল |
 | CHECK constraint | A condition every row must satisfy | প্রতিটা row-কে যে শর্ত মানতে হয় |
+| Closure | All attributes determined by a given set | একটা attribute set যা যা নির্ধারণ করে |
 | Cohesion | How strongly the parts of a module belong together | module-এর অংশগুলোর একতা |
 | Compiler | Translates a whole program before it runs | চালানোর আগে পুরো অনুবাদ |
 | Connector | A small circle that joins separate parts of a flowchart | flowchart-এর দুই অংশ জোড়ার ছোট বৃত্ত |
@@ -35,7 +43,9 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Data abstraction | Hiding storage details and showing only what is needed | খুঁটিনাটি লুকিয়ে দরকারি অংশ দেখানো |
 | Data independence | Changing one schema level without changing the level above | এক স্তর বদলালেও ওপরের স্তর না বদলানো |
 | Data integration | Combining data from different sources into one consistent whole | নানা উৎসের data এক করা |
+| Data mining | Discovering patterns in large data | বড় data থেকে pattern বের করা |
 | Data model | Ideas for describing data, its relationships and rules | data, সম্পর্ক আর নিয়ম বর্ণনার ধারণা |
+| Data warehouse | A store of historical, integrated data for analysis | বিশ্লেষণের জন্য পুরোনো data-র ভাণ্ডার |
 | Database | An organised collection of related data | সম্পর্কিত data-র সাজানো সংগ্রহ |
 | DBA | Database administrator: the person who runs and protects the database | database চালানো ও রক্ষার দায়িত্বে থাকা ব্যক্তি |
 | DBMS | Software that creates and manages a database | database পরিচালনার software |
@@ -45,15 +55,19 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Debugging | Finding and fixing the cause of a defect | ভুলের কারণ বের করে সারানো |
 | Decision | A diamond symbol that asks a question with two or more outcomes | হ্যাঁ/না প্রশ্নের diamond চিহ্ন |
 | Decision table | A table of all condition combinations and their actions | শর্তের সব সমাবেশ ও কাজের table |
+| Decomposition | Splitting a table into smaller ones | table ভেঙে ছোট করা |
+| Denormalization | Adding redundancy on purpose for speed | গতির জন্য ইচ্ছে করে redundancy রাখা |
 | Device driver | Software that lets the OS control a device | OS-কে device চালাতে শেখায় |
 | Distribution (distro) | A complete OS built around the Linux kernel | Linux kernel দিয়ে বানানো পুরো OS |
 | DML | Data Manipulation Language: works on rows | row নিয়ে কাজের SQL |
 | DNS | The system that turns names into IP addresses | নাম থেকে IP address |
+| Domain | The set of allowed values of an attribute | attribute-এর অনুমোদিত মানের সেট |
 | DPDP Act | India's Digital Personal Data Protection Act, 2023 | ব্যক্তিগত digital data সুরক্ষার আইন |
 | DRAM | RAM that stores bits as charge and needs refreshing | refresh লাগা RAM |
 | Driver | Temporary code that calls a module so it can be tested on its own, used in bottom-up testing | একটা অংশ আলাদাভাবে test করতে তাকে ডাকার সাময়িক code |
 | Economies of scale | Sharing one system costs less than running many separate ones | অনেকগুলোর বদলে একটা ভাগ করে খরচ কমানো |
 | Embedded system | A computer built into another product | অন্য যন্ত্রের ভেতরের computer |
+| Entity | A distinct real-world thing about which data is stored | আলাদা করে চেনা যায় এমন বাস্তব জিনিস |
 | ETL | Extract, Transform, Load: moving and cleaning data | data তুলে, পরিষ্কার করে, অন্যত্র ভরা |
 | Event loop | The cycle that decides which queued code runs next | কোন কাজ কখন চলবে সেই চক্র |
 | Export | Making a function or value available to other files | অন্য file-কে function বা মান ব্যবহার করতে দেওয়া |
@@ -61,6 +75,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Flash memory | Non-volatile memory erased electrically in blocks | বিদ্যুতে block ধরে মোছা স্থায়ী memory |
 | Flowchart | A diagram that shows an algorithm as standard symbols joined by arrows | symbol আর তীর দিয়ে আঁকা algorithm-এর ছবি |
 | Foreign key | A column whose value must exist in another table | যে column-এর মান অন্য table-এ থাকতেই হবে |
+| Functional dependency | Rows equal in X must be equal in Y, written X → Y | X সমান হলে Y-ও সমান |
 | GIGO | Garbage In, Garbage Out: bad input gives bad output | ভুল input-এ ভুল output |
 | Hardware | The physical parts of a computer | যে অংশ ছোঁয়া যায় |
 | HTTP | The request-response protocol of the web | web-এর request-response protocol |
@@ -83,6 +98,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Linker | Combines object files and libraries and resolves symbols | object file জোড়ে |
 | Loader | Part of the OS that puts a program into memory to run | program memory-তে আনে |
 | Logical error | A program runs but gives a wrong result | চলে কিন্তু ফল ভুল |
+| Lossless join | Joining the pieces gives back exactly the original rows | টুকরো জুড়লে হুবহু আসল row ফেরা |
 | LTS | Long Term Support: a version that receives fixes for a long time | দীর্ঘদিন support পাওয়া version |
 | Mainframe | A large, very reliable computer for huge numbers of transactions | বিপুল transaction-এর বড় computer |
 | Malware | Software made to harm or act without consent | ক্ষতিকর software |
@@ -92,7 +108,10 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Microtask | A high-priority callback such as a Promise `.then` | বেশি priority-র callback |
 | Modular programming | Splitting a program into separate modules that each do one clear job | program-কে এক-কাজের আলাদা module-এ ভাগ করা |
 | Module | A separate, named part of a program (a function or a file) that does one job | program-এর আলাদা, নাম-দেওয়া অংশ যা এক কাজ করে |
+| Normalization | Organising tables to reduce redundancy and anomalies | redundancy কমাতে table গোছানো |
 | OCR | Turning a picture of text into editable text | ছবির লেখা থেকে text |
+| OLAP | Online analytical processing | বিশ্লেষণমূলক query |
+| OLTP | Online transaction processing | রোজকার লেনদেনের কাজ |
 | OMR | Detecting filled marks on a form | ভরা দাগ ধরা |
 | Open source | Source code is public under a licence | source code সবার জন্য খোলা |
 | Operating system | Software that manages hardware and runs programs | hardware আর program পরিচালনার software |
@@ -100,6 +119,8 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Option (flag, switch) | A `-x` or `--word` that changes how a command behaves | `-` বা `--` দিয়ে লেখা, command-এর আচরণ বদলায় |
 | Package manager | A tool that installs and updates software, such as `apt` on Ubuntu | software install আর update করার tool |
 | Parameter | An input a function or module receives | function বা module যে input পায় |
+| Partial key | The attribute that tells apart weak entities of one owner | এক owner-এর weak entity আলাদা করার attribute |
+| Participation | Whether every entity must take part in a relationship (total or partial) | সম্পর্কে থাকা বাধ্যতামূলক কিনা |
 | Patent | A time-limited right over a new invention | উদ্ভাবনের ওপর সীমিত সময়ের অধিকার |
 | Pixel | The smallest dot of a digital picture | ছবির সবচেয়ে ছোট বিন্দু |
 | Placeholder | A ? in a prepared statement, filled safely with a value | statement-এর ?, যেখানে মান নিরাপদে বসে |
@@ -112,8 +133,12 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Pseudo code | An informal, language-neutral, English-like description of an algorithm | algorithm-কে সহজ English বাক্যে লেখা |
 | RAID | Combining several disks for speed or safety | অনেক disk একসাথে |
 | Ransomware | Malware that locks files and demands money | file আটকে টাকা চাওয়া |
+| RDBMS | A DBMS based on the relational model | relational model-ভিত্তিক DBMS |
 | Redundancy | The same data stored in more than one place | একই data অনেক জায়গায় থাকা |
+| Referential integrity | A foreign key is null or matches an existing key | foreign key হয় null নয় আসল মান |
 | Register | Tiny, very fast storage inside the CPU | CPU-র ভেতরের খুব দ্রুত ছোট memory |
+| Relational algebra | Operations on relations that produce relations | relation থেকে relation বানানোর operation |
+| Relationship | An association between entities | entity-দের মধ্যে সম্পর্ক |
 | Reorder point | The stock level at which to order again | যে মজুতে আবার order |
 | Return value | The result a function gives back to its caller | function যে ফল ফেরত দেয় |
 | Role | A named set of permissions that can be given to users | অনুমতির নাম-দেওয়া গুচ্ছ |
@@ -128,6 +153,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | SQL | The language of relational databases | relational database-এর ভাষা |
 | SQL injection | An attack where user input changes the meaning of an SQL statement | input দিয়ে SQL-এর মানে বদলে দেওয়া আক্রমণ |
 | SRAM | Fast RAM that needs no refresh, used for caches | refresh না লাগা দ্রুত RAM |
+| Star schema | A fact table surrounded by dimension tables | মাঝে fact table, চারপাশে dimension |
 | Stepwise refinement | Another name for top-down design: repeatedly splitting a task into smaller steps | ধাপে ধাপে কাজ ভেঙে সূক্ষ্ম করা |
 | Stub | A temporary placeholder function that returns a fake value, used in top-down testing | নকল মান ফেরত দেওয়া সাময়িক function |
 | sudo | Runs one command with administrator rights | একটা command administrator-এর ক্ষমতায় চালায় |
@@ -146,11 +172,13 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Trace table | A table of variable values after each step, made by running an algorithm by hand | হাতে চালিয়ে প্রতিটা ধাপের পরে variable-এর মান লেখার table |
 | Trademark | A sign that identifies goods or services | পণ্য বা সেবার পরিচয়চিহ্ন |
 | Transaction | A group of operations saved completely or not at all | কয়েকটা কাজ, হয় সব নয়তো কিছুই না |
+| Tuple | A row of a relation | relation-এর row |
 | Unicode | A standard that numbers the characters of almost all scripts | প্রায় সব লিপির অক্ষরের সংখ্যা |
 | Unstructured programming | A program written as one long block, with copied code and sometimes jumps | একটা লম্বা block-এ লেখা program, copy-paste করা code সহ |
 | URL | The address of a resource on the web | web-এর ঠিকানা |
 | Utility | A program that helps maintain the system | system দেখাশোনার program |
 | View | A saved query used like a table; it stores no copy of the rows | সংরক্ষিত query যা table-এর মতো ব্যবহার হয় |
 | Volatile | Losing its contents when power is off | বিদ্যুৎ গেলে হারায় |
+| Weak entity | An entity type identified only together with its owner | owner ছাড়া যাকে চেনা যায় না |
 | Write-ahead logging | Writing the log before the data pages so committed work survives | data page-এর আগে log লেখা |
 | WSL | Windows Subsystem for Linux: runs Linux inside Windows | Windows-এর ভেতরে Linux চালানোর feature |

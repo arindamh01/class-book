@@ -1,0 +1,237 @@
+---
+title: "First Normal Form (1NF) and Second Normal Form (2NF)"
+description: "Atomic values, then removing columns that depend on only part of a key, shown step by step on one messy table."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Normalization is tidying a table in stages. Each stage, called a **normal form**, removes one kind of mess. We start with the two first.
+
+## Normalization
+
+**Normalization** is the process of organising tables to reduce redundancy and avoid anomalies, using functional dependencies.
+
+```mermaid
+flowchart LR
+    U[Unnormalised] --> N1[1NF] --> N2[2NF] --> N3[3NF] --> B[BCNF]
+```
+
+Each form **includes** the ones before it.
+
+<Bn>
+
+**Normalization** হলো ধাপে ধাপে table গোছানো, যাতে redundancy আর anomaly কমে। প্রতিটা ধাপকে **normal form** বলে, আর প্রতিটা আগেরগুলোকে ধরে রাখে।
+
+</Bn>
+
+## First Normal Form
+
+A table is in **1NF** when every column holds **atomic** (indivisible) values: one value per cell, no lists and no repeating groups.
+
+| roll | name | courses |
+|---|---|---|
+| 1 | Meera | DB, MA |
+
+This is **not** 1NF, because `courses` holds a list. In 1NF, each course gets its own row:
+
+| roll | name | course |
+|---|---|---|
+| 1 | Meera | DB |
+| 1 | Meera | MA |
+
+<Bn>
+
+**1NF**: প্রতিটা ঘরে **একটাই মান** (atomic), list বা পুনরাবৃত্ত দল নয়। `DB, MA` এক ঘরে থাকলে 1NF নয়; প্রতিটা course আলাদা row হবে।
+
+</Bn>
+
+## Second Normal Form
+
+<Level level="intermediate" />
+
+A table is in **2NF** when it is in 1NF **and** no **non-prime** attribute depends on only **part** of a candidate key. A **prime** attribute is one that belongs to some candidate key. Partial dependency is possible only when a key is **composite**.
+
+<Bn>
+
+**2NF**: 1NF হতে হবে, আর কোনো **non-prime** attribute (যা কোনো candidate key-র অংশ নয়) key-র **শুধু একটা অংশের** ওপর নির্ভর করবে না। এটা কেবল **composite** key থাকলেই ঘটতে পারে।
+
+</Bn>
+
+<Explain>
+
+"1NF means one value in each cell. 2NF means every non-key column depends on the whole key, not just part of it."
+
+</Explain>
+
+**Analogy.** A delivery slip listing every item on one line is hard to search (not 1NF). Writing the shop's address next to every item, although it depends only on the shop, is the 2NF problem.
+
+<Bn>
+
+সব জিনিস এক লাইনে লেখা slip খোঁজা কঠিন (1NF নয়)। প্রতিটা জিনিসের পাশে দোকানের ঠিকানা লেখা, যদিও তা শুধু দোকানের ওপর নির্ভর করে, সেটাই 2NF-এর সমস্যা।
+
+</Bn>
+
+## The steps in MySQL
+
+The key of this table is `(roll, course)`. But `name` depends only on `roll`, and `title` only on `course`.
+
+```sql
+CREATE DATABASE college_nf;
+USE college_nf;
+
+CREATE TABLE enrol_1nf (
+    roll INT, course VARCHAR(5), name VARCHAR(30), title VARCHAR(30), grade CHAR(1),
+    PRIMARY KEY (roll, course)
+);
+INSERT INTO enrol_1nf VALUES
+    (1,'DB','Meera','Databases','A'),
+    (1,'MA','Meera','Mathematics','B'),
+    (2,'DB','Arjun','Databases','B');
+
+SELECT * FROM enrol_1nf ORDER BY roll, course;
+```
+
+Output:
+
+```text
++------+--------+-------+-------------+-------+
+| roll | course | name  | title       | grade |
++------+--------+-------+-------------+-------+
+|    1 | DB     | Meera | Databases   | A     |
+|    1 | MA     | Meera | Mathematics | B     |
+|    2 | DB     | Arjun | Databases   | B     |
++------+--------+-------+-------------+-------+
+```
+
+`Meera` and `Databases` are repeated. Split so that each fact is stored against its whole determiner:
+
+```sql
+CREATE TABLE students (roll INT PRIMARY KEY, name VARCHAR(30));
+CREATE TABLE courses (course VARCHAR(5) PRIMARY KEY, title VARCHAR(30));
+CREATE TABLE grades (
+    roll INT, course VARCHAR(5), grade CHAR(1),
+    PRIMARY KEY (roll, course),
+    FOREIGN KEY (roll) REFERENCES students(roll),
+    FOREIGN KEY (course) REFERENCES courses(course)
+);
+
+INSERT INTO students SELECT DISTINCT roll, name FROM enrol_1nf;
+INSERT INTO courses SELECT DISTINCT course, title FROM enrol_1nf;
+INSERT INTO grades SELECT roll, course, grade FROM enrol_1nf;
+
+SELECT g.roll, g.course, s.name, c.title, g.grade
+FROM grades AS g
+JOIN students AS s ON s.roll = g.roll
+JOIN courses AS c ON c.course = g.course
+ORDER BY g.roll, g.course;
+```
+
+Output:
+
+```text
++------+--------+-------+-------------+-------+
+| roll | course | name  | title       | grade |
++------+--------+-------+-------------+-------+
+|    1 | DB     | Meera | Databases   | A     |
+|    1 | MA     | Meera | Mathematics | B     |
+|    2 | DB     | Arjun | Databases   | B     |
++------+--------+-------+-------------+-------+
+```
+
+The join returns the same information as before, but a student's name now exists in one row only. The split is lossless because the common columns are keys of `students` and `courses`.
+
+<Bn>
+
+`name` শুধু `roll`-এর ওপর আর `title` শুধু `course`-এর ওপর নির্ভরশীল, তাই আলাদা table-এ গেল। এবার join আগের তথ্যই দেয়, কিন্তু নাম থাকে একবারই।
+
+</Bn>
+
+## Judgement
+
+<Level level="advanced" />
+
+What counts as *atomic* depends on use. A full address can be one value for a mailing label, but must be split if you search by PIN code. Similarly, MySQL's `JSON` type stores structured data in a column; that is convenient, but the parts are then not protected by ordinary constraints.
+
+<Bn>
+
+কোনটা **atomic** তা ব্যবহারের ওপর নির্ভর করে। চিঠির label-এর জন্য ঠিকানা এক মান হতে পারে, PIN দিয়ে খুঁজলে ভাঙতে হয়। `JSON` column সুবিধাজনক, কিন্তু ভেতরের অংশে সাধারণ constraint খাটে না।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the blocks.
+
+   **Expected output:** both queries show three rows.
+
+2. Change Meera's name in `students` with one `UPDATE`, then rerun the join.
+
+   **Expected result:** both of her rows show the new name.
+
+3. Convert to 1NF on paper: `(1, 'Meera', '900..., 901...')`.
+
+   **Expected result:** two rows, one per phone, or better a separate `phones` table.
+
+4. Clean up: `DROP DATABASE college_nf;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "2NF applies to any table with duplicates" | It is about partial dependency on a composite key |
+| Using `phone1`, `phone2` to reach 1NF | Use separate rows or a table |
+| A single-column key with 1NF not being 2NF | It is already in 2NF |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. 1NF requires:
+   a) atomic values  b) no keys  c) two tables  d) no rows
+2. A cell containing `DB, MA` breaks:
+   a) 1NF  b) only BCNF  c) no form  d) recovery
+3. 2NF removes:
+   a) partial dependencies  b) transitive dependencies only  c) all keys  d) all joins
+4. Partial dependency needs a:
+   a) composite key  b) single-column key  c) view  d) index
+5. A non-prime attribute is:
+   a) not part of any candidate key  b) always a key  c) a foreign table  d) a number
+6. A table with a single-column primary key that is in 1NF is:
+   a) in 2NF  b) not in any form  c) in BCNF always  d) unnormalised
+7. Normalization is mainly used to reduce:
+   a) redundancy and anomalies  b) users  c) security  d) backups
+
+## Review questions
+
+**Short**
+
+1. Define 1NF.
+2. Define partial dependency.
+
+**Long**
+
+1. Normalise a student-course table to 2NF, showing each step.
+2. Explain why 2NF matters, using anomalies.
+
+## Summary
+
+- **1NF:** atomic values. **2NF:** no partial dependency on a candidate key.
+- Split so that every fact depends on a **whole** key.
+
+## Checklist
+
+<Checklist
+  id="dbms/first-and-second-normal-form"
+  items={[
+    'I can tell whether a table is in 1NF',
+    'I can find a partial dependency',
+    'I can convert a table to 2NF',
+    'I can explain which anomalies 2NF removes',
+  ]}
+/>

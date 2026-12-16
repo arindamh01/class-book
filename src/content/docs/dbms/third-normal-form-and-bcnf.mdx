@@ -1,0 +1,196 @@
+---
+title: "Third Normal Form (3NF) and BCNF"
+description: "Removing transitive dependencies, the stricter Boyce-Codd form, and the case where the two differ."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Your table has no partial dependencies, yet the department's phone number is still copied on every student row. It depends on the department, not on the student. This is the next mess to clear.
+
+## Transitive dependency
+
+A **transitive dependency** is `X → Y → Z`, where `Y` is not a key. Here `roll → dept_id → dept_phone`.
+
+<Bn>
+
+**Transitive dependency**: `X → Y → Z`, যেখানে `Y` key নয়। এখানে `roll → dept_id → dept_phone`।
+
+</Bn>
+
+## Third Normal Form
+
+A table is in **3NF** if, for every non-trivial dependency `X → A`, **either** `X` is a super key **or** `A` is a prime attribute. In simple words: a non-key column should depend on **the key, the whole key, and nothing but the key**.
+
+## Boyce-Codd Normal Form
+
+A table is in **BCNF** if, for every non-trivial dependency `X → A`, `X` is a **super key**. There is no "prime attribute" exception, so BCNF is stricter. Every BCNF table is in 3NF, but not the reverse.
+
+<Bn>
+
+**3NF**: প্রতিটা non-trivial `X → A`-তে `X` super key, **অথবা** `A` prime। সহজে: non-key column নির্ভর করবে শুধু key-র ওপর, পুরো key-র ওপর, আর key ছাড়া কিছুর ওপর নয়। **BCNF** আরও কড়া: `X` **super key হতেই হবে**, কোনো ছাড় নেই।
+
+</Bn>
+
+<Explain>
+
+"3NF removes dependencies that go through a non-key column. BCNF goes further and requires every determinant to be a super key."
+
+</Explain>
+
+**Analogy.** A contact list where you copy each friend's *company address* into their entry: change offices and you must update every friend. Keep the company once.
+
+<Bn>
+
+প্রতি বন্ধুর নামের পাশে তাদের company-র ঠিকানা লিখলে ঠিকানা বদলালে সবার entry বদলাতে হয়। Company আলাদা রাখো।
+
+</Bn>
+
+## 3NF in MySQL
+
+<Level level="intermediate" />
+
+```sql
+CREATE DATABASE college_3nf;
+USE college_3nf;
+
+CREATE TABLE departments (dept VARCHAR(5) PRIMARY KEY, phone CHAR(10));
+CREATE TABLE students (
+    roll INT PRIMARY KEY, name VARCHAR(30), dept VARCHAR(5),
+    FOREIGN KEY (dept) REFERENCES departments(dept)
+);
+
+INSERT INTO departments VALUES ('CS','9000000010'), ('MA','9000000020');
+INSERT INTO students VALUES (1,'Meera','CS'), (2,'Arjun','CS'), (3,'Nila','MA');
+
+UPDATE departments SET phone = '9000000099' WHERE dept = 'CS';
+
+SELECT s.name, s.dept, d.phone
+FROM students AS s JOIN departments AS d ON d.dept = s.dept
+ORDER BY s.roll;
+```
+
+Output:
+
+```text
++-------+------+------------+
+| name  | dept | phone      |
++-------+------+------------+
+| Meera | CS   | 9000000099 |
+| Arjun | CS   | 9000000099 |
+| Nila  | MA   | 9000000020 |
++-------+------+------------+
+```
+
+One `UPDATE` changed the phone for every CS student. In the unnormalised design it would have been one update per student.
+
+<Bn>
+
+একটা `UPDATE`-এই সব CS student-এর নতুন phone দেখা গেল। গোছানো না থাকলে প্রতি student-এ আলাদা update লাগত।
+
+</Bn>
+
+## Where 3NF and BCNF differ
+
+<Level level="advanced" />
+
+`teaching(student, course, teacher)` with:
+
+- `(student, course) → teacher`
+- `teacher → course` (each teacher teaches one course)
+
+Candidate keys: `(student, course)` and `(student, teacher)`. Every attribute is prime, so the table is in **3NF**. But `teacher → course` has a left side that is **not** a super key, so it is **not in BCNF**. The course of a teacher is repeated for each of their students.
+
+BCNF decomposition: `teacher_course(teacher, course)` and `student_teacher(student, teacher)`. The join is lossless, but the rule `(student, course) → teacher` can no longer be enforced by any single table. You have traded **dependency preservation** for less redundancy.
+
+```mermaid
+flowchart LR
+    T["teaching(student, course, teacher)"] --> A["teacher_course(teacher, course)"]
+    T --> B["student_teacher(student, teacher)"]
+```
+
+In practice most designs aim for **3NF or BCNF**. Sometimes a designer **denormalises** on purpose, copying data to make heavy read queries faster, and accepts the duty of keeping copies in step.
+
+<Bn>
+
+`teaching(student, course, teacher)`-এ `teacher → course` থাকলে table 3NF-এ (সব attribute prime), কিন্তু BCNF-এ নয়, কারণ `teacher` super key নয়। BCNF-এ ভাঙলে join lossless হয়, কিন্তু `(student, course) → teacher` নিয়মটা আর কোনো এক table-এ যাচাই করা যায় না। অর্থাৎ **dependency preservation** দিয়ে কম redundancy কেনা। বাস্তবে 3NF বা BCNF-ই লক্ষ্য; কখনো পড়া দ্রুত করতে ইচ্ছে করে **denormalise** করা হয়।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the block.
+
+   **Expected output:** both CS students show `9000000099`.
+
+2. Try `INSERT INTO students VALUES (4, 'Ravi', 'EE');`
+
+   **Expected result:** error `1452`, no such department.
+
+3. For `R(A,B,C)` with `A → B` and `B → C`, say which normal form it violates.
+
+   **Expected result:** 3NF (transitive dependency through `B`); split into `(A,B)` and `(B,C)`.
+
+4. Clean up: `DROP DATABASE college_3nf;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "3NF and BCNF are the same" | BCNF is stricter |
+| "More normalization is always better" | Weigh preservation and query cost |
+| Forgetting candidate keys other than the primary key | The definitions use all candidate keys |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. 3NF removes:
+   a) transitive dependencies  b) atomic values  c) primary keys  d) all joins
+2. BCNF requires every determinant to be a:
+   a) super key  b) foreign key  c) non-prime attribute  d) view
+3. Which is stricter?
+   a) 3NF  b) BCNF  c) 1NF  d) 2NF
+4. `roll → dept → phone` is a:
+   a) transitive dependency  b) partial dependency  c) trivial one  d) multivalued attribute
+5. Intentionally adding redundancy for speed is:
+   a) denormalisation  b) normalisation  c) abstraction  d) rollback
+6. Every table in BCNF is also in:
+   a) 3NF  b) no form  c) only 1NF  d) 5NF always
+7. A BCNF decomposition may fail to:
+   a) preserve all dependencies  b) be lossless ever  c) store rows  d) use keys
+
+## Review questions
+
+**Short**
+
+1. What is a transitive dependency?
+2. Define BCNF.
+
+**Long**
+
+1. Explain 3NF with an example.
+2. Compare 3NF and BCNF using a case where they differ.
+
+## Summary
+
+- **3NF:** determinant is a super key, or the right side is prime.
+- **BCNF:** determinant is always a super key.
+- BCNF can cost dependency preservation. Denormalise only with a reason.
+
+## Checklist
+
+<Checklist
+  id="dbms/third-normal-form-and-bcnf"
+  items={[
+    'I can find a transitive dependency',
+    'I can test a table for 3NF and BCNF',
+    'I can explain where 3NF and BCNF differ',
+    'I can say when denormalising is acceptable',
+  ]}
+/>

@@ -1,0 +1,242 @@
+---
+title: "Data Mining and Applications; Data Warehouse Architecture"
+description: "Finding patterns in large data, how a data warehouse is built for analysis, and how it differs from the daily database."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+The daily database answers "What did this customer buy just now?" A business also wants to know "What do customers who buy bread usually buy with it?" and "How did sales change over five years?" That needs different tools.
+
+## Data mining
+
+**Data mining** is the process of discovering useful, previously unknown **patterns** in large amounts of data. It is one step of **KDD** (Knowledge Discovery in Databases): select → clean → transform → mine → evaluate.
+
+| Task | Finds | Example |
+|---|---|---|
+| **Classification** | Which known class an item belongs to | Is this email spam? |
+| **Regression** | A number | Expected sales next month |
+| **Clustering** | Groups nobody labelled in advance | Kinds of shoppers |
+| **Association rules** | Items that occur together | Bread with butter |
+| **Anomaly detection** | Unusual cases | A strange card payment |
+
+**Applications:** retail, banking and fraud detection, healthcare, telecom, education (finding students who need help early), and recommendation systems.
+
+<Bn>
+
+**Data mining** হলো বিপুল data থেকে আগে-অজানা কাজের **pattern** বের করা। এটা **KDD**-র একটা ধাপ: বাছাই → পরিষ্কার → রূপান্তর → mine → মূল্যায়ন। কাজ: **classification** (কোন শ্রেণি), **regression** (সংখ্যা অনুমান), **clustering** (দল বানানো), **association** (একসঙ্গে কেনা), **anomaly detection** (অস্বাভাবিক ঘটনা)। ব্যবহার: দোকান, ব্যাংক, স্বাস্থ্য, শিক্ষা, recommendation।
+
+</Bn>
+
+## Association rules, computed in SQL
+
+<Level level="intermediate" />
+
+For the rule *bread → butter*:
+
+- **Support**: the share of all bills containing both.
+- **Confidence**: of the bills with bread, the share that also have butter.
+
+```sql
+CREATE DATABASE shop_dm;
+USE shop_dm;
+CREATE TABLE bills (bill INT, item VARCHAR(10), PRIMARY KEY (bill, item));
+INSERT INTO bills VALUES
+    (1,'bread'),(1,'butter'),
+    (2,'bread'),(2,'butter'),(2,'milk'),
+    (3,'bread'),
+    (4,'milk'),
+    (5,'bread'),(5,'butter');
+
+SELECT
+    COUNT(*) / (SELECT COUNT(DISTINCT bill) FROM bills) AS support,
+    COUNT(*) / (SELECT COUNT(*) FROM bills WHERE item = 'bread') AS confidence
+FROM bills AS a
+JOIN bills AS b ON b.bill = a.bill
+WHERE a.item = 'bread' AND b.item = 'butter';
+```
+
+Output:
+
+```text
++---------+------------+
+| support | confidence |
++---------+------------+
+|  0.6000 |     0.7500 |
++---------+------------+
+```
+
+Three of five bills have both (support 0.6). Of the four bills with bread, three have butter (confidence 0.75). A high confidence alone can mislead if butter is popular everywhere; **lift** (confidence divided by the overall share of butter) checks that: here 0.75 / 0.6 = 1.25, and a value above 1 suggests a real association. Association is **not** proof that one causes the other.
+
+<Bn>
+
+**Support** = সব bill-এর কত অংশে দুটোই আছে (৫-এ ৩ = ০.৬)। **Confidence** = bread থাকা bill-এর কত অংশে butter-ও আছে (৪-এ ৩ = ০.৭৫)। **Lift** = confidence ÷ butter-এর সামগ্রিক হার (১.২৫); ১-এর বেশি হলে সত্যিকারের সম্পর্কের ইঙ্গিত। তবে সম্পর্ক মানেই **কারণ** নয়।
+
+</Bn>
+
+<Explain>
+
+"Data mining finds hidden patterns, such as items bought together. A data warehouse collects cleaned history from many systems so that analysis does not disturb the daily database."
+
+</Explain>
+
+**Analogy.** A shopkeeper who remembers that evening buyers of tea often take biscuits, so puts them side by side.
+
+<Bn>
+
+সন্ধ্যায় চা কেনা খদ্দের প্রায়ই biscuit-ও নেয়, দোকানি তাই পাশাপাশি রাখে। সেটাই mining।
+
+</Bn>
+
+## Data warehouse
+
+A **data warehouse** is a large store of **historical** data collected from several sources for **analysis**. Bill Inmon's well-known description is that it is **subject-oriented**, **integrated**, **time-variant** and **non-volatile**.
+
+| Point | OLTP (daily database) | OLAP (warehouse) |
+|---|---|---|
+| Purpose | Run the business | Analyse the business |
+| Data | Current | Historical |
+| Operations | Many small reads and writes | Large read queries |
+| Design | Normalised | Often star schema |
+
+## Warehouse architecture
+
+```mermaid
+flowchart LR
+    S1[Sales system] --> E[ETL]
+    S2[Accounts] --> E
+    S3[Files and logs] --> E
+    E --> W[(Data warehouse)]
+    W --> M[(Data marts)]
+    W --> O[OLAP and reporting]
+    M --> O
+```
+
+It is often described in **three tiers**: the warehouse database server (bottom), an **OLAP** server (middle), and query, report and mining tools (top). A **data mart** is a smaller warehouse for one department.
+
+In a **star schema** a central **fact table** (numbers, such as sales amount) points to **dimension tables** (date, product, store). If the dimensions are normalised further, it is a **snowflake schema**.
+
+<Bn>
+
+**Data warehouse** = নানা উৎস থেকে আনা **পুরোনো** data-র বড় ভাণ্ডার, বিশ্লেষণের জন্য। বৈশিষ্ট্য: **subject-oriented, integrated, time-variant, non-volatile**। **OLTP** রোজকার কাজ চালায়, **OLAP** বিশ্লেষণ করে। স্তর: warehouse server → OLAP server → report ও mining tool। **Data mart** এক department-এর ছোট warehouse। **Star schema**-তে মাঝে **fact table**, চারপাশে **dimension table**; dimension আরও ভাঙলে **snowflake**।
+
+</Bn>
+
+## A tiny star schema
+
+<Level level="advanced" />
+
+```sql
+CREATE TABLE dim_product (pid INT PRIMARY KEY, category VARCHAR(10));
+CREATE TABLE fact_sales (pid INT, yr INT, amount INT, FOREIGN KEY (pid) REFERENCES dim_product(pid));
+INSERT INTO dim_product VALUES (1,'food'), (2,'soap');
+INSERT INTO fact_sales VALUES (1,2025,500),(1,2026,700),(2,2025,200),(2,2026,300);
+
+SELECT p.category, f.yr, SUM(f.amount) AS total
+FROM fact_sales AS f JOIN dim_product AS p ON p.pid = f.pid
+GROUP BY p.category, f.yr WITH ROLLUP;
+```
+
+Output:
+
+```text
++----------+------+-------+
+| category | yr   | total |
++----------+------+-------+
+| food     | 2025 |   500 |
+| food     | 2026 |   700 |
+| food     | NULL |  1200 |
+| soap     | 2025 |   200 |
+| soap     | 2026 |   300 |
+| soap     | NULL |   500 |
+| NULL     | NULL |  1700 |
++----------+------+-------+
+```
+
+`WITH ROLLUP` adds subtotals: rows with `NULL` in `yr` total a category, and the last row is the grand total. This "drilling up" is typical OLAP work. Mining personal data brings duties: collect only what you need, protect it, and be honest about its use.
+
+<Bn>
+
+`WITH ROLLUP` subtotal যোগ করে: `yr` ঘরে `NULL` মানে ওই category-র মোট, শেষ row সব মিলিয়ে। এটা OLAP-এর সাধারণ কাজ। ব্যক্তিগত data mine করলে দায়িত্বও আসে: দরকারের বেশি নিও না, সুরক্ষা দাও, ব্যবহার নিয়ে সৎ থাকো।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the first block.
+
+   **Expected output:** support `0.6000`, confidence `0.7500`.
+
+2. Compute on paper the support of *milk → bread*.
+
+   **Expected result:** bills with both: only bill 2, so 1/5 = 0.2.
+
+3. Run the second block.
+
+   **Expected output:** subtotals `1200` for food and `500` for soap, grand total `1700`.
+
+4. Clean up: `DROP DATABASE shop_dm;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "A warehouse is just a big database" | It is designed for historical analysis |
+| Running heavy reports on the live database | Use a warehouse or a copy |
+| Reading association as cause | It shows things occur together |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Finding items bought together is:
+   a) association rule mining  b) normalisation  c) recovery  d) locking
+2. KDD stands for:
+   a) Knowledge Discovery in Databases  b) Key Data Definition  c) Kernel Data Driver  d) Known Data Design
+3. A warehouse mainly stores:
+   a) historical data  b) only today's data  c) source code  d) passwords
+4. The central table of a star schema is the:
+   a) fact table  b) dimension table  c) catalog  d) index
+5. OLTP is used for:
+   a) daily transactions  b) long-term analysis only  c) drawing  d) compiling
+6. Grouping customers without predefined labels is:
+   a) clustering  b) classification  c) regression  d) indexing
+7. A small warehouse for one department is a:
+   a) data mart  b) view  c) schema  d) log
+8. ETL stands for:
+   a) Extract, Transform, Load  b) Enter, Test, List  c) Edit, Transfer, Lock  d) Encode, Tag, Link
+
+## Review questions
+
+**Short**
+
+1. Define data mining.
+2. List the four features of a data warehouse.
+
+**Long**
+
+1. Explain data mining tasks and applications.
+2. Draw and explain data warehouse architecture.
+3. Compare OLTP and OLAP.
+
+## Summary
+
+- **Mining** finds patterns; association has **support** and **confidence**.
+- A **warehouse** holds integrated history, fed by **ETL**, used by **OLAP**.
+
+## Checklist
+
+<Checklist
+  id="dbms/data-mining-and-data-warehouse"
+  items={[
+    'I can explain data mining and its main tasks',
+    'I can calculate support and confidence',
+    'I can draw warehouse architecture',
+    'I can distinguish OLTP and OLAP',
+  ]}
+/>

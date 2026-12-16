@@ -379,25 +379,32 @@
         "title": "ER Model and Relational Model",
         "topics": [
           {
-            "title": "Entity, Entity Sets, Attributes and Keys"
+            "title": "Entity, Entity Sets, Attributes and Keys",
+            "slug": "dbms/entity-attributes-and-keys"
           },
           {
-            "title": "Relationships, Relationship Types and Roles"
+            "title": "Relationships, Relationship Types and Roles",
+            "slug": "dbms/relationships-and-roles"
           },
           {
-            "title": "Structural Constraints and Cardinality"
+            "title": "Structural Constraints and Cardinality",
+            "slug": "dbms/structural-constraints-and-cardinality"
           },
           {
-            "title": "Weak Entity, ER Diagram and Design Issues"
+            "title": "Weak Entity, ER Diagram and Design Issues",
+            "slug": "dbms/weak-entity-er-diagram-and-design"
           },
           {
-            "title": "ER-to-Relational Table Conversion"
+            "title": "ER-to-Relational Table Conversion",
+            "slug": "dbms/er-to-relational-conversion"
           },
           {
-            "title": "Relational Model, Integrity Constraints and Conventional Models"
+            "title": "Relational Model, Integrity Constraints and Conventional Models",
+            "slug": "dbms/relational-model-and-integrity-constraints"
           },
           {
-            "title": "Relational Algebra: Basic Operations"
+            "title": "Relational Algebra: Basic Operations",
+            "slug": "dbms/relational-algebra-basic-operations"
           }
         ]
       },
@@ -405,25 +412,32 @@
         "title": "Relational Database Design and Advanced Concepts",
         "topics": [
           {
-            "title": "Functional Dependencies and Decomposition"
+            "title": "Functional Dependencies and Decomposition",
+            "slug": "dbms/functional-dependencies-and-decomposition"
           },
           {
-            "title": "Desirable Properties of Decomposition"
+            "title": "Desirable Properties of Decomposition",
+            "slug": "dbms/desirable-properties-of-decomposition"
           },
           {
-            "title": "First Normal Form (1NF) and Second Normal Form (2NF)"
+            "title": "First Normal Form (1NF) and Second Normal Form (2NF)",
+            "slug": "dbms/first-and-second-normal-form"
           },
           {
-            "title": "Third Normal Form (3NF) and BCNF"
+            "title": "Third Normal Form (3NF) and BCNF",
+            "slug": "dbms/third-normal-form-and-bcnf"
           },
           {
-            "title": "RDBMS Terminology and Codd's 12 Rules"
+            "title": "RDBMS Terminology and Codd's 12 Rules",
+            "slug": "dbms/rdbms-terminology-and-codds-rules"
           },
           {
-            "title": "Data Mining and Applications; Data Warehouse Architecture"
+            "title": "Data Mining and Applications; Data Warehouse Architecture",
+            "slug": "dbms/data-mining-and-data-warehouse"
           },
           {
-            "title": "Introduction to Big Data, Revision and Final Assessment"
+            "title": "Introduction to Big Data, Revision and Final Assessment",
+            "slug": "dbms/big-data-revision-and-final-assessment"
           }
         ]
       }

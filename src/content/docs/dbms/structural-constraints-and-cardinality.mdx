@@ -1,0 +1,210 @@
+---
+title: "Structural Constraints and Cardinality"
+description: "Cardinality ratios and participation: how many, and whether it is compulsory, and how to enforce them in tables."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Can a student take many courses? Must every employee have a department? These rules shape the tables you will build. They are the **structural constraints** of a relationship.
+
+## Cardinality ratio
+
+The **cardinality ratio** says how many entities on one side can be related to one entity on the other.
+
+| Ratio | Meaning | Example |
+|---|---|---|
+| **1 : 1** | One to one | A principal heads one college; a college has one principal |
+| **1 : N** | One to many | A department has many students; a student has one department |
+| **N : 1** | Many to one | The same, read from the student side |
+| **M : N** | Many to many | Students take courses |
+
+```mermaid
+erDiagram
+    PRINCIPAL ||--|| COLLEGE : heads
+    DEPARTMENT ||--o{ STUDENT : has
+    STUDENT }o--o{ COURSE : takes
+```
+
+This is **crow's foot** notation, common in tools. Read the marks at each end: `||` means exactly one, `o{` means zero or more, and the three-pronged "foot" means many.
+
+<Bn>
+
+**Cardinality ratio** বলে এক দিকের একটা entity অন্য দিকের কটার সঙ্গে যুক্ত হতে পারে: **1:1** (principal-college), **1:N** (department-student), **M:N** (student-course)। ছবিটা **crow's foot** notation: `||` মানে ঠিক একটা, `o{` মানে শূন্য বা অনেক, তিন-শাখা চিহ্ন মানে many।
+
+</Bn>
+
+## Participation
+
+**Participation** says whether every entity must take part.
+
+- **Total** participation: every entity must be in the relationship. Every student must belong to a department. Chen draws a **double line**.
+- **Partial** participation: some may not. Not every teacher heads a department. A single line.
+
+Together, cardinality and participation are often written as **(min, max)**: a student has (1,1) departments; a department has (0,N) students. A minimum of 1 means total participation.
+
+<Bn>
+
+**Participation** বলে অংশ নেওয়া বাধ্যতামূলক কিনা। **Total**: প্রতিটাকে থাকতেই হবে (প্রতি student-এর department আছে), Chen-এ **জোড়া রেখা**। **Partial**: কেউ নাও থাকতে পারে। দুটো মিলিয়ে **(min, max)** লেখা হয়; min ১ মানে total।
+
+</Bn>
+
+<Explain>
+
+"Cardinality says how many, one-to-one, one-to-many or many-to-many, and participation says whether it is compulsory. In tables I enforce them with foreign keys, NOT NULL, UNIQUE and junction tables."
+
+</Explain>
+
+**Analogy.** Seats in a cinema: one ticket, one seat (1:1); one show, many tickets (1:N).
+
+<Bn>
+
+সিনেমা হল: এক টিকিট এক seat (1:1), এক show-তে অনেক টিকিট (1:N)।
+
+</Bn>
+
+## Enforcing constraints in MySQL
+
+<Level level="intermediate" />
+
+| Rule | How |
+|---|---|
+| 1:N | Foreign key on the **N** side |
+| Total participation of the N side | Make that foreign key `NOT NULL` |
+| 1:1 | Foreign key that is also `UNIQUE` |
+| M:N | A junction table with two foreign keys |
+
+```sql
+CREATE DATABASE college_card;
+USE college_card;
+
+CREATE TABLE teachers (tid INT PRIMARY KEY, name VARCHAR(30));
+
+CREATE TABLE departments (
+    did  INT PRIMARY KEY,
+    name VARCHAR(30) NOT NULL,
+    head INT UNIQUE,
+    FOREIGN KEY (head) REFERENCES teachers(tid)
+);
+
+CREATE TABLE students (
+    roll INT PRIMARY KEY,
+    name VARCHAR(30) NOT NULL,
+    did  INT NOT NULL,
+    FOREIGN KEY (did) REFERENCES departments(did)
+);
+
+INSERT INTO teachers VALUES (1, 'Ravi'), (2, 'Sara');
+INSERT INTO departments VALUES (10, 'CS', 1);
+```
+
+Now break each rule:
+
+```sql
+INSERT INTO departments VALUES (20, 'Math', 1);
+INSERT INTO students VALUES (1, 'Meera', NULL);
+```
+
+Output:
+
+```text
+ERROR 1062 (23000): Duplicate entry '1' for key 'departments.head'
+ERROR 1048 (23000): Column 'did' cannot be null
+```
+
+The first is refused because one teacher cannot head two departments (`UNIQUE`). The second is refused because every student must have a department (`NOT NULL`).
+
+<Bn>
+
+**1:N**: N দিকে foreign key। N দিকের **total participation**: সেই key `NOT NULL`। **1:1**: foreign key-র সঙ্গে `UNIQUE`। **M:N**: junction table। উদাহরণে এক teacher দুই department-এর head হতে পারল না, আর department ছাড়া student ঢুকল না।
+
+</Bn>
+
+## What a table cannot easily enforce
+
+<Level level="advanced" />
+
+Rules such as "every department must have **at least one** student" or "a student may take **at most five** courses" cannot be declared with these simple constraints. They are enforced by application logic or by **triggers** (code the database runs automatically on a change). Write such rules down during design, so they are not forgotten.
+
+<Bn>
+
+"প্রতি department-এ **অন্তত একজন** student" বা "একজন student **সর্বোচ্চ পাঁচটা** course", এমন নিয়ম সাধারণ constraint দিয়ে বলা যায় না; application বা **trigger** লাগে। Design-এর সময়ই লিখে রাখো।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the blocks.
+
+   **Expected output:** error `1062` and error `1048`.
+
+2. Run `INSERT INTO departments VALUES (20, 'Math', NULL);`
+
+   **Expected result:** it succeeds: a department may have no head yet (partial participation). `UNIQUE` allows several `NULL`s.
+
+3. State the ratio and participation: passport and person; author and book.
+
+   **Expected result:** 1:1, partial for person and total for passport; M:N, usually total for book.
+
+4. Clean up: `DROP DATABASE college_card;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Putting the foreign key on the "one" side of 1:N | It goes on the "many" side |
+| "Total participation means many" | It means compulsory |
+| Implementing M:N with one foreign key | Use a junction table |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Students and courses usually have a ratio of:
+   a) 1:1  b) 1:N  c) M:N  d) 0:0
+2. Total participation is drawn in Chen notation with a:
+   a) double line  b) dashed line  c) arrowhead only  d) no line
+3. For 1:N, the foreign key goes in:
+   a) the one side  b) the many side  c) a third database  d) nowhere
+4. To force a 1:1 link, the foreign key is also declared:
+   a) `UNIQUE`  b) `DEFAULT`  c) `TEXT`  d) `AUTO`
+5. To force every student to have a department, use:
+   a) `NOT NULL`  b) `SELECT`  c) `VIEW`  d) `INDEX`
+6. (min, max) = (0, N) means participation is:
+   a) total  b) partial  c) impossible  d) one to one
+7. M:N is implemented with:
+   a) a junction table  b) a single column  c) a comment  d) two databases
+
+## Review questions
+
+**Short**
+
+1. What is a cardinality ratio?
+2. Distinguish total and partial participation.
+
+**Long**
+
+1. Explain the structural constraints of relationships with examples.
+2. Show how 1:1, 1:N and M:N are enforced in tables.
+
+## Summary
+
+- **Cardinality**: 1:1, 1:N, M:N. **Participation**: total or partial.
+- Enforce with foreign keys, `NOT NULL`, `UNIQUE` and junction tables.
+
+## Checklist
+
+<Checklist
+  id="dbms/structural-constraints-and-cardinality"
+  items={[
+    'I can explain each cardinality ratio',
+    'I can tell total from partial participation',
+    'I can read crow’s foot notation',
+    'I can enforce a ratio in MySQL',
+  ]}
+/>

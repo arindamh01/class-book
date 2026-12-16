@@ -1,0 +1,252 @@
+---
+title: "Functional Dependencies and Decomposition"
+description: "What it means for one column to determine another, how to find keys with closure, and why we split tables."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+One wide table holds student, course and teacher details. A teacher changes their phone number, and you must update forty rows. Miss one and the database now holds two numbers. The cure starts with understanding **which column decides which**.
+
+## The problem: anomalies
+
+A badly designed table causes three kinds of trouble, called **anomalies**.
+
+| Anomaly | What goes wrong |
+|---|---|
+| **Update** | One fact is in many rows; change some and they disagree |
+| **Insertion** | You cannot record a course until a student joins it |
+| **Deletion** | Removing the last student also loses the course details |
+
+<Bn>
+
+খারাপ design-এর তিন সমস্যা বা **anomaly**: **Update** (একই তথ্য অনেক row-এ, কিছু বদলালে গরমিল), **Insertion** (student না থাকলে course রাখা যায় না), **Deletion** (শেষ student মুছলে course-এর তথ্যও হারায়)।
+
+</Bn>
+
+## Functional dependency
+
+Attribute set `X` **functionally determines** `Y`, written `X → Y`, when any two rows with the same `X` must have the same `Y`.
+
+- `roll → name`: one roll number has exactly one name.
+- `course_code → course_title`
+- `(roll, course_code) → grade`
+
+`name → roll` does **not** hold, because two students can share a name. A dependency is a **rule about the real world**, not something you prove from today's rows. Data can only show that a rule is **broken**.
+
+<Bn>
+
+`X → Y` মানে দুই row-এ `X` সমান হলে `Y`-ও সমান হবেই। `roll → name` সত্য, `name → roll` নয়। Dependency **বাস্তব জগতের নিয়ম**; data দেখে নিয়ম প্রমাণ করা যায় না, শুধু ভাঙা ধরা যায়।
+
+</Bn>
+
+A **trivial** dependency is one where `Y` is part of `X`, such as `(roll, name) → name`.
+
+## Armstrong's axioms and closure
+
+<Level level="intermediate" />
+
+Three rules, **Armstrong's axioms**, derive every dependency that follows from a given set:
+
+| Axiom | Rule |
+|---|---|
+| **Reflexivity** | If `Y` is part of `X`, then `X → Y` |
+| **Augmentation** | If `X → Y`, then `XZ → YZ` |
+| **Transitivity** | If `X → Y` and `Y → Z`, then `X → Z` |
+
+The **closure** `X+` is everything that `X` determines. If `X+` contains **all** attributes, `X` is a super key.
+
+**Worked example.** `R(A, B, C, D)` with `A → B` and `B → C`.
+
+1. Start: `A+` = `A`.
+2. `A → B` adds `B`. `B → C` adds `C`. So `A+` = `ABC`. `D` is missing, so `A` is not a key.
+3. `AD+` = `ABCD`. So `AD` is a super key, and since neither `A` nor `D` alone works, it is a **candidate key**.
+
+The same method as a program:
+
+```js
+function closure(start, fds) {
+  const result = new Set(start);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const [left, right] of fds) {
+      if (left.every((a) => result.has(a))) {
+        for (const a of right) {
+          if (!result.has(a)) { result.add(a); changed = true; }
+        }
+      }
+    }
+  }
+  return [...result].sort().join("");
+}
+
+const fds = [[["A"], ["B"]], [["B"], ["C"]]];
+console.log("A+  =", closure(["A"], fds));
+console.log("AD+ =", closure(["A", "D"], fds));
+```
+
+Output:
+
+```text
+A+  = ABC
+AD+ = ABCD
+```
+
+The program keeps applying any dependency whose left side is already known, until nothing new appears.
+
+<Bn>
+
+**Closure** `X+` মানে `X` দিয়ে যা যা নির্ধারিত হয়। সব attribute এলে `X` super key। উদাহরণে `A+` = `ABC` (D নেই), আর `AD+` = `ABCD`, তাই `AD` candidate key। Program-টা বারবার সেই dependency প্রয়োগ করে যার বাঁদিক জানা, যতক্ষণ নতুন কিছু না আসে।
+
+</Bn>
+
+## Finding violations in data
+
+```sql
+CREATE DATABASE college_fd;
+USE college_fd;
+
+CREATE TABLE enrolled (roll INT, name VARCHAR(30), course VARCHAR(10), teacher VARCHAR(30));
+INSERT INTO enrolled VALUES
+    (1,'Meera','DB','Ravi'), (2,'Arjun','DB','Ravi'),
+    (1,'Meera','MA','Sara'), (3,'Nila','DB','Sara');
+
+SELECT course, COUNT(DISTINCT teacher) AS teachers
+FROM enrolled
+GROUP BY course
+HAVING COUNT(DISTINCT teacher) > 1;
+```
+
+Output:
+
+```text
++--------+----------+
+| course | teachers |
++--------+----------+
+| DB     |        2 |
++--------+----------+
+```
+
+The rule `course → teacher` is broken for `DB`. Either the data is wrong or the rule is. `HAVING` filters groups, as `WHERE` filters rows.
+
+<Bn>
+
+`course → teacher` নিয়ম `DB`-তে ভেঙেছে: দুই teacher। হয় data ভুল, নয়তো নিয়মটাই। `HAVING` group বাছে, `WHERE` row বাছে।
+
+</Bn>
+
+## Decomposition
+
+**Decomposition** replaces one table with two or more smaller ones, so that each fact is stored once. The pieces must be joinable back into the original. The next chapter says exactly when a split is safe.
+
+```mermaid
+flowchart LR
+    B["enrolled(roll, name, course, teacher)"] --> S["students(roll, name)"]
+    B --> C["courses(course, teacher)"]
+    B --> E["takes(roll, course)"]
+```
+
+<Explain>
+
+"A functional dependency says one set of columns fixes another. When facts depend on only part of a table's key, or on a non-key column, we get anomalies, so we decompose the table and use joins to put it back together."
+
+</Explain>
+
+**Analogy.** One drawer holding bills, photos and keys: finding and updating anything is painful. Separate labelled drawers, each about one thing, fix it.
+
+<Bn>
+
+একটা drawer-এ বিল, ছবি, চাবি সব ঠাসা থাকলে খোঁজা ও বদলানো কষ্ট। আলাদা লেবেল-দেওয়া drawer, প্রতিটা একটাই বিষয়ের, সমাধান।
+
+</Bn>
+
+## Advanced: cover and keys
+
+<Level level="advanced" />
+
+A **minimal (canonical) cover** is a smallest set of dependencies that means the same as the original: one attribute on each right side, no extra attribute on a left side, and no redundant dependency. An attribute that never appears on any right side must be part of **every** candidate key. In the example, `D` is such an attribute, and so is `A`.
+
+<Bn>
+
+**Minimal cover** হলো একই মানের সবচেয়ে ছোট dependency set। যে attribute কোনো ডানদিকে আসে না, সেটা **প্রতিটা** candidate key-তে থাকবেই (উদাহরণে `A` ও `D`)।
+
+</Bn>
+
+## Lab
+
+**Setup:** Node.js and a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the closure program.
+
+   **Expected output:** `A+  = ABC` and `AD+ = ABCD`.
+
+2. Run the SQL.
+
+   **Expected output:** one row, `DB` with `2` teachers.
+
+3. Add `[["C"], ["D"]]` to `fds` and print `A+` again.
+
+   **Expected result:** `ABCD`, so `A` alone is now a key.
+
+4. Clean up: `DROP DATABASE college_fd;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Deriving rules from sample data | Rules come from the requirements |
+| "`X → Y` means `Y → X`" | Not in general |
+| Splitting with no common column | The pieces can then not be joined correctly |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `roll → name` means:
+   a) one roll has one name  b) one name has one roll  c) names are keys  d) rolls repeat
+2. Which anomaly stops you adding a course with no students?
+   a) update  b) insertion  c) deletion  d) recovery
+3. `X → Y` and `Y → Z` give `X → Z` by:
+   a) reflexivity  b) augmentation  c) transitivity  d) selection
+4. If `X+` has all attributes, `X` is a:
+   a) super key  b) foreign key  c) view  d) domain
+5. A trivial dependency has:
+   a) the right side within the left  b) no left side  c) two keys  d) a null
+6. Data in a table can:
+   a) prove a dependency  b) only show a violation  c) create a rule  d) delete a rule
+7. Replacing one table with smaller ones is:
+   a) decomposition  b) integration  c) indexing  d) abstraction
+
+## Review questions
+
+**Short**
+
+1. What is a functional dependency?
+2. State Armstrong's axioms.
+
+**Long**
+
+1. Explain the three anomalies with examples.
+2. Find the closure and candidate keys of a relation you choose, showing every step.
+
+## Summary
+
+- `X → Y`: same `X`, same `Y`. A rule, not an observation.
+- **Closure** finds keys. **Armstrong's axioms** derive dependencies.
+- **Decomposition** removes anomalies.
+
+## Checklist
+
+<Checklist
+  id="dbms/functional-dependencies-and-decomposition"
+  items={[
+    'I can explain the three anomalies',
+    'I can read and write functional dependencies',
+    'I can compute a closure and find a candidate key',
+    'I can find a violated dependency with SQL',
+  ]}
+/>

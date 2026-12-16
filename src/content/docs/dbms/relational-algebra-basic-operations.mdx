@@ -1,0 +1,269 @@
+---
+title: "Relational Algebra: Basic Operations"
+description: Selection, projection, union, difference, product and rename, and the SQL that does the same work.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+SQL tells the database what you want. Underneath, the database works with a small set of operations on tables. That set is **relational algebra**, and if you know it, SQL stops being magic.
+
+## What it is
+
+**Relational algebra** is a set of operations that take one or two relations and produce a **new relation**. Because the result is a relation, operations can be **combined**.
+
+| Symbol | Name | Does | SQL |
+|---|---|---|---|
+| σ (sigma) | **Selection** | Keeps rows that satisfy a condition | `WHERE` |
+| π (pi) | **Projection** | Keeps chosen columns | `SELECT` column list, with `DISTINCT` |
+| ∪ | **Union** | Rows in either | `UNION` |
+| − | **Set difference** | Rows in the first but not the second | `EXCEPT` |
+| × | **Cartesian product** | Every row of one with every row of the other | `CROSS JOIN` |
+| ρ (rho) | **Rename** | Gives a new name | `AS` |
+
+These six are the usual **basic** operations. **Intersection**, **join** and **division** can be built from them.
+
+<Bn>
+
+**Relational algebra** হলো table নিয়ে কিছু operation, যা একটা বা দুটো relation নিয়ে **নতুন relation** দেয়, তাই একটার পর একটা জোড়া যায়। **σ** row বাছে (`WHERE`), **π** column বাছে, **∪** দুটোর যেকোনোটায়, **−** প্রথমে আছে দ্বিতীয়ে নেই, **×** প্রতিটার সঙ্গে প্রতিটা, **ρ** নতুন নাম। Intersection, join আর division এগুলো দিয়েই বানানো যায়।
+
+</Bn>
+
+<Explain>
+
+"Relational algebra is a set of operations on tables that return tables. Selection picks rows, projection picks columns, and union, difference, product and rename let us combine them. SQL queries are built on these."
+
+</Explain>
+
+**Analogy.** Kitchen steps: each step takes ingredients and gives something that the next step can use.
+
+<Bn>
+
+রান্নার ধাপের মতো: প্রতিটা ধাপের ফল পরের ধাপের উপকরণ।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    R[students] -->|σ city = Kolkata| S1[fewer rows]
+    S1 -->|π name| S2[one column]
+```
+
+## Selection and projection
+
+<Level level="intermediate" />
+
+```sql
+CREATE DATABASE college_ra;
+USE college_ra;
+
+CREATE TABLE cricket (name VARCHAR(20), city VARCHAR(20));
+CREATE TABLE football (name VARCHAR(20), city VARCHAR(20));
+INSERT INTO cricket VALUES ('Meera','Kolkata'), ('Arjun','Howrah'), ('Nila','Kolkata');
+INSERT INTO football VALUES ('Arjun','Howrah'), ('Ravi','Siliguri');
+
+-- σ city = 'Kolkata' (cricket)
+SELECT * FROM cricket WHERE city = 'Kolkata';
+
+-- π city (cricket)
+SELECT DISTINCT city FROM cricket ORDER BY city;
+```
+
+Output:
+
+```text
++-------+---------+
+| name  | city    |
++-------+---------+
+| Meera | Kolkata |
+| Nila  | Kolkata |
++-------+---------+
++---------+
+| city    |
++---------+
+| Howrah  |
+| Kolkata |
++---------+
+```
+
+The lines starting with `--` are comments. Projection in algebra removes duplicates, which is why `DISTINCT` is needed: plain `SELECT city` would show Kolkata twice.
+
+<Bn>
+
+`--` দিয়ে শুরু লাইন comment। Algebra-য় π duplicate সরায়, তাই `DISTINCT` লাগে; না দিলে Kolkata দুবার আসত।
+
+</Bn>
+
+## Union, difference, product
+
+```sql
+-- cricket ∪ football
+SELECT name FROM cricket UNION SELECT name FROM football ORDER BY name;
+
+-- cricket − football
+SELECT name FROM cricket EXCEPT SELECT name FROM football ORDER BY name;
+
+-- cricket ∩ football
+SELECT name FROM cricket INTERSECT SELECT name FROM football;
+```
+
+Output:
+
+```text
++-------+
+| name  |
++-------+
+| Arjun |
+| Meera |
+| Nila  |
+| Ravi  |
++-------+
++-------+
+| name  |
++-------+
+| Meera |
+| Nila  |
++-------+
++-------+
+| name  |
++-------+
+| Arjun |
++-------+
+```
+
+`UNION`, `EXCEPT` and `INTERSECT` require the two sides to be **union compatible**: the same number of columns with compatible types. `UNION` removes duplicates; `UNION ALL` keeps them. MySQL supports `EXCEPT` and `INTERSECT` from version 8.0.31.
+
+```sql
+SELECT COUNT(*) AS rows_in_product FROM cricket CROSS JOIN football;
+```
+
+Output:
+
+```text
++-----------------+
+| rows_in_product |
++-----------------+
+|               6 |
++-----------------+
+```
+
+Three rows times two rows gives six: the **Cartesian product**.
+
+<Bn>
+
+`UNION`, `EXCEPT`, `INTERSECT`-এর দুই দিকে সমান সংখ্যার, মানানসই type-এর column লাগে (**union compatible**)। `UNION` duplicate সরায়, `UNION ALL` রাখে। ৩ × ২ = ৬ হলো **Cartesian product**।
+
+</Bn>
+
+## Join and combining operations
+
+<Level level="advanced" />
+
+A **join** is a product followed by a selection. These two queries give the same result:
+
+```sql
+SELECT c.name FROM cricket AS c CROSS JOIN football AS f WHERE c.name = f.name;
+
+SELECT c.name FROM cricket AS c JOIN football AS f ON c.name = f.name;
+```
+
+Output:
+
+```text
++-------+
+| name  |
++-------+
+| Arjun |
++-------+
++-------+
+| name  |
++-------+
+| Arjun |
++-------+
+```
+
+The DBMS **optimizer** uses such equivalences. For example, applying a selection **early** makes the intermediate tables smaller.
+
+<Bn>
+
+**Join** = product-এর পর selection। দুটো query একই ফল দেয়। Optimizer এমন সমতা কাজে লাগায়, যেমন selection আগে করলে মাঝের table ছোট হয়।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the blocks.
+
+   **Expected output:** as printed above.
+
+2. Write and run: names of cricket players from Howrah.
+
+   **Expected result:** `Arjun`, using `SELECT name FROM cricket WHERE city = 'Howrah';`
+
+3. Write the algebra for task 2.
+
+   **Expected result:** π name (σ city = 'Howrah' (cricket)).
+
+4. Clean up: `DROP DATABASE college_ra;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Confusing σ and π | σ picks rows, π picks columns |
+| Thinking SQL `SELECT` is the algebra selection | SQL's column list is projection; `WHERE` is selection |
+| Union of tables with different columns | They must be union compatible |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Selection is written:
+   a) π  b) σ  c) ρ  d) ∪
+2. Projection chooses:
+   a) rows  b) columns  c) databases  d) users
+3. A Cartesian product of 4 rows and 5 rows has:
+   a) 9 rows  b) 20 rows  c) 5 rows  d) 1 row
+4. Which SQL keyword corresponds to set difference?
+   a) `EXCEPT`  b) `UNION`  c) `AS`  d) `WHERE`
+5. ρ means:
+   a) rename  b) remove  c) repeat  d) reduce
+6. A join is equivalent to:
+   a) product then selection  b) union then delete  c) projection only  d) rename only
+7. `UNION` differs from `UNION ALL` because it:
+   a) removes duplicates  b) adds rows  c) sorts always  d) deletes tables
+
+## Review questions
+
+**Short**
+
+1. What is relational algebra?
+2. Write the symbols for selection, projection and union.
+
+**Long**
+
+1. Explain the basic operations with examples.
+2. Express a query in algebra and in SQL, and explain each step.
+
+## Summary
+
+- σ rows, π columns, ∪ −  × ρ.
+- Results are relations, so operations combine.
+- A join is a product followed by a selection.
+
+## Checklist
+
+<Checklist
+  id="dbms/relational-algebra-basic-operations"
+  items={[
+    'I can name and use the six basic operations',
+    'I can write the SQL for each',
+    'I can write a query in algebra form',
+    'I can explain what union compatible means',
+  ]}
+/>

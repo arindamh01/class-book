@@ -1,0 +1,236 @@
+---
+title: "ER-to-Relational Table Conversion"
+description: The step-by-step rules for turning an ER diagram into tables, keys and foreign keys.
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You have drawn the diagram. The database does not understand rectangles and diamonds, only tables. This chapter is the recipe for translating one into the other.
+
+## The rules
+
+| Step | ER construct | Becomes |
+|---|---|---|
+| 1 | Strong entity | A table; its key is the primary key |
+| 2 | Weak entity | A table with the owner's key plus the partial key |
+| 3 | 1:1 relationship | A foreign key, declared `UNIQUE`, preferably on the total-participation side |
+| 4 | 1:N relationship | A foreign key on the **N** side |
+| 5 | M:N relationship | A new junction table with both keys |
+| 6 | Multivalued attribute | A new table: owner key plus the value |
+| 7 | Ternary or higher | A new table with all the keys |
+
+Two more rules for attributes: a **composite** attribute becomes its simple parts as columns, and a **derived** attribute is not stored. A relationship's own attributes go into the table that represents the relationship.
+
+<Bn>
+
+নিয়ম: **strong entity** → table; **weak entity** → owner-এর key সহ table; **1:1** → `UNIQUE` foreign key (total দিকে ভালো); **1:N** → **N** দিকে foreign key; **M:N** → **junction table**; **multivalued** → আলাদা table; **ternary** → সব key নিয়ে নতুন table। **Composite** অংশগুলো আলাদা column হয়, **derived** রাখা হয় না, আর relationship-এর attribute যায় সেই table-এ যেটা সম্পর্কটা রাখে।
+
+</Bn>
+
+<Explain>
+
+"Each entity becomes a table. A one-to-many relationship becomes a foreign key on the many side, a many-to-many becomes its own table, and a multivalued attribute also gets its own table."
+
+</Explain>
+
+**Analogy.** Translating a building plan into a shopping list: each drawn thing turns into something concrete you can order.
+
+<Bn>
+
+বাড়ির নকশা থেকে কেনার তালিকা বানানোর মতো: আঁকা প্রতিটা জিনিস বাস্তব কিছুতে বদলায়।
+
+</Bn>
+
+## The source diagram
+
+```mermaid
+erDiagram
+    DEPARTMENT ||--o{ STUDENT : has
+    STUDENT ||--o{ ENROLMENT : makes
+    COURSE ||--o{ ENROLMENT : receives
+    STUDENT ||--o{ PHONE : owns
+```
+
+`Student` has a composite name and a multivalued phone. *Enrols* is M:N with a `grade`.
+
+## The result in SQL
+
+<Level level="intermediate" />
+
+```sql
+CREATE DATABASE college_map;
+USE college_map;
+
+CREATE TABLE departments (did INT PRIMARY KEY, name VARCHAR(30) NOT NULL);
+
+CREATE TABLE students (
+    roll       INT PRIMARY KEY,
+    first_name VARCHAR(30) NOT NULL,
+    last_name  VARCHAR(30) NOT NULL,
+    did        INT NOT NULL,
+    FOREIGN KEY (did) REFERENCES departments(did)
+);
+
+CREATE TABLE student_phones (
+    roll  INT,
+    phone CHAR(10),
+    PRIMARY KEY (roll, phone),
+    FOREIGN KEY (roll) REFERENCES students(roll) ON DELETE CASCADE
+);
+
+CREATE TABLE courses (code VARCHAR(10) PRIMARY KEY, title VARCHAR(50));
+
+CREATE TABLE enrolments (
+    roll  INT,
+    code  VARCHAR(10),
+    grade CHAR(2),
+    PRIMARY KEY (roll, code),
+    FOREIGN KEY (roll) REFERENCES students(roll),
+    FOREIGN KEY (code) REFERENCES courses(code)
+);
+
+SHOW TABLES;
+```
+
+Output:
+
+```text
++-----------------------+
+| Tables_in_college_map |
++-----------------------+
+| courses               |
+| departments           |
+| enrolments            |
+| student_phones        |
+| students              |
++-----------------------+
+```
+
+Now put in data and put it back together:
+
+```sql
+INSERT INTO departments VALUES (10, 'CS');
+INSERT INTO students VALUES (1, 'Meera', 'Das', 10);
+INSERT INTO student_phones VALUES (1, '9000000001'), (1, '9000000002');
+INSERT INTO courses VALUES ('DB', 'DBMS');
+INSERT INTO enrolments VALUES (1, 'DB', 'A');
+
+SELECT s.first_name, d.name AS dept, p.phone, c.title, e.grade
+FROM students AS s
+JOIN departments AS d ON d.did = s.did
+JOIN student_phones AS p ON p.roll = s.roll
+JOIN enrolments AS e ON e.roll = s.roll
+JOIN courses AS c ON c.code = e.code
+ORDER BY p.phone;
+```
+
+Output:
+
+```text
++------------+------+------------+-------+-------+
+| first_name | dept | phone      | title | grade |
++------------+------+------------+-------+-------+
+| Meera      | CS   | 9000000001 | DBMS  | A     |
+| Meera      | CS   | 9000000002 | DBMS  | A     |
++------------+------+------------+-------+-------+
+```
+
+Two result rows, because Meera has two phones. The repetition is only in the **result**; each fact is stored once.
+
+<Bn>
+
+Result-এ দুটো row কারণ Meera-র দুটো phone। পুনরাবৃত্তি শুধু **ফলাফলে**, রাখা আছে একবারই।
+
+</Bn>
+
+## Traps
+
+<Level level="advanced" />
+
+- **Do not put a multivalued attribute in one column** such as `'900..., 900...'`. You cannot search, index or constrain it properly.
+- **Do not create `phone1`, `phone2` columns.** The next student has three.
+- **Merging for 1:1** is sometimes right: if both sides have total participation, one table may be enough.
+- **Name foreign keys clearly**, for example `manager_id`, not `id2`.
+
+<Bn>
+
+একটা column-এ কমা দিয়ে অনেক phone রেখো না, `phone1`, `phone2`-ও না। 1:1-এ দুই দিকই total হলে এক table চলতে পারে। Foreign key-র নাম পরিষ্কার রাখো।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the blocks.
+
+   **Expected output:** five tables, then two rows.
+
+2. Delete the student's enrolment, then the student: `DELETE FROM enrolments WHERE roll = 1; DELETE FROM students WHERE roll = 1;`
+
+   **Expected result:** `SELECT COUNT(*) FROM student_phones;` returns `0`, because of the cascade.
+
+3. Convert on paper: a `Doctor` treats many `Patient`s, each patient has many doctors, and each visit has a date.
+
+   **Expected result:** `doctors`, `patients`, and `visits(doctor_id, patient_id, visit_date)` with the date in the key so that repeat visits are allowed.
+
+4. Clean up: `DROP DATABASE college_map;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| One table for an M:N relationship's two entities | Three tables |
+| Foreign key on the "one" side | On the "many" side |
+| Storing derived values | Compute them when asked |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A strong entity becomes:
+   a) a table  b) a column  c) an index  d) a view
+2. A 1:N relationship becomes:
+   a) a foreign key on the N side  b) a new database  c) a foreign key on the 1 side  d) a role
+3. An M:N relationship becomes:
+   a) one column  b) a junction table  c) a view  d) nothing
+4. A multivalued attribute becomes:
+   a) a separate table  b) a comma list  c) a derived column  d) a key only
+5. A derived attribute is:
+   a) not stored  b) the primary key  c) stored twice  d) a table
+6. A weak entity table's primary key includes:
+   a) the owner's key and the partial key  b) only the partial key  c) only a new number always  d) nothing
+7. Composite attributes become:
+   a) their parts as columns  b) one text blob  c) a new database  d) a trigger
+
+## Review questions
+
+**Short**
+
+1. How is an M:N relationship converted?
+2. How is a multivalued attribute converted?
+
+**Long**
+
+1. Explain all the steps of ER-to-relational mapping with an example.
+2. Convert a library ER diagram into tables and justify each key.
+
+## Summary
+
+- Entity → table. 1:N → foreign key on the N side. M:N and multivalued → new tables.
+- Composite → columns. Derived → not stored.
+
+## Checklist
+
+<Checklist
+  id="dbms/er-to-relational-conversion"
+  items={[
+    'I can state the mapping rules',
+    'I can convert an ER diagram into tables',
+    'I can choose the primary and foreign keys',
+  ]}
+/>

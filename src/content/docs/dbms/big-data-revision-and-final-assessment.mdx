@@ -1,0 +1,207 @@
+---
+title: "Introduction to Big Data, Revision and Final Assessment"
+description: "What makes data big, the tools for handling it, and a full-subject revision with practice questions and a final task."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+One server and one database serve a college well. A service used by crowds produces more data, faster and in more shapes, than one machine can handle. That is where **big data** begins.
+
+## Big data
+
+**Big data** means data whose **size, speed or variety** is too much for traditional tools on a single machine. The classic **three Vs**, described by Doug Laney in 2001:
+
+| V | Meaning |
+|---|---|
+| **Volume** | Very large amounts |
+| **Velocity** | Arriving fast, often continuously |
+| **Variety** | Tables, text, images, logs, sensor readings |
+
+Two more are often added: **veracity** (how trustworthy it is) and **value** (whether it is useful).
+
+Data is also described as **structured** (tables), **semi-structured** (JSON, XML) and **unstructured** (text, video).
+
+<Bn>
+
+**Big data** মানে এমন data যার **পরিমাণ, গতি বা বৈচিত্র্য** একটা machine-এর প্রচলিত tool সামলাতে পারে না। তিন V: **Volume, Velocity, Variety**; সঙ্গে **Veracity** (কতটা বিশ্বাসযোগ্য) আর **Value**। Data **structured** (table), **semi-structured** (JSON) বা **unstructured** (ছবি, লেখা, video)।
+
+</Bn>
+
+## Handling it: many machines
+
+<Level level="intermediate" />
+
+The key idea is to **split the data and the work** across a cluster of machines.
+
+| Tool | Role |
+|---|---|
+| **HDFS** (Hadoop Distributed File System) | Stores files in blocks, copied across machines |
+| **MapReduce** | Processes data in parallel: *map*, then *reduce* |
+| **YARN** | Shares the cluster's resources |
+| **Apache Spark** | A fast processing engine that can keep data in memory |
+| **NoSQL databases** | Spread data across machines |
+
+The MapReduce idea on one machine:
+
+```js
+const lines = ["data is big", "big data is fast"];
+
+// map: every word becomes a pair (word, 1)
+const pairs = lines.flatMap((line) => line.split(" ").map((w) => [w, 1]));
+
+// shuffle and reduce: add up the pairs that share a word
+const counts = {};
+for (const [word, one] of pairs) counts[word] = (counts[word] || 0) + one;
+
+console.log(counts);
+```
+
+Output:
+
+```text
+{ data: 2, is: 2, big: 2, fast: 1 }
+```
+
+In a cluster, different machines run the *map* step on different blocks, and the framework brings equal words together for *reduce*.
+
+<Bn>
+
+মূল কৌশল: data আর কাজ অনেক machine-এ **ভাগ করা**। **HDFS** file টুকরো করে কপিসহ রাখে, **MapReduce** সমান্তরালে কাজ করে (*map*: প্রতিটা শব্দকে (শব্দ, ১); *reduce*: যোগ), **YARN** resource ভাগ করে, **Spark** memory ব্যবহার করে দ্রুত চালায়।
+
+</Bn>
+
+<Explain>
+
+"Big data is data too large, fast or varied for one machine. We split it across a cluster, process it in parallel with ideas like MapReduce, and store it in distributed systems."
+
+</Explain>
+
+**Analogy.** Counting votes for a whole country: each booth counts its own (map), then the totals are added (reduce).
+
+<Bn>
+
+সারা দেশের ভোট গোনা: প্রতিটা booth নিজের গোনে (map), তারপর যোগ হয় (reduce)।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    D[Big data] --> M1[Map on node 1] --> R[Reduce]
+    D --> M2[Map on node 2] --> R
+    R --> O[Result]
+```
+
+## A trade-off to know
+
+<Level level="advanced" />
+
+When data is spread over machines, the network between them can fail. The **CAP theorem** says that during such a **partition**, a distributed system must give up either **consistency** (everyone sees the latest value) or **availability** (every request gets an answer). Relational databases are not obsolete: they remain the right choice for money and records, and big data tools sit beside them.
+
+<Bn>
+
+**CAP theorem**: machine-গুলোর মাঝের network ভাঙলে (**partition**) হয় **consistency** (সবাই সর্বশেষ মান দেখে), নয় **availability** (প্রতিটা অনুরোধ উত্তর পায়) ছাড়তে হয়। Relational database বাতিল হয়নি; টাকা আর record-এর জন্য এটাই ঠিক, big data tool পাশে থাকে।
+
+</Bn>
+
+## Whole-subject revision
+
+| Part | Ideas to be able to explain |
+|---|---|
+| [Fundamentals](/class-book/dbms/revision-fundamentals/) | DBMS against files, abstraction, users, pros and cons |
+| [Architecture](/class-book/dbms/revision-architecture/) | Models, schemas, three levels, independence, SQL families, modules |
+| ER and relational | [Entities](/class-book/dbms/entity-attributes-and-keys/), [ER to tables](/class-book/dbms/er-to-relational-conversion/), [constraints](/class-book/dbms/relational-model-and-integrity-constraints/), [algebra](/class-book/dbms/relational-algebra-basic-operations/) |
+| Design and advanced | [Dependencies](/class-book/dbms/functional-dependencies-and-decomposition/), [normal forms](/class-book/dbms/third-normal-form-and-bcnf/), [Codd](/class-book/dbms/rdbms-terminology-and-codds-rules/), [warehouse](/class-book/dbms/data-mining-and-data-warehouse/), big data |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. The three classic Vs are:
+   a) Volume, Velocity, Variety  b) View, Value, Version  c) Vector, Virus, Volume  d) Valid, Visible, Verbal
+2. HDFS is used for:
+   a) distributed storage  b) drawing diagrams  c) writing CSS  d) user login only
+3. The second step after *map* gathers and sums in:
+   a) reduce  b) select  c) commit  d) index
+4. CAP stands for Consistency, Availability and:
+   a) Partition tolerance  b) Performance  c) Privacy  d) Parallelism
+5. Which normal form removes partial dependency?
+   a) 1NF  b) 2NF  c) 3NF  d) BCNF
+6. A foreign key protects:
+   a) referential integrity  b) speed  c) encryption  d) backup
+7. Which level of the three-schema architecture is closest to storage?
+   a) external  b) conceptual  c) internal  d) view
+8. A JSON document is best described as:
+   a) semi-structured  b) unstructured video  c) a fact table  d) a relation in 3NF
+9. Which operation keeps chosen rows?
+   a) selection  b) projection  c) rename  d) product
+10. Which statement removes a table and its data?
+    a) `DELETE`  b) `DROP TABLE`  c) `REVOKE`  d) `ROLLBACK`
+
+## Final assessment
+
+**Long questions**
+
+1. Why do we use a DBMS? Explain with the three-schema architecture.
+2. Draw an ER diagram for an online shop and convert it into tables.
+3. Normalise a given bill table up to 3NF, showing the dependencies.
+4. Explain data warehouse architecture and data mining.
+5. What is big data? Explain its characteristics and tools.
+
+**Capstone task.** Design a database for a small **online food order** service: customers, restaurants, menu items, orders and order lines.
+
+1. Draw the ER diagram.
+2. Convert it to tables in 3NF, with primary keys, foreign keys and at least one `CHECK`.
+3. Insert sample data and write three queries: a join, a group total, and a view.
+4. Show one transaction with `ROLLBACK`.
+5. Write one paragraph on what you would move to a data warehouse, and why.
+
+**Marking guide (what a good answer shows):** correct entities and cardinality, keys that make sense, no partial or transitive dependency, working queries, and clear reasons.
+
+<Bn>
+
+শেষ কাজ: **online food order** service-এর database বানাও: ER diagram → 3NF table (key, `CHECK`) → sample data ও তিনটে query (join, group total, view) → একটা `ROLLBACK` → warehouse-এ কী যাবে তা নিয়ে এক অনুচ্ছেদ।
+
+</Bn>
+
+## Lab
+
+**Setup:** Node.js.
+
+1. Save the word-count program and run `node count.js`.
+
+   **Expected output:** `data`, `is` and `big` counted `2`, and `fast` counted `1`.
+
+2. Add a third line, `"fast data"`, and run again.
+
+   **Expected result:** `data` becomes `3` and `fast` becomes `2`.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Big data only means large size" | Speed and variety matter too |
+| "NoSQL makes relational databases obsolete" | They serve different needs |
+| "CAP means always choose two forever" | The choice matters during a network partition |
+
+## Summary
+
+- Big data: **volume, velocity, variety**, plus veracity and value.
+- Split storage and work across a cluster: HDFS, MapReduce, Spark.
+- You have completed the subject: from data to design to scale.
+
+## Checklist
+
+<Checklist
+  id="dbms/big-data-revision-and-final-assessment"
+  items={[
+    'I can explain the Vs of big data',
+    'I can describe MapReduce with an example',
+    'I can state the CAP theorem',
+    'I answered the practice questions without looking back',
+    'I completed the capstone task',
+  ]}
+/>

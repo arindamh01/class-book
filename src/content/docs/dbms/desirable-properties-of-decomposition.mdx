@@ -1,0 +1,221 @@
+---
+title: "Desirable Properties of Decomposition"
+description: "Lossless join, dependency preservation and reduced redundancy: how to tell a good split from a harmful one."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Splitting a table is easy. Splitting it **without losing information** is the skill. Some splits look sensible and quietly invent rows that never existed.
+
+## The three properties
+
+| Property | Question it answers |
+|---|---|
+| **Lossless (non-additive) join** | Joining the pieces gives back exactly the original rows? |
+| **Dependency preservation** | Can every rule still be checked within one table? |
+| **Reduced redundancy** | Is each fact stored once? |
+
+The first is **essential**. The second is very desirable. The third is the reason for splitting at all.
+
+<Bn>
+
+ভালো decomposition-এর তিন গুণ: **lossless join** (জুড়লে হুবহু আসল row ফেরে, এটা **বাধ্যতামূলক**), **dependency preservation** (প্রতিটা নিয়ম একটা table-এই যাচাই করা যায়), আর **redundancy কমা**।
+
+</Bn>
+
+<Explain>
+
+"A good decomposition lets me join the pieces back without gaining or losing rows, keeps the rules checkable, and removes repetition. Lossless join is compulsory."
+
+</Explain>
+
+**Analogy.** Cutting a photograph: if the pieces fit back exactly, nothing is lost. If two pieces fit in several ways, you cannot know which was original.
+
+<Bn>
+
+ছবি কাটার মতো: টুকরো ঠিকমতো জুড়লে কিছু হারায় না; একাধিকভাবে জোড়া গেলে আসলটা কোনটা বলা যায় না।
+
+</Bn>
+
+## The test for a lossless join
+
+For a split of `R` into `R1` and `R2`, the join is lossless if the **common attributes** form a **key of `R1` or of `R2`**.
+
+```mermaid
+flowchart TD
+    Q{"Is the common column a key of one side?"}
+    Q -->|Yes| L[Lossless join]
+    Q -->|No| S[Extra, false rows may appear]
+```
+
+<Bn>
+
+দুই ভাগে ভাঙলে **সাধারণ column** যদি যেকোনো এক ভাগের **key** হয়, তবে join lossless।
+
+</Bn>
+
+## A lossy split, seen
+
+<Level level="intermediate" />
+
+```sql
+CREATE DATABASE college_lj;
+USE college_lj;
+
+CREATE TABLE teaching (student VARCHAR(20), course VARCHAR(10), teacher VARCHAR(20));
+INSERT INTO teaching VALUES ('Meera','DB','Ravi'), ('Arjun','DB','Sara');
+
+-- bad split: the common column "course" is a key of neither side
+CREATE TABLE student_course AS SELECT student, course FROM teaching;
+CREATE TABLE course_teacher AS SELECT course, teacher FROM teaching;
+
+SELECT s.student, s.course, c.teacher
+FROM student_course AS s
+JOIN course_teacher AS c ON c.course = s.course
+ORDER BY s.student, c.teacher;
+```
+
+Output:
+
+```text
++---------+--------+---------+
+| student | course | teacher |
++---------+--------+---------+
+| Arjun   | DB     | Ravi    |
+| Arjun   | DB     | Sara    |
+| Meera   | DB     | Ravi    |
+| Meera   | DB     | Sara    |
++---------+--------+---------+
+```
+
+Four rows came back from two. `Meera` now appears to study with `Sara`, which never happened. These are **spurious tuples**. It is called a *lossy* join even though rows were **added**, because the **information** about who taught whom was lost. `CREATE TABLE ... AS SELECT` makes a new table from a query's result.
+
+<Bn>
+
+দুই row থেকে চার row! `Meera`-কে `Sara` পড়ায় বলে দেখাচ্ছে, যা কখনো ঘটেনি। এগুলো **spurious tuple**। Row বাড়লেও একে **lossy** বলে, কারণ কে কাকে পড়াত সেই **তথ্য** হারিয়ে গেছে।
+
+</Bn>
+
+A good split keeps a key in common:
+
+```sql
+CREATE TABLE enrolment (student VARCHAR(20), course VARCHAR(10), teacher VARCHAR(20), PRIMARY KEY (student, course));
+INSERT INTO enrolment SELECT * FROM teaching;
+
+CREATE TABLE students_courses AS SELECT student, course FROM enrolment;
+CREATE TABLE assignments AS SELECT student, course, teacher FROM enrolment;
+
+SELECT a.student, a.course, a.teacher
+FROM students_courses AS s
+JOIN assignments AS a ON a.student = s.student AND a.course = s.course
+ORDER BY a.student;
+```
+
+Output:
+
+```text
++---------+--------+---------+
+| student | course | teacher |
++---------+--------+---------+
+| Arjun   | DB     | Sara    |
+| Meera   | DB     | Ravi    |
++---------+--------+---------+
+```
+
+The common columns `(student, course)` are a key, so exactly the original rows return.
+
+<Bn>
+
+এবার সাধারণ column `(student, course)` একটা key, তাই হুবহু আগের দুটো row ফেরে।
+
+</Bn>
+
+## Dependency preservation
+
+<Level level="advanced" />
+
+A decomposition **preserves dependencies** if the rules of the original can be enforced using constraints on the **individual** tables, without joining them. If a rule spans two tables, every write needs a join or a trigger to check it, which is slow and easy to forget.
+
+Lossless and preserving decompositions up to **3NF** are always possible. **BCNF** can always be reached with a lossless join, but sometimes only by giving up preservation of a dependency. The next chapters show this.
+
+<Bn>
+
+**Dependency preservation** মানে নিয়মগুলো প্রতিটা table-এর ভেতরেই যাচাই করা যায়, join ছাড়াই। **3NF** পর্যন্ত lossless আর preserving দুটোই সবসময় সম্ভব; **BCNF**-এ lossless সম্ভব, কিন্তু কখনো কোনো dependency হারাতে হয়।
+
+</Bn>
+
+## Lab
+
+**Setup:** a working MySQL ([Set Up MySQL](/class-book/dbms/set-up-mysql/)).
+
+1. Run the blocks.
+
+   **Expected output:** four rows from the bad split, two from the good one.
+
+2. Apply the test: split `R(A,B,C)` with `A → B` into `(A,B)` and `(A,C)`. Is it lossless?
+
+   **Expected result:** yes, `A` is the key of `(A,B)`.
+
+3. Now split it into `(A,B)` and `(B,C)`. Is it lossless?
+
+   **Expected result:** no, `B` is a key of neither piece.
+
+4. Clean up: `DROP DATABASE college_lj;`
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| "Lossy means rows disappear" | It usually means false rows appear |
+| Splitting on a non-key column | Keep a key in common |
+| Ignoring rules that now span two tables | Check dependency preservation |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. The essential property of a decomposition is:
+   a) lossless join  b) more columns  c) more rows  d) no keys
+2. Spurious tuples are:
+   a) false rows created by a bad join  b) deleted rows  c) null keys  d) indexes
+3. A join is lossless when the common attributes are:
+   a) a key of one of the pieces  b) never a key  c) all text  d) empty
+4. Dependency preservation means rules can be checked:
+   a) within individual tables  b) only by users  c) never  d) only after joining
+5. A goal of decomposition is to reduce:
+   a) redundancy  b) security  c) users  d) recovery
+6. Which normal form always allows both lossless join and dependency preservation?
+   a) 3NF  b) BCNF only  c) none  d) 0NF
+
+## Review questions
+
+**Short**
+
+1. What is a lossless join?
+2. What are spurious tuples?
+
+**Long**
+
+1. Explain the desirable properties of decomposition with examples.
+2. Show a lossy decomposition and correct it.
+
+## Summary
+
+- **Lossless join** is compulsory: the common columns must be a key of one piece.
+- **Dependency preservation** keeps rules easy to enforce.
+
+## Checklist
+
+<Checklist
+  id="dbms/desirable-properties-of-decomposition"
+  items={[
+    'I can name the three properties',
+    'I can test whether a split is lossless',
+    'I have seen spurious rows appear',
+    'I can explain dependency preservation',
+  ]}
+/>
