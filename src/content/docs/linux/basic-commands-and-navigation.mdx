@@ -1,0 +1,196 @@
+---
+title: "Basic Bash Commands, File and Directory Navigation"
+description: "The command line's grammar, moving around, listing files, paths, wildcards and getting help."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Every command follows the same small grammar. Learn it once and all of them become readable.
+
+## The shape of a command
+
+`command -options arguments`. In `ls -l /etc`, `ls` is the program, `-l` changes how it behaves, `/etc` is what it works on.
+
+<Bn>
+
+`command -option argument`: কোন program, কীভাবে, আর কীসের ওপর।
+
+</Bn>
+
+<Explain>
+
+"A command is a name, options that change its behaviour, and arguments it works on."
+
+</Explain>
+**Analogy.** "Bring tea, without sugar, to table four."
+
+<Bn>
+
+"চা আনো, চিনি ছাড়া, চার নম্বর টেবিলে।"
+
+</Bn>
+
+```mermaid
+flowchart LR
+    A[ls] --> B[-l] --> C[/etc]
+```
+
+## Paths and moving
+
+An **absolute** path starts at `/`. A **relative** path starts from where you are. `.` is here, `..` the parent, `~` your home.
+
+```bash
+pwd
+mkdir -p project/src project/docs
+cd project/src
+pwd
+cd ..
+ls
+cd -
+cd ~
+```
+
+Output:
+
+```text
+/home/student
+/home/student/project/src
+docs
+src
+/home/student/project/src
+```
+
+`pwd` prints the working directory. `mkdir -p` creates **parent** directories as needed. `cd -` returns to the previous directory and prints it.
+
+<Bn>
+
+`/` দিয়ে শুরু মানে **absolute** path, নইলে **relative**। `..` এক ধাপ ওপরে, `~` নিজের home, `cd -` আগের জায়গা।
+
+</Bn>
+
+## Listing
+
+<Level level="intermediate" />
+
+```bash
+touch project/.env project/readme.md
+ls -a project
+ls -lh project
+```
+
+Output:
+
+```text
+.
+..
+.env
+docs
+readme.md
+src
+total 8.0K
+drwxr-xr-x 2 student student 4.0K Dec 17 13:51 docs
+-rw-r--r-- 1 student student    0 Dec 17 13:51 readme.md
+drwxr-xr-x 2 student student 4.0K Dec 17 13:51 src
+```
+
+`-a` shows **all**, including names starting with a dot (hidden). `-l` is the long form and `-h` prints sizes readably.
+
+In the long form, `d` marks a directory, then come permissions, link count, owner, group, size, date and name.
+
+<Bn>
+
+`-a` লুকানো (`.` দিয়ে শুরু) file-ও দেখায়, `-l` বিস্তারিত, `-h` পড়ার মতো size।
+
+</Bn>
+
+## Wildcards, quoting and chaining
+
+<Level level="advanced" />
+
+`*` matches any characters, `?` one character, `[ab]` one of those. The **shell** expands them before the command runs. Quotes stop expansion: single quotes keep everything literal, double quotes still expand `$`. `a && b` runs b if a succeeded; `a || b` if it failed; `a ; b` always.
+
+```bash
+cd project
+touch a1.log a2.log b1.log
+echo a*.log
+echo "*.log is literal, user is $USER"
+ls nothing 2>/dev/null || echo "not found"
+cd ~
+```
+
+Output:
+
+```text
+a1.log a2.log
+*.log is literal, user is student
+not found
+```
+
+`2>/dev/null` sends error messages to nowhere.
+
+<Bn>
+
+`*`, `?` shell নিজে খুলে দেয়। `'...'` সব হুবহু রাখে, `"..."`-এ `$` কাজ করে। `&&` সফল হলে, `||` ব্যর্থ হলে।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Create `~/college/{maths,linux}` with `mkdir -p`, move into `linux`, and go home with one command.
+
+**Expected result:** `pwd` shows your home after `cd` with no argument.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Names with spaces unquoted | Quote them |
+| Running a destructive wildcard untested | Preview it with `echo` or `ls` first |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `cd ..` goes to
+   a) the parent directory  b) home  c) root  d) the previous directory
+2. `ls -a` shows
+   a) hidden files too  b) only folders  c) sizes only  d) nothing
+3. Which is absolute
+   a) /etc/hosts  b) docs/a  c) ../a  d) ./a
+4. `?` matches
+   a) exactly one character  b) any number  c) a digit only  d) a slash
+5. `a && b` runs b
+   a) only if a succeeds  b) always  c) only if a fails  d) never
+
+## Review questions
+
+**Short**
+
+1. Absolute against relative path?
+2. Who expands `*`?
+
+**Long**
+
+1. Explain `ls` options.
+2. Explain quoting.
+
+## Summary
+
+- Command, options, arguments.
+- Know your path; preview wildcards.
+
+## Checklist
+
+<Checklist
+  id="linux/basic-commands-and-navigation"
+  items={[
+    'I can move around using both path kinds',
+    'I can read a long listing',
+    'I can use wildcards safely',
+  ]}
+/>

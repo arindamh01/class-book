@@ -1,0 +1,199 @@
+---
+title: "File Handling, Directory Handling, Viewing Files"
+description: "Creating, copying, moving, deleting and viewing files and directories safely."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Linux has no recycle bin on the command line. `rm` means gone, so learn the safe habits with it.
+
+## Creating, copying, moving
+
+| Command | Does |
+|---|---|
+| `touch f` | Create an empty file or update its time |
+| `mkdir d` | Create a directory |
+| `cp a b` | Copy (`-r` for directories) |
+| `mv a b` | Move or rename |
+| `rm f` | Delete (`-r` directory, `-f` no questions) |
+| `rmdir d` | Delete an empty directory |
+
+<Bn>
+
+`cp` copy (directory হলে `-r`), `mv` সরায় বা নাম বদলায়, `rm` **চিরতরে** মোছে।
+
+</Bn>
+
+<Explain>
+
+"Before deleting with a pattern, I list what the pattern matches."
+
+</Explain>
+**Analogy.** A paper shredder, not a waste basket.
+
+<Bn>
+
+ঝুড়ি নয়, কাগজ কাটার যন্ত্র।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    C[Create] --> V[View] --> M[Copy or move] --> D[Delete]
+```
+
+```bash
+mkdir -p files/backup && cd files
+printf 'one\ntwo\nthree\nfour\nfive\n' > num.txt
+cp num.txt backup/
+mv backup/num.txt backup/numbers.txt
+cp -r backup backup2
+rm -r backup2
+ls -R
+```
+
+Output:
+
+```text
+.:
+backup
+num.txt
+
+./backup:
+numbers.txt
+```
+
+`printf` writes text, `\n` being a new line, and `>` puts it in a file (replacing it). `cp -r` copies **recursively**. `ls -R` lists sub-directories too.
+
+<Bn>
+
+`>` file-এর পুরনো লেখা মুছে লেখে। `-r` মানে ভেতরের সবসহ (recursive)।
+
+</Bn>
+
+## Viewing
+
+<Level level="intermediate" />
+
+```bash
+cat -n num.txt
+head -n 2 num.txt
+tail -n 2 num.txt
+wc num.txt
+file num.txt
+```
+
+Output:
+
+```text
+     1	one
+     2	two
+     3	three
+     4	four
+     5	five
+one
+two
+four
+five
+ 5  5 24 num.txt
+num.txt: ASCII text
+```
+
+`cat -n` numbers lines. `head -n 2` shows the first 2 lines and `tail -n 2` the last 2. `wc` prints lines, words and bytes. `file` guesses the type from the content. Use `less` to scroll large files (`q` quits, `/` searches), and `tail -f` to **follow** a growing log.
+
+<Bn>
+
+`head` শুরুর, `tail` শেষের line। `less` দিয়ে বড় file পড়ো; `tail -f` বাড়তে থাকা log দেখায়।
+
+</Bn>
+
+## Safety and finding what changed
+
+<Level level="advanced" />
+
+Use `cp -i` and `rm -i` to be **asked** first, `cp -a` to keep permissions and times (**archive**), and `diff` to compare.
+
+```bash
+cp num.txt new.txt
+echo six >> new.txt
+diff num.txt new.txt
+stat -c '%n %s bytes %A' num.txt
+cd ~
+```
+
+Output:
+
+```text
+5a6
+> six
+num.txt 24 bytes -rw-r--r--
+```
+
+`>>` **appends**. `diff` shows the lines that differ. `stat -c` prints chosen details: `%n` name, `%s` size, `%A` permissions.
+
+<Bn>
+
+`>>` শেষে যোগ করে। `diff` তফাত দেখায়। `-i` মুছে ফেলার আগে জিজ্ঞেস করে।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+In a practice folder, create three files, copy one, rename one and delete one.
+
+**Expected result:** `ls` shows exactly the files you intended.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `rm -rf` with an unset variable in the path | Check the variable and quote it |
+| `>` when you meant `>>` | `>` overwrites |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Which renames a file
+   a) mv  b) cp  c) rm  d) touch
+2. `cp -r` is for
+   a) directories  b) reading  c) renaming only  d) removing
+3. `tail -f`
+   a) follows new lines  b) finds files  c) formats  d) frees memory
+4. `>>`
+   a) appends  b) overwrites  c) reads  d) pipes
+5. Which deletes only empty directories
+   a) rmdir  b) rm -rf  c) mv  d) cat
+
+## Review questions
+
+**Short**
+
+1. `head` against `tail`?
+2. Why is `rm` risky?
+
+**Long**
+
+1. Explain file handling commands.
+2. Explain viewing commands.
+
+## Summary
+
+- Create, copy, move, delete, view.
+- Preview before deleting.
+
+## Checklist
+
+<Checklist
+  id="linux/file-and-directory-handling"
+  items={[
+    'I can copy, move and delete safely',
+    'I can view parts of a file',
+    'I can compare two files',
+  ]}
+/>

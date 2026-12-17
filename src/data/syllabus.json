@@ -202,25 +202,32 @@
             "slug": "linux/introduction-to-linux"
           },
           {
-            "title": "Linux Design Principles, Features, Architecture"
+            "title": "Linux Design Principles, Features, Architecture",
+            "slug": "linux/design-principles-features-architecture"
           },
           {
-            "title": "Linux Kernel, Kernel Modules, GNU Utilities"
+            "title": "Linux Kernel, Kernel Modules, GNU Utilities",
+            "slug": "linux/kernel-modules-and-gnu-utilities"
           },
           {
-            "title": "Process Management and Scheduling"
+            "title": "Process Management and Scheduling",
+            "slug": "linux/process-management-and-scheduling"
           },
           {
-            "title": "Memory Management, File System and I/O"
+            "title": "Memory Management, File System and I/O",
+            "slug": "linux/memory-file-system-and-io"
           },
           {
-            "title": "Linux Console, Desktop Environments, Shell"
+            "title": "Linux Console, Desktop Environments, Shell",
+            "slug": "linux/console-desktop-environments-and-shell"
           },
           {
-            "title": "Basic Bash Commands, File and Directory Navigation"
+            "title": "Basic Bash Commands, File and Directory Navigation",
+            "slug": "linux/basic-commands-and-navigation"
           },
           {
-            "title": "File Handling, Directory Handling, Viewing Files"
+            "title": "File Handling, Directory Handling, Viewing Files",
+            "slug": "linux/file-and-directory-handling"
           }
         ]
       },
@@ -292,15 +299,15 @@
     "title": "Database Management Systems",
     "blurb": "Data models, ER design, normalization and SQL on MySQL.",
     "units": [
-        {
-          "title": "Setup and Practice",
-          "topics": [
-            {
-              "title": "Set Up MySQL (step by step)",
-              "slug": "dbms/set-up-mysql"
-            }
-          ]
-        },
+      {
+        "title": "Setup and Practice",
+        "topics": [
+          {
+            "title": "Set Up MySQL (step by step)",
+            "slug": "dbms/set-up-mysql"
+          }
+        ]
+      },
       {
         "title": "DBMS Fundamentals",
         "topics": [
@@ -441,44 +448,44 @@
           }
         ]
       },
-        {
-          "title": "SQL in Practice",
-          "topics": [
-            {
-              "title": "SQL: Tables, Data Types and Constraints",
-              "slug": "dbms/sql-tables-and-constraints"
-            },
-            {
-              "title": "SQL: SELECT, WHERE, ORDER BY and LIMIT",
-              "slug": "dbms/sql-select-where-order-limit"
-            },
-            {
-              "title": "SQL: JOINs",
-              "slug": "dbms/sql-joins"
-            },
-            {
-              "title": "SQL: GROUP BY and Aggregate Functions",
-              "slug": "dbms/sql-group-by-and-aggregates"
-            },
-            {
-              "title": "SQL: Subqueries and Views",
-              "slug": "dbms/sql-subqueries-and-views"
-            },
-            {
-              "title": "SQL: Indexes and Query Performance",
-              "slug": "dbms/sql-indexes-and-performance"
-            },
-            {
-              "title": "SQL: Transactions and Isolation Levels",
-              "slug": "dbms/sql-transactions-and-isolation"
-            },
-            {
-              "title": "SQL: Users, Permissions and Backup",
-              "slug": "dbms/sql-users-permissions-and-backup"
-            }
-          ]
-        }
-      ]
+      {
+        "title": "SQL in Practice",
+        "topics": [
+          {
+            "title": "SQL: Tables, Data Types and Constraints",
+            "slug": "dbms/sql-tables-and-constraints"
+          },
+          {
+            "title": "SQL: SELECT, WHERE, ORDER BY and LIMIT",
+            "slug": "dbms/sql-select-where-order-limit"
+          },
+          {
+            "title": "SQL: JOINs",
+            "slug": "dbms/sql-joins"
+          },
+          {
+            "title": "SQL: GROUP BY and Aggregate Functions",
+            "slug": "dbms/sql-group-by-and-aggregates"
+          },
+          {
+            "title": "SQL: Subqueries and Views",
+            "slug": "dbms/sql-subqueries-and-views"
+          },
+          {
+            "title": "SQL: Indexes and Query Performance",
+            "slug": "dbms/sql-indexes-and-performance"
+          },
+          {
+            "title": "SQL: Transactions and Isolation Levels",
+            "slug": "dbms/sql-transactions-and-isolation"
+          },
+          {
+            "title": "SQL: Users, Permissions and Backup",
+            "slug": "dbms/sql-users-permissions-and-backup"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "web",

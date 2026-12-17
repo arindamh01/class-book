@@ -1,0 +1,169 @@
+---
+title: "Linux Kernel, Kernel Modules, GNU Utilities"
+description: "What the kernel does, loadable modules, kernel versions and the GNU core utilities."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You plug in a USB device and it works without a reboot. Part of the kernel was loaded while the system was running.
+
+## The kernel
+
+The **kernel** manages processes, memory, files, devices and networking. Linux is **monolithic**: these services run together in kernel space, and extra parts can be loaded as modules.
+
+<Bn>
+
+**Kernel** process, memory, file, device আর network সামলায়। Linux **monolithic**: সব মূল service kernel space-এ, আর বাড়তি অংশ module হিসেবে load করা যায়।
+
+</Bn>
+
+<Explain>
+
+"Linux is a monolithic kernel with loadable modules, so drivers can be added without rebooting."
+
+</Explain>
+**Analogy.** A power drill with changeable bits: the drill stays, you attach what the job needs.
+
+<Bn>
+
+Drill machine একই থাকে, কাজ অনুযায়ী bit বদলাও।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    M[Module file .ko] -->|modprobe| K[Running kernel]
+    K -->|modprobe -r| M
+```
+
+## Kernel version
+
+<Level level="intermediate" />
+
+```bash
+uname -s
+uname -r
+uname -m
+```
+
+Output:
+
+```text
+Linux
+6.12.76-linuxkit
+aarch64
+```
+
+`-s` prints the kernel **name**, `-r` its **release**, and `-m` the **machine** hardware type. Your release will differ from this test system.
+
+<Bn>
+
+`-s` মানে kernel-এর নাম, `-r` release, `-m` machine (processor-এর ধরন)। তোমার output আলাদা হবে।
+
+</Bn>
+
+## Kernel modules
+
+<Level level="advanced" />
+
+These commands need a real machine or virtual machine. Containers and WSL share or customise the kernel, so results differ.
+
+```bash
+lsmod | head
+modinfo ext4
+sudo modprobe loop
+sudo modprobe -r loop
+```
+
+`lsmod` lists loaded modules, `modinfo` describes one, `modprobe` loads it with its dependencies and `-r` **removes** it. Do not remove modules you do not understand. To load at every boot, add the name to a file in `/etc/modules-load.d/`. Kernel messages are read with `sudo dmesg`.
+
+<Bn>
+
+`lsmod` load থাকা module দেখায়, `modinfo` তথ্য, `modprobe` load করে, `-r` মানে remove। না বুঝে module সরিয়ো না।
+
+</Bn>
+
+## GNU utilities
+
+The everyday commands (`ls`, `cp`, `cat`, `sort`) come mostly from **GNU coreutils**, with `grep`, `sed`, `awk`, `find` and `tar` as separate tools. Ubuntu 26.04 uses Rust rewrites (uutils) for many core utilities, as the output below shows, so check what you have.
+
+```bash
+ls --version | head -1
+grep --version | head -1
+```
+
+Output:
+
+```text
+ls (uutils coreutils) 0.10.0
+grep (GNU grep) 3.12
+```
+
+Two dashes introduce a **long option**, here `--version`.
+
+<Bn>
+
+`ls`, `cp` ইত্যাদি মূলত **GNU coreutils** থেকে আসে; নতুন Ubuntu-তে কিছু Rust সংস্করণও আছে। `--version` হলো long option।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Run `uname -r`, then on a real Linux machine `lsmod | wc -l`.
+
+**Expected result:** a release number, and a line count showing how many modules are loaded. `wc -l` counts lines.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Removing random modules | Check what uses it first |
+| Thinking `uname -r` shows the Ubuntu version | It shows the kernel; use `/etc/os-release` |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `modprobe -r`
+   a) removes a module  b) reboots  c) reads a file  d) renames a module
+2. Linux is a
+   a) monolithic kernel with modules  b) microkernel  c) shell  d) compiler
+3. `uname -r` shows
+   a) kernel release  b) user name  c) disk size  d) root password
+4. Which lists loaded modules
+   a) lsmod  b) lsdir  c) modls  d) dmesg -c
+5. Kernel messages are read with
+   a) dmesg  b) cat /dev/null  c) who  d) pwd
+
+## Review questions
+
+**Short**
+
+1. What is a kernel module?
+2. What are GNU coreutils?
+
+**Long**
+
+1. Explain the functions of the kernel.
+2. Explain module loading and its safety.
+
+## Summary
+
+- The kernel manages resources; modules extend it.
+- GNU tools provide most everyday commands.
+
+## Checklist
+
+<Checklist
+  id="linux/kernel-modules-and-gnu-utilities"
+  items={[
+    'I can find the kernel release',
+    'I can explain kernel modules',
+    'I know where common commands come from',
+  ]}
+/>

@@ -1,0 +1,155 @@
+---
+title: "Linux Console, Desktop Environments, Shell"
+description: "Terminals, consoles, desktop environments, the shell, and how it finds and runs a command."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A server on the other side of the world has no screen. You still control it completely, through a **shell**.
+
+## Console, terminal and shell
+
+A **console** is the machine's own text screen. A **terminal emulator** is a window that behaves like one. The **shell** is the program inside it that reads commands and runs them.
+
+<Bn>
+
+**Console** হলো machine-এর নিজের text screen, **terminal** হলো তার মতো একটা window, আর **shell** হলো যে program command পড়ে চালায়।
+
+</Bn>
+
+<Explain>
+
+"The terminal shows text; the shell understands the command."
+
+</Explain>
+**Analogy.** A telephone and the person who answers it: the terminal carries words, the shell acts.
+
+<Bn>
+
+Phone কথা পৌঁছায়, ওপাশের মানুষ কাজ করে।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    You --> T[Terminal] --> S[Shell] --> K[Kernel]
+```
+
+## Desktop environments
+
+A **desktop environment** gives windows, menus and a file manager: **GNOME** (Ubuntu's default), **KDE Plasma**, **Xfce** (light). It runs over a display system, Wayland or the older X11. Servers usually have none, which saves memory and reduces risk.
+
+<Bn>
+
+**Desktop environment** window আর menu দেয়: GNOME, KDE, Xfce। Server-এ সাধারণত থাকে না; memory বাঁচে, ঝুঁকিও কমে।
+
+</Bn>
+
+## Shells
+
+<Level level="intermediate" />
+
+`sh` (POSIX standard; `dash` on Ubuntu), `bash` (the common default), `zsh` and `fish`.
+
+```bash
+cat /etc/shells | grep bash
+type cd
+type ls
+command -v grep
+help pwd | head -2
+```
+
+Output:
+
+```text
+/bin/bash
+/usr/bin/bash
+/bin/rbash
+/usr/bin/rbash
+cd is a shell builtin
+ls is /usr/bin/ls
+/usr/bin/grep
+pwd: pwd [-LP]
+    Print the name of the current working directory.
+```
+
+`type` says what a name is: a **builtin** (part of the shell) or a file. `command -v` prints the path that would run. `help` documents builtins; for programs use `man ls` or `ls --help`.
+
+<Bn>
+
+`type` বলে দেয় command shell-এর ভেতরের (**builtin**), না আলাদা file। builtin-এর সাহায্য `help`, অন্যগুলোর `man`।
+
+</Bn>
+
+## Start-up files and history
+
+<Level level="advanced" />
+
+A **login shell** reads `/etc/profile` and `~/.profile`; an interactive non-login shell reads `~/.bashrc`. Put aliases in `.bashrc`, environment settings in `.profile`. `history` lists past commands, `Ctrl+R` searches them, `Tab` completes names, and `tmux` keeps sessions alive after you disconnect.
+
+<Bn>
+
+Login shell `~/.profile` পড়ে, সাধারণ interactive shell `~/.bashrc`। `Ctrl+R` পুরনো command খোঁজে, `Tab` নাম পূরণ করে।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Run `echo $SHELL`, `type echo` and `man ls` (press `q` to quit).
+
+**Expected result:** a path such as `/bin/bash`, "shell builtin", and the manual page. Minimal server images may not include manual pages.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Mixing up terminal and shell | One displays, the other interprets |
+| Putting a secret in a command | It stays in history |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. The shell is
+   a) a command interpreter  b) the kernel  c) a monitor  d) a disk
+2. `type cd` shows that `cd` is
+   a) a shell builtin  b) a hardware part  c) a directory  d) an alias only
+3. Which is a desktop environment
+   a) GNOME  b) Bash  c) grep  d) systemd
+4. `Ctrl+R`
+   a) searches history  b) reboots  c) removes files  d) renames
+5. Interactive non-login Bash reads
+   a) .bashrc  b) .profile only  c) fstab  d) hosts
+
+## Review questions
+
+**Short**
+
+1. Terminal against shell?
+2. Why do servers skip a desktop?
+
+**Long**
+
+1. Compare sh, bash, zsh.
+2. Explain start-up files.
+
+## Summary
+
+- The shell interprets; the desktop is optional.
+- `type`, `help` and `man` explain commands.
+
+## Checklist
+
+<Checklist
+  id="linux/console-desktop-environments-and-shell"
+  items={[
+    'I can find which shell I use',
+    'I can get help for a command',
+    'I know the start-up files',
+  ]}
+/>

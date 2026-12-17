@@ -5,6 +5,13 @@ description: What has been added to the book.
 
 ## 17 December 2026
 
+- New chapter: [Linux Design Principles, Features, Architecture](/class-book/linux/design-principles-features-architecture/)
+- New chapter: [Linux Kernel, Kernel Modules, GNU Utilities](/class-book/linux/kernel-modules-and-gnu-utilities/)
+- New chapter: [Process Management and Scheduling](/class-book/linux/process-management-and-scheduling/)
+- New chapter: [Memory Management, File System and I/O](/class-book/linux/memory-file-system-and-io/)
+- New chapter: [Linux Console, Desktop Environments, Shell](/class-book/linux/console-desktop-environments-and-shell/)
+- New chapter: [Basic Bash Commands, File and Directory Navigation](/class-book/linux/basic-commands-and-navigation/)
+- New chapter: [File Handling, Directory Handling, Viewing Files](/class-book/linux/file-and-directory-handling/)
 - New chapter: [Text, Bytes and Character Encoding](/class-book/security/text-bytes-and-character-encoding/)
 - New chapter: [Base64, Base32 and URL Encoding](/class-book/security/base64-and-url-encoding/)
 - New chapter: [Hash Functions and Checksums](/class-book/security/hash-functions/)

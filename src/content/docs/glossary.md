@@ -95,6 +95,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Import | Bringing a function or value from another file into this one | অন্য file থেকে function বা মান নিয়ে আসা |
 | Inconsistency | Copies of the same fact showing different values | একই তথ্যের দুই জায়গায় দুই মান |
 | Index | A storage structure that helps find rows quickly | দ্রুত row খোঁজার কাঠামো |
+| Inode | The record of a file's properties and data location | file-এর তথ্য আর অবস্থানের নথি |
 | Instance | The data in a database at a particular moment | কোনো মুহূর্তের data |
 | Integrity | Keeping data correct according to declared rules | নিয়ম মেনে data সঠিক রাখা |
 | Intellectual property | Legal rights over creations of the mind | সৃষ্টির ওপর আইনি অধিকার |
@@ -105,6 +106,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Join | Combining rows from tables using a condition | শর্ত দিয়ে দুই table-এর row জোড়া |
 | Junction table | A table that links two tables in a many-to-many relationship | many-to-many জোড়ার মাঝের table |
 | Kernel | The core of an OS; manages CPU, memory (মেমরি), files and devices | OS-এর মূল অংশ |
+| Kernel module | Code loadable into the running kernel | চলন্ত kernel-এ load করা যায় এমন code |
 | Kiosk | A self-service computer terminal | নিজে ব্যবহারের terminal |
 | LAN | A network in a small area | ছোট এলাকার network |
 | Latency | The delay before something starts | শুরু হওয়ার আগের দেরি |
@@ -138,6 +140,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Partial key | The attribute that tells apart weak entities of one owner | এক owner-এর weak entity আলাদা করার attribute |
 | Participation | Whether every entity must take part in a relationship (total or partial) | সম্পর্কে থাকা বাধ্যতামূলক কিনা |
 | Patent | A time-limited right over a new invention | উদ্ভাবনের ওপর সীমিত সময়ের অধিকার |
+| PID | Process identification number | process-এর নম্বর |
 | Pixel | The smallest dot of a digital picture | ছবির সবচেয়ে ছোট বিন্দু |
 | Placeholder | A ? in a prepared statement, filled safely with a value | statement-এর ?, যেখানে মান নিরাপদে বসে |
 | Port | A numbered door on a computer where a server listens | যে নম্বরের দরজায় server অপেক্ষা করে |
@@ -167,6 +170,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Scope | The part of a program where a name can be seen; local scope is inside a function | কোথায় একটা নাম দেখা যায়, local মানে function-এর ভেতরে |
 | Server | A computer or program that provides a service | সেবা দেয় এমন computer বা program |
 | Shell | A program that reads commands and runs programs | command পড়ে program চালায় |
+| Signal | A short message sent to a process | process-কে পাঠানো ছোট বার্তা |
 | SMTP | The protocol for sending email | email পাঠানোর protocol |
 | Software | Programs and the data they use | program আর তার data |
 | SQL | The language of relational databases | relational database-এর ভাষা |
@@ -178,6 +182,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Subquery | A query written inside another query | query-র ভেতরের query |
 | sudo | Runs one command with administrator rights | একটা command administrator-এর ক্ষমতায় চালায় |
 | Supercomputer | A very large machine for heavy calculation | ভারী হিসাবের বিশাল computer |
+| Swap | Disk space used as extra memory | বাড়তি memory হিসেবে ব্যবহৃত disk |
 | Switch | A device that connects devices within a LAN | LAN-এর ভেতরে জোড়ে |
 | Syntax error | Code that breaks the grammar of the language | ভাষার নিয়ম ভাঙা |
 | System call | A program's request to the kernel | kernel-কে program-এর অনুরোধ |

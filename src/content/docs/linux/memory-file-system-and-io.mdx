@@ -1,0 +1,181 @@
+---
+title: "Memory Management, File System and I/O"
+description: "Virtual memory, swap and the page cache, the directory tree, inodes, links, mounts and streams."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+`free` says almost no memory is free, yet the machine is fine. Knowing why saves a lot of worry.
+
+## Virtual memory
+
+Each process sees its own private address space. The kernel maps it to physical RAM in **pages**. **Swap** is disk space used when RAM is short. Unused RAM holds recently read files, the **page cache**, and is given back when programs need it.
+
+<Bn>
+
+প্রতিটা process নিজের **virtual memory** দেখে, kernel সেটা RAM-এর **page**-এ মেলায়। RAM কম পড়লে **swap** (disk) কাজে লাগে। ফাঁকা RAM-এ file cache থাকে, দরকারে ছেড়ে দেয়।
+
+</Bn>
+
+<Explain>
+
+"Linux uses spare memory as a cache, so I look at available memory, not free."
+
+</Explain>
+**Analogy.** A desk: papers you used recently stay on it until you need the space.
+
+<Bn>
+
+Table-এ সদ্য ব্যবহার করা কাগজ রেখে দাও, জায়গা লাগলে সরাও।
+
+</Bn>
+
+```bash
+free -h
+```
+
+Output:
+
+```text
+               total        used        free      shared  buff/cache   available
+Mem:           7.7Gi       2.5Gi       1.5Gi       102Mi       4.0Gi       5.2Gi
+Swap:          1.0Gi       2.3Mi       1.0Gi
+```
+
+`-h` means **human readable** (MiB, GiB). Read the **available** column. Your numbers differ.
+
+## File system
+
+One tree starts at `/`.
+
+| Directory | Holds |
+|---|---|
+| `/etc` | Configuration |
+| `/home` | Users' files |
+| `/var` | Logs, databases, changing data |
+| `/usr` | Installed programs |
+| `/tmp` | Temporary files |
+| `/dev`, `/proc`, `/sys` | Devices and kernel information |
+
+<Bn>
+
+সবকিছু `/` থেকে শুরু। `/etc` configuration, `/var` log আর বদলানো data, `/home` user-দের file।
+
+</Bn>
+
+## Inodes and links
+
+<Level level="intermediate" />
+
+A file's data and properties are recorded in an **inode**; a directory maps names to inode numbers. A **hard link** is a second name for the same inode. A **symbolic link** is a small file holding a path.
+
+```bash
+mkdir -p links && cd links
+echo hello > a.txt
+ln a.txt hard.txt
+ln -s a.txt soft.txt
+ls -li
+rm a.txt
+cat hard.txt
+cat soft.txt
+cd ~
+```
+
+Output:
+
+```text
+total 8
+161785 -rw-r--r-- 2 student student 6 Dec 17 13:51 a.txt
+161785 -rw-r--r-- 2 student student 6 Dec 17 13:51 hard.txt
+161787 lrwxrwxrwx 1 student student 5 Dec 17 13:51 soft.txt -> a.txt
+hello
+cat: soft.txt: No such file or directory
+```
+
+`ln` makes a link, `-s` makes it **symbolic**. In `ls -li`, `-l` is long form and `-i` shows the inode number. After deleting `a.txt`, the hard link still works; the symbolic link points to a missing name.
+
+<Bn>
+
+**Hard link** একই inode-এর আরেকটা নাম, আসল নাম মুছলেও থাকে। **Symbolic link** শুধু পথ লেখা, আসল মুছলে ভাঙে।
+
+</Bn>
+
+## Input and output
+
+<Level level="advanced" />
+
+Every process starts with three streams: **0** standard input, **1** standard output, **2** standard error. Devices are **character** (a stream, such as a terminal) or **block** (addressable, such as a disk). **Mounting** attaches a file system to a directory; `findmnt /` shows what backs the root, and `/etc/fstab` lists mounts made at boot.
+
+<Bn>
+
+তিনটে stream: 0 input, 1 output, 2 error। File system কোনো directory-তে জোড়াকে **mount** বলে; boot-এর সময়কার তালিকা `/etc/fstab`-এ।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    IN[0 stdin] --> P[Process]
+    P --> OUT[1 stdout]
+    P --> ERR[2 stderr]
+```
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Run the link block.
+
+**Expected result:** `a.txt` and `hard.txt` share one inode number; after removal `cat soft.txt` reports no such file.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Worrying about low "free" memory | Read "available" |
+| Editing `/etc/fstab` without testing | Run `sudo mount -a` before rebooting |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Swap is
+   a) disk used as extra memory  b) CPU cache  c) a shell  d) a network
+2. An inode stores
+   a) file properties and data location  b) only the name  c) passwords  d) the kernel
+3. `ln -s` makes
+   a) a symbolic link  b) a hard link  c) a directory  d) a copy
+4. Standard error is stream
+   a) 2  b) 0  c) 1  d) 3
+5. `/etc` holds
+   a) configuration  b) temporary files  c) devices  d) users' files
+
+## Review questions
+
+**Short**
+
+1. Hard link against symbolic link?
+2. What is the page cache?
+
+**Long**
+
+1. Explain virtual memory and swap.
+2. Explain the directory layout.
+
+## Summary
+
+- Memory is virtual; spare RAM caches files.
+- Names point to inodes; streams carry input and output.
+
+## Checklist
+
+<Checklist
+  id="linux/memory-file-system-and-io"
+  items={[
+    'I can read free output',
+    'I know the main directories',
+    'I can explain both kinds of link',
+  ]}
+/>

@@ -1,0 +1,184 @@
+---
+title: "Process Management and Scheduling"
+description: "Processes and threads, states, signals, priorities and how the scheduler shares the CPU."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Your laptop has a few CPU cores and hundreds of running programs. The **scheduler** gives each a turn, many times a second.
+
+## Process
+
+A **process** is a running program with its own memory and a number, the **PID**. It is started by a **parent** process. A **thread** is a unit of execution inside a process; threads of one process share its memory.
+
+<Bn>
+
+**Process** হলো চলমান program, তার নিজের memory আর **PID** নম্বর। যে শুরু করে সে **parent**। **Thread** হলো process-এর ভেতরের কাজের ধারা, memory ভাগ করে নেয়।
+
+</Bn>
+
+<Explain>
+
+"A process is a program in execution. The kernel schedules its threads and we control it with signals."
+
+</Explain>
+**Analogy.** One chef with many orders, switching so fast that every table feels served.
+
+<Bn>
+
+একজন রাঁধুনি অনেক order-এর মধ্যে দ্রুত বদলায়, সবাই ভাবে তার কাজই চলছে।
+
+</Bn>
+
+## States
+
+```mermaid
+stateDiagram-v2
+    [*] --> Runnable: fork and exec
+    Runnable --> Running: scheduler picks it
+    Running --> Runnable: time used up
+    Running --> Sleeping: waits for input or disk
+    Sleeping --> Runnable: event arrives
+    Running --> Zombie: exits
+    Zombie --> [*]: parent collects status
+```
+
+| Letter in `ps` | State |
+|---|---|
+| `R` | Running or ready |
+| `S` | Sleeping, can be interrupted |
+| `D` | Uninterruptible sleep, usually disk I/O |
+| `T` | Stopped |
+| `Z` | Zombie: finished, waiting for the parent to read its result |
+
+<Bn>
+
+`R` চলছে বা প্রস্তুত, `S` ঘুমাচ্ছে, `D` disk-এর অপেক্ষায় (থামানো যায় না), `T` থামানো, `Z` **zombie** (শেষ হয়েছে, parent ফল নেয়নি)।
+
+</Bn>
+
+## Starting and signalling
+
+<Level level="intermediate" />
+
+```bash
+sleep 100 &
+echo "my shell is $$, sleep is $!"
+ps -o pid,ppid,stat,ni,cmd -p $!
+kill -TERM $!
+wait $!; echo "exit status $?"
+```
+
+Output:
+
+```text
+my shell is 155, sleep is 161
+    PID    PPID STAT  NI CMD
+    161     155 S      0 sleep 100
+exit status 143
+```
+
+`&` runs a command in the background. `$$` is the shell's PID, `$!` the last background PID. In `ps`, `-o` chooses the **output** columns and `-p` picks a **process id**. `kill` sends a **signal**; `TERM` asks politely to stop. `wait` waits for it, and status 143 is 128 plus signal number 15.
+
+| Signal | Number | Meaning |
+|---|---|---|
+| `SIGHUP` | 1 | Terminal closed; services often reload |
+| `SIGINT` | 2 | Ctrl+C |
+| `SIGKILL` | 9 | Stop at once; cannot be caught |
+| `SIGTERM` | 15 | Please exit (the default) |
+
+<Bn>
+
+`&` background-এ চালায়। `kill` আসলে **signal** পাঠায়। আগে `TERM` দাও যাতে program গুছিয়ে বন্ধ হতে পারে; `KILL` শেষ উপায়।
+
+</Bn>
+
+## Priority and scheduling
+
+<Level level="advanced" />
+
+Each process has a **nice** value from -20 (most favoured) to 19 (least). Normal processes are shared fairly: current kernels use the **EEVDF** scheduler, which replaced CFS in version 6.6. Real-time policies run ahead of normal ones.
+
+```bash
+nice -n 10 sleep 30 &
+ps -o pid,ni,cmd -p $!
+renice -n 15 -p $!
+kill $!
+```
+
+Output:
+
+```text
+    PID  NI CMD
+    163   0 nice -n 10 sleep 30
+163 (process ID) old priority 10, new priority 15
+```
+
+`nice -n 10` starts with niceness 10; `renice` changes a running process. Only the administrator can lower niceness.
+
+<Bn>
+
+**nice** মান যত বেশি, তত কম priority। `nice` শুরুতে ঠিক করে, `renice` চলন্ত process-এ বদলায়।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Run `sleep 200 &`, then `jobs`, `fg`, press `Ctrl+Z`, then `bg`.
+
+**Expected result:** the job is listed, brought to the front, stopped, and resumed in the background.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Using `kill -9` first | Send `TERM` and wait |
+| Trying to kill a zombie | Fix or stop its parent |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. PID means
+   a) process id  b) program input device  c) pipe identifier  d) priority
+2. Which signal cannot be caught
+   a) SIGKILL  b) SIGTERM  c) SIGHUP  d) SIGINT
+3. State `Z` is
+   a) zombie  b) zero priority  c) sleeping  d) running
+4. A higher nice value means
+   a) lower priority  b) higher priority  c) more memory  d) real time
+5. Threads of one process
+   a) share memory  b) share nothing  c) are separate users  d) have no CPU
+
+## Review questions
+
+**Short**
+
+1. What is a zombie process?
+2. What does `&` do?
+
+**Long**
+
+1. Explain process states with a diagram.
+2. Explain signals and safe termination.
+
+## Summary
+
+- Processes have states, a parent and a priority.
+- Signals control them; be gentle first.
+
+## Checklist
+
+<Checklist
+  id="linux/process-management-and-scheduling"
+  items={[
+    'I can list and signal a process',
+    'I know the process states',
+    'I can change priority',
+  ]}
+/>
