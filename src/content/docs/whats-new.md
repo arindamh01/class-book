@@ -5,6 +5,13 @@ description: What has been added to the book.
 
 ## 17 December 2026
 
+- New chapter: [VPS, First Login and SSH Keys](/class-book/devops/vps-first-login-and-ssh/)
+- New chapter: [Secure a New Server](/class-book/devops/secure-a-new-server/)
+- New chapter: [Run an App as a Service with systemd](/class-book/devops/run-an-app-with-systemd/)
+- New chapter: [nginx, Domain Names and HTTPS](/class-book/devops/nginx-reverse-proxy-domain-and-https/)
+- New chapter: [Docker and Docker Compose on a VPS](/class-book/devops/docker-and-compose/)
+- New chapter: [Daily Server Management](/class-book/devops/daily-server-management/)
+- New chapter: [Backups, Monitoring and Incident Response](/class-book/devops/backups-monitoring-and-incidents/)
 - New chapter: [Introduction to Bash Scripting](/class-book/linux/introduction-to-bash-scripting/)
 - New chapter: [Creating Scripts, Commands and Messages](/class-book/linux/creating-scripts-commands-and-messages/)
 - New chapter: [Variables and Input/Output Redirection](/class-book/linux/variables-and-redirection/)

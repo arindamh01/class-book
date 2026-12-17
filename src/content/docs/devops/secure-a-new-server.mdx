@@ -1,0 +1,232 @@
+---
+title: "Secure a New Server"
+description: "The first hour on a VPS: a sudo user, SSH hardening, firewall, fail2ban and automatic updates."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A new public server receives login attempts within minutes. These steps close the easy doors.
+
+## Hardening
+
+**Hardening** means removing unnecessary access and services, so fewer things can be attacked.
+
+<Bn>
+
+**Hardening** মানে অদরকারি দরজা আর service বন্ধ করা, যাতে আক্রমণের জায়গা কমে।
+
+</Bn>
+
+<Explain>
+
+"First a sudo user with a key, then no root or password login, then a firewall and automatic updates."
+
+</Explain>
+**Analogy.** Moving into a house: change the locks, close the windows, keep a spare key safe.
+
+<Bn>
+
+নতুন বাড়িতে তালা বদলানো, জানালা বন্ধ, বাড়তি চাবি নিরাপদে রাখা।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    A[Update] --> B[sudo user + key] --> C[SSH hardening] --> D[Firewall] --> E[fail2ban and auto updates]
+```
+
+## Update and add a user
+
+**Keep your current session open** until you have tested a new login in a second window, or you can lock yourself out.
+
+```bash
+sudo apt update && sudo apt upgrade -y
+sudo adduser deploy
+sudo usermod -aG sudo deploy
+sudo rsync -a --chown=deploy:deploy ~/.ssh /home/deploy/
+```
+
+`apt update` refreshes the package list; `upgrade -y` installs updates without asking. `-aG sudo` adds the user to the `sudo` group. The last line copies your keys to the new user with correct ownership.
+
+<Bn>
+
+দ্বিতীয় window-এ নতুন login পরীক্ষা না করা পর্যন্ত **বর্তমান session বন্ধ কোরো না**।
+
+</Bn>
+
+## SSH hardening
+
+<Level level="intermediate" />
+
+```bash
+printf 'PermitRootLogin no\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nMaxAuthTries 3\n' | sudo tee /etc/ssh/sshd_config.d/00-hardening.conf
+sudo systemctl restart ssh
+sudo sshd -t && echo "config ok"
+sudo sshd -T | grep -E '^(permitrootlogin|passwordauthentication|maxauthtries)'
+```
+
+Output:
+
+```text
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+MaxAuthTries 3
+config ok
+maxauthtries 3
+permitrootlogin no
+passwordauthentication no
+```
+
+`sudo tee` writes a root-owned file. A drop-in in `sshd_config.d` is read in name order and the **first** value wins, so `00-` comes first. `sshd -t` **tests** the configuration; `-T` prints the effective settings. Always test before restarting on a real server.
+
+<Bn>
+
+`sshd -t` config-এর ভুল ধরে; `-T` কার্যকর setting দেখায়। প্রথম পাওয়া মানটাই কার্যকর।
+
+</Bn>
+
+## Firewall
+
+```bash
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw --force enable
+sudo ufw status
+```
+
+Output:
+
+```text
+Default incoming policy changed to 'deny'
+(be sure to update your rules accordingly)
+Default outgoing policy changed to 'allow'
+(be sure to update your rules accordingly)
+Rules updated
+Rules updated (v6)
+Rules updated
+Rules updated (v6)
+Rules updated
+Rules updated (v6)
+Firewall is active and enabled on system startup
+Status: active
+
+To                         Action      From
+--                         ------      ----
+OpenSSH                    ALLOW       Anywhere                  
+80/tcp                     ALLOW       Anywhere                  
+443/tcp                    ALLOW       Anywhere                  
+OpenSSH (v6)               ALLOW       Anywhere (v6)             
+80/tcp (v6)                ALLOW       Anywhere (v6)             
+443/tcp (v6)               ALLOW       Anywhere (v6)             
+```
+
+Deny everything coming in, then allow only what you serve: SSH (22), HTTP (80), HTTPS (443). **Allow SSH before enabling.** `--force` skips the confirmation question. Do not open database ports to the world.
+
+<Bn>
+
+আগে SSH allow করো, তারপর firewall চালু। Database port internet-এ খুলো না।
+
+</Bn>
+
+## fail2ban and automatic updates
+
+<Level level="advanced" />
+
+```bash
+printf '[sshd]\nenabled = true\nbackend = systemd\nmaxretry = 5\nbantime = 1h\n' | sudo tee /etc/fail2ban/jail.d/sshd.local
+sudo systemctl restart fail2ban && sleep 3
+sudo fail2ban-client status sshd
+systemctl is-enabled unattended-upgrades
+```
+
+Output:
+
+```text
+[sshd]
+enabled = true
+backend = systemd
+maxretry = 5
+bantime = 1h
+Status for the jail: sshd
+|- Filter
+|  |- Currently failed:	0
+|  |- Total failed:	0
+|  `- Journal matches:	_SYSTEMD_UNIT=ssh.service + _COMM=sshd
+`- Actions
+   |- Currently banned:	0
+   |- Total banned:	0
+   `- Banned IP list:	
+enabled
+```
+
+**fail2ban** watches logs and temporarily bans addresses that keep failing. **unattended-upgrades** installs security updates automatically; reboot when a kernel update requires it (check for `/var/run/reboot-required`). Docker publishes ports by editing firewall rules directly, which can bypass `ufw`: bind containers to `127.0.0.1` unless they must be public. Also use your provider's firewall and two-factor login on the provider account.
+
+<Bn>
+
+**fail2ban** বারবার ব্যর্থ login করা IP সাময়িক ban করে। Docker-এর published port `ufw` এড়িয়ে যেতে পারে, তাই `127.0.0.1`-এ bind করো।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+On a test server apply the steps, then from a second terminal log in as `deploy` with your key and try `ssh root@server`.
+
+**Expected result:** `deploy` gets in; root is refused.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Enabling the firewall before allowing SSH | Allow SSH first |
+| Closing the only session before testing | Test in a second window |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `PermitRootLogin no`
+   a) blocks direct root SSH login  b) removes root  c) disables sudo  d) stops SSH
+2. Default incoming policy should be
+   a) deny  b) allow  c) log only  d) none
+3. fail2ban
+   a) bans repeated failing addresses  b) encrypts disks  c) updates packages  d) makes backups
+4. `sshd -t`
+   a) tests configuration  b) restarts  c) creates keys  d) traces
+5. HTTPS uses port
+   a) 443  b) 22  c) 80  d) 3306
+
+## Review questions
+
+**Short**
+
+1. Why disable password login?
+2. What is unattended-upgrades?
+
+**Long**
+
+1. Describe securing a new server step by step.
+2. Why can Docker bypass ufw and what do you do?
+
+## Summary
+
+- Least access: keys, sudo user, deny by default, updates.
+
+## Checklist
+
+<Checklist
+  id="devops/secure-a-new-server"
+  items={[
+    'I can harden SSH safely',
+    'I can configure ufw',
+    'I can check fail2ban',
+  ]}
+/>

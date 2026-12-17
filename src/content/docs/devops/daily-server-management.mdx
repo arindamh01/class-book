@@ -1,0 +1,210 @@
+---
+title: "Daily Server Management"
+description: "The daily, weekly and monthly routine: health checks, updates, users, cron, systemd timers and a health script."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Most outages announce themselves days before: a disk filling, a certificate ageing, a service restarting again and again. A routine catches them.
+
+## The routine
+
+| When | Check |
+|---|---|
+| Daily | Service status, errors in logs, disk and memory, backup succeeded |
+| Weekly | Updates, failed logins, restart counts, restore of a sample file |
+| Monthly | Users and keys, firewall rules, certificate expiry, full restore test, cost |
+
+<Bn>
+
+প্রতিদিন: service, log, disk, backup। প্রতি সপ্তাহে: update, ব্যর্থ login। প্রতি মাসে: user আর key, firewall, certificate, পুরো restore পরীক্ষা।
+
+</Bn>
+
+<Explain>
+
+"Server management is a routine: check health, patch, review access and prove the backups work."
+
+</Explain>
+**Analogy.** Servicing a vehicle on schedule instead of waiting for it to stop.
+
+<Bn>
+
+গাড়ি থেমে যাওয়ার আগে নিয়মমাফিক service করানো।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    D[Daily health] --> W[Weekly patching] --> M[Monthly review] --> D
+```
+
+## Daily commands
+
+```bash
+uptime
+df -h / | tail -1
+free -h | grep Mem
+systemctl --failed --no-legend | wc -l
+sudo journalctl -p err --since today --no-pager | wc -l
+sudo ss -tln | awk 'NR>1 {print $4}' | sort -u
+apt list --upgradable 2>/dev/null | wc -l
+last -n 3 2>/dev/null | head -3
+```
+
+Output:
+
+```text
+ 14:00:41 up 23:34,  0 users,  load average: 0.38, 0.50, 0.71
+overlay         453G  8.9G  421G   3% /
+Mem:           7.7Gi       2.4Gi       1.5Gi       102Mi       4.0Gi       5.2Gi
+0
+31
+0.0.0.0:22
+0.0.0.0:80
+127.0.0.1:3000
+127.0.0.53%lo:53
+127.0.0.54:53
+[::]:22
+23
+```
+
+`--failed` lists broken units, `journalctl -p err` shows errors only, `sort -u` removes repeats. Your numbers differ. `last` shows recent logins where login records are available.
+
+<Bn>
+
+`systemctl --failed` ভাঙা service, `journalctl -p err` শুধু error, `ss` কোন port খোলা।
+
+</Bn>
+
+## A health script
+
+<Level level="intermediate" />
+
+```bash
+cat <<'END' | sudo tee /usr/local/bin/health >/dev/null
+#!/usr/bin/env bash
+set -uo pipefail
+status=0
+use=$(df --output=pcent / | tail -1 | tr -dc '0-9')
+(( use < 85 )) && echo "disk ok (${use}%)" || { echo "DISK HIGH ${use}%"; status=1; }
+for s in ssh nginx cron; do
+  if systemctl is-active --quiet "$s"; then echo "$s ok"
+  else echo "$s DOWN"; status=1; fi
+done
+exit $status
+END
+sudo chmod +x /usr/local/bin/health
+sudo systemctl start nginx cron ssh
+health
+```
+
+Output:
+
+```text
+disk ok (3%)
+ssh ok
+nginx ok
+cron ok
+```
+
+## Scheduling: cron and timers
+
+<Level level="advanced" />
+
+```bash
+echo '*/5 * * * * /usr/local/bin/health >> /tmp/health.log 2>&1' | crontab -
+crontab -l
+printf '[Service]\nType=oneshot\nExecStart=/usr/local/bin/health\n' | sudo tee /etc/systemd/system/health.service >/dev/null
+printf '[Timer]\nOnCalendar=daily\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n' | sudo tee /etc/systemd/system/health.timer >/dev/null
+sudo systemctl daemon-reload && sudo systemctl enable --now health.timer
+sudo systemctl start health.service && systemctl is-active health.timer
+```
+
+Output:
+
+```text
+*/5 * * * * /usr/local/bin/health >> /tmp/health.log 2>&1
+Created symlink '/etc/systemd/system/timers.target.wants/health.timer' → '/etc/systemd/system/health.timer'.
+active
+```
+
+The five cron fields are minute, hour, day of month, month and weekday; `*/5` means every five minutes. `crontab -` installs the lines from input and **replaces** the existing table. A **timer** logs to the journal, and `Persistent=true` runs a missed job after the machine was off. Cron has a minimal environment, so use full paths.
+
+<Bn>
+
+Cron-এর পাঁচ ঘর: মিনিট, ঘণ্টা, তারিখ, মাস, বার। `crontab -` আগের সব বদলে দেয়। **Timer** log রাখে, আর বন্ধ থাকায় বাদ পড়া কাজ পরে চালায়।
+
+</Bn>
+
+## Users, access and patching
+
+- Remove access the same day someone leaves: `sudo usermod -L name` locks the password, `sudo usermod -e 1 name` expires the account, and delete their line from `authorized_keys`.
+- Patch with `sudo apt update && sudo apt upgrade`; plan reboots; snapshot before large upgrades.
+- Write down every manual change in a small runbook or, better, keep configuration in Git.
+
+<Bn>
+
+কেউ চলে গেলে সেদিনই account lock করো **আর** SSH key সরাও; শুধু password lock করলে key দিয়ে ঢোকা যায়। হাতে করা বদল লিখে রাখো।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Stop nginx and run `health`.
+
+**Expected result:** it reports `nginx DOWN` and exits with status 1.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Updating production without a backup or snapshot | Take one first |
+| Locking only the password of a departed user | Remove keys and expire the account |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Failed units are listed by
+   a) systemctl --failed  b) ls /failed  c) df  d) who
+2. `*/5 * * * *` runs
+   a) every 5 minutes  b) at 5 o'clock  c) on day 5  d) five times once
+3. `Persistent=true` in a timer
+   a) runs missed jobs  b) never stops  c) saves logs forever  d) restarts the server
+4. `usermod -L`
+   a) locks the password  b) deletes the user  c) lists users  d) logs in
+5. `journalctl -p err`
+   a) shows errors  b) pauses  c) prunes  d) prints config
+
+## Review questions
+
+**Short**
+
+1. Name three daily checks.
+2. Cron against systemd timer?
+
+**Long**
+
+1. Describe a monthly server review.
+2. How do you offboard a user safely?
+
+## Summary
+
+- Routine checks, patching, access review.
+
+## Checklist
+
+<Checklist
+  id="devops/daily-server-management"
+  items={[
+    'I can run a daily health check',
+    'I can schedule a job',
+    'I can offboard a user',
+  ]}
+/>

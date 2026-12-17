@@ -1,0 +1,193 @@
+---
+title: "Docker and Docker Compose on a VPS"
+description: "Images, containers, a Dockerfile, Compose with a database, and safe settings."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+"It works on my laptop." A container ships the app **with** its environment.
+
+## Image and container
+
+An **image** is a packaged file system plus a start command. A **container** is a running instance of an image. **Compose** describes several containers in one file.
+
+<Bn>
+
+**Image** হলো প্যাক করা app আর তার পরিবেশ, **container** তার চলন্ত রূপ। **Compose** কয়েকটা container একসঙ্গে চালায়।
+
+</Bn>
+
+<Explain>
+
+"An image is the recipe's finished tiffin box; a container is one box being used."
+
+</Explain>
+**Analogy.** A sealed tiffin box that tastes the same wherever you open it.
+
+<Bn>
+
+যেখানেই খোলো একই স্বাদের tiffin box।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    DF[Dockerfile] -->|build| I[Image] -->|run| C[Container]
+    C --- V[(Volume: data)]
+```
+
+The commands on this page were **not run** for this book: follow them on a test server and read each result.
+
+## Install and first run
+
+Follow Docker's official installation steps for Ubuntu, then:
+
+```bash
+docker run --rm hello-world
+docker ps
+docker logs -f api
+docker exec -it api sh
+```
+
+`--rm` removes the container when it exits. `ps` lists running containers, `logs -f` follows output, and `exec -it` opens an interactive (`-i`) terminal (`-t`) inside. Membership of the `docker` group is effectively root access, so grant it carefully.
+
+<Bn>
+
+`docker` group-এ থাকা মানে প্রায় root ক্ষমতা; ভেবে দাও।
+
+</Bn>
+
+## Dockerfile and Compose
+
+<Level level="intermediate" />
+
+```bash
+# Dockerfile
+FROM node:24-slim
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+USER node
+EXPOSE 3000
+CMD ["node", "server.js"]
+```
+
+`npm ci` installs exactly the locked versions; `USER node` avoids running as root. Add a `.dockerignore` with `.env`, `.git` and `node_modules`.
+
+```bash
+# compose.yaml
+services:
+  api:
+    build: .
+    ports: ["127.0.0.1:3000:3000"]
+    env_file: .env
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes: ["dbdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+secrets:
+  db_password:
+    file: ./db_password.txt
+volumes:
+  dbdata:
+```
+
+The database publishes **no** port: only containers on the same network reach it. The volume keeps data when containers are replaced.
+
+<Bn>
+
+Database-এর কোনো port বাইরে নেই। **Volume** data টিকিয়ে রাখে।
+
+</Bn>
+
+## Operating it
+
+<Level level="advanced" />
+
+```bash
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail 50 api
+docker compose down
+docker system df
+docker image prune
+```
+
+`up -d` starts in the background (**detached**) and `--build` rebuilds. `down` removes containers but keeps volumes; `down -v` **deletes the data**. Pin image versions, rebuild regularly for security fixes, set memory limits, and back up volumes with the database's own dump tool.
+
+<Bn>
+
+`down -v` **data মুছে ফেলে**। Image version বাঁধো, নিয়মিত rebuild করো, database নিজের dump tool দিয়ে backup নাও।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+On a test server, containerise the demo API and start it with Compose.
+
+**Expected result:** `curl http://127.0.0.1:3000/health` answers, and the database port is not reachable from outside. Note that the app must listen on `0.0.0.0` **inside** the container.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `ports: "5432:5432"` for a database | Do not publish it |
+| Secrets copied into the image | Pass at run time |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A container is
+   a) a running image  b) a virtual disk only  c) a kernel  d) a user
+2. `down -v`
+   a) also removes volumes  b) is verbose  c) validates  d) does nothing extra
+3. `.dockerignore` keeps files
+   a) out of the build  b) out of Git only  c) read-only  d) compressed
+4. `npm ci` installs
+   a) locked versions  b) latest versions  c) global packages  d) nothing
+5. Persistent data belongs in
+   a) volumes  b) the image  c) environment  d) logs
+
+## Review questions
+
+**Short**
+
+1. Image against container?
+2. Why `USER node`?
+
+**Long**
+
+1. Explain a compose file.
+2. What makes a container deployment safe?
+
+## Summary
+
+- Images ship, containers run, volumes keep.
+
+## Checklist
+
+<Checklist
+  id="devops/docker-and-compose"
+  items={[
+    'I can explain images and containers',
+    'I can read a compose file',
+    'I know which command deletes data',
+  ]}
+/>

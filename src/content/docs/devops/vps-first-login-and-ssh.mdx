@@ -1,0 +1,188 @@
+---
+title: "VPS, First Login and SSH Keys"
+description: "What a VPS is, the first login, SSH keys, the SSH config file and copying files safely."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You rent a computer in a data centre. It has no screen and no keyboard. Everything happens over **SSH**.
+
+## VPS
+
+A **VPS** (virtual private server) is a virtual machine you rent, with its own operating system and a public IP address. You are responsible for what runs inside it: updates, security and backups.
+
+<Bn>
+
+**VPS** হলো ভাড়া নেওয়া virtual machine, নিজস্ব public IP সহ। ভেতরের update, security আর backup **তোমার** দায়িত্ব।
+
+</Bn>
+
+## SSH
+
+**SSH** (secure shell) gives an encrypted terminal on a remote machine. A **key pair** is stronger than a password: the private key stays on your laptop, the public key goes on the server.
+
+<Bn>
+
+**SSH** দূরের machine-এ encrypted terminal দেয়। Password-এর চেয়ে **key** নিরাপদ: private key laptop-এ থাকে, public key server-এ যায়।
+
+</Bn>
+
+<Explain>
+
+"I log in with an SSH key, keep the private key protected with a passphrase, and never share it."
+
+</Explain>
+**Analogy.** A lock fitted to your door for which only you hold the key.
+
+<Bn>
+
+দরজায় এমন তালা যার চাবি শুধু তোমার কাছে।
+
+</Bn>
+
+```mermaid
+sequenceDiagram
+    participant L as Laptop (private key)
+    participant S as VPS (public key)
+    L->>S: connect
+    S->>L: challenge
+    L->>S: signature made with private key
+    S->>L: verified, shell opens
+```
+
+## Choosing the VPS
+
+Pick Ubuntu LTS (long-term support), a region near your users, and enough RAM for your stack (1 to 2 GB is a small start). The provider gives an IP address and a first login, often `root`.
+
+<Bn>
+
+Ubuntu **LTS** নাও, user-দের কাছের region, আর যথেষ্ট RAM।
+
+</Bn>
+
+## Keys and login
+
+<Level level="intermediate" />
+
+On your **laptop**:
+
+```bash
+ssh-keygen -t ed25519 -C "meera-laptop"
+ssh-copy-id student@203.0.113.10
+ssh student@203.0.113.10
+```
+
+`-t` picks the key **type** and `-C` adds a **comment**. `ssh-copy-id` appends your public key to the server's `~/.ssh/authorized_keys`. `203.0.113.10` is a documentation address; use your own. On first connection, compare the server fingerprint with the one in the provider's panel before typing `yes`.
+
+```bash
+ssh-keygen -q -t ed25519 -N '' -C test-key -f ~/.ssh/id_demo
+ls -l ~/.ssh
+ssh-keygen -l -f ~/.ssh/id_demo.pub
+```
+
+Output:
+
+```text
+total 8
+-rw------- 1 student student 399 Dec 17 14:00 id_demo
+-rw-r--r-- 1 student student  90 Dec 17 14:00 id_demo.pub
+256 SHA256:do5oBJ70a5TkbPmJFjLjRPa+RM0XrjUFfIFntMnTETQ test-key (ED25519)
+```
+
+`-q` quiet, `-N ''` an empty passphrase (only for this demonstration), `-f` the file, `-l` shows a key's fingerprint. Note the private key's `-rw-------` permissions.
+
+<Bn>
+
+`-t` key-র ধরন, `-C` মন্তব্য, `-f` file। আসল key-তে **passphrase** দাও। Private key কখনো কাউকে পাঠিয়ো না।
+
+</Bn>
+
+## Config file and file transfer
+
+<Level level="advanced" />
+
+In `~/.ssh/config` on the laptop:
+
+```bash
+Host myvps
+    HostName 203.0.113.10
+    User student
+    IdentityFile ~/.ssh/id_ed25519
+    ServerAliveInterval 60
+```
+
+Then `ssh myvps` is enough.
+
+```bash
+scp notes.txt myvps:/home/student/
+rsync -avz --delete ./site/ myvps:/var/www/site/
+ssh -L 5433:localhost:5432 myvps
+```
+
+`scp` copies files. `rsync -a` preserves attributes (**archive**), `-v` verbose, `-z` compresses; `--delete` removes files on the target that are gone locally, so test with `-n` (dry run) first. `ssh -L` opens a **tunnel**: port 5433 on your laptop reaches the server's local database without exposing it to the internet.
+
+<Bn>
+
+`rsync --delete` ভুল path-এ বিপজ্জনক, আগে `-n` দিয়ে পরীক্ষা করো। `-L` **tunnel** দিয়ে database internet-এ না খুলেই ব্যবহার করা যায়।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Generate a key, log in to a test machine with it, and add a `Host` entry.
+
+**Expected result:** `ssh myvps` logs in without a server password.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Sharing or committing the private key | Keep it local; rotate if exposed |
+| Accepting an unknown fingerprint blindly | Verify it |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. The file that stays secret is the
+   a) private key  b) public key  c) known_hosts  d) config
+2. The public key goes into
+   a) authorized_keys  b) passwd  c) fstab  d) hosts
+3. `ssh -L` creates
+   a) a tunnel  b) a user  c) a log  d) a link file
+4. `rsync -n` means
+   a) dry run  b) no compression  c) new files  d) numeric
+5. LTS means
+   a) long-term support  b) large text server  c) local transfer service  d) low traffic
+
+## Review questions
+
+**Short**
+
+1. What is a VPS?
+2. Why keys over passwords?
+
+**Long**
+
+1. Explain SSH key login.
+2. How do you move files to a server safely?
+
+## Summary
+
+- Rent, verify, log in with keys.
+
+## Checklist
+
+<Checklist
+  id="devops/vps-first-login-and-ssh"
+  items={[
+    'I can create a key and log in',
+    'I can use an SSH config entry',
+    'I can copy files and open a tunnel',
+  ]}
+/>

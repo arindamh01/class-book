@@ -1,0 +1,179 @@
+---
+title: "nginx, Domain Names and HTTPS"
+description: "Reverse proxy, DNS records, virtual hosts, security headers and TLS certificates with Certbot."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Users type a name, not an IP and a port, and they expect a padlock.
+
+## Reverse proxy
+
+A **reverse proxy** receives public requests and passes them to your app. **nginx** also serves static files and terminates TLS.
+
+<Bn>
+
+**Reverse proxy** বাইরের request নিয়ে ভেতরের app-এ পাঠায়। nginx static file-ও দেয়, TLS-ও সামলায়।
+
+</Bn>
+
+<Explain>
+
+"nginx faces the internet on ports 80 and 443 and forwards to the app on localhost."
+
+</Explain>
+**Analogy.** A receptionist who takes every visitor to the right room.
+
+<Bn>
+
+Reception যে সবাইকে ঠিক ঘরে পৌঁছে দেয়।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    U[Browser] -->|443 TLS| N[nginx] -->|127.0.0.1:3000| A[App]
+```
+
+## DNS
+
+At your domain provider create an **A record** pointing the name to the server's IPv4 address (**AAAA** for IPv6). Check with `dig +short example.com`. Changes can take from minutes to hours because of caching (**TTL**).
+
+<Bn>
+
+Domain-এ **A record** দিয়ে নামকে server IP-তে বাঁধো; cache-এর জন্য ছড়াতে সময় লাগে।
+
+</Bn>
+
+## Proxy configuration
+
+<Level level="intermediate" />
+
+This page continues from [the systemd service](/class-book/devops/run-an-app-with-systemd/).
+
+```bash
+cat <<'END' | sudo tee /etc/nginx/sites-available/api >/dev/null
+server {
+    listen 80;
+    server_name example.test;
+    server_tokens off;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+END
+sudo ln -sf /etc/nginx/sites-available/api /etc/nginx/sites-enabled/api
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t
+sudo systemctl reload nginx && sleep 1
+curl -s -H 'Host: example.test' http://127.0.0.1/
+curl -sI -H 'Host: example.test' http://127.0.0.1/ | grep -iE '^(HTTP|server|x-)'
+```
+
+Output:
+
+```text
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+hello from the api
+HTTP/1.1 200 OK
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+```
+
+`sites-available` holds configurations and a link in `sites-enabled` turns one on. `nginx -t` **tests** before `reload`, which applies changes without dropping connections. `curl -H` sets a header, `-I` requests headers only, `-s` is silent. `server_tokens off` hides the version.
+
+<Bn>
+
+`nginx -t` দিয়ে আগে পরীক্ষা, তারপর `reload`। `X-Real-IP` ইত্যাদি header app-কে আসল visitor-এর IP জানায়।
+
+</Bn>
+
+## HTTPS
+
+<Level level="advanced" />
+
+After DNS points to the server and ports 80 and 443 are open:
+
+```bash
+sudo apt install certbot python3-certbot-nginx
+sudo certbot --nginx -d example.com -d www.example.com
+sudo certbot renew --dry-run
+```
+
+Certbot gets a free certificate from **Let's Encrypt**, edits nginx and installs automatic renewal. `-d` names each **domain**; `renew --dry-run` tests renewal. It needs a real domain, so it was not run for this page. After HTTPS works, add `Strict-Transport-Security` with care: browsers will insist on HTTPS for the period you set. A `502 Bad Gateway` means nginx cannot reach the app: check the service and port, then `/var/log/nginx/error.log`.
+
+<Bn>
+
+**Certbot** বিনামূল্যের certificate এনে নিজে renew করে; আসল domain লাগে। `502` মানে nginx app-এ পৌঁছতে পারছে না।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Stop the app (`sudo systemctl stop api`) and request the page.
+
+**Expected result:** `502 Bad Gateway`; start the app and it works again.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Reloading without `nginx -t` | Test first |
+| Exposing the app port publicly | Bind to localhost |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A record maps
+   a) name to IPv4  b) IP to port  c) user to group  d) file to disk
+2. `502` usually means
+   a) upstream unreachable  b) page not found  c) too many requests  d) unauthorised
+3. `nginx -t`
+   a) tests configuration  b) stops nginx  c) traces traffic  d) renews
+4. Certbot obtains
+   a) TLS certificates  b) domains  c) servers  d) passwords
+5. `proxy_pass`
+   a) forwards the request  b) blocks  c) caches always  d) logs only
+
+## Review questions
+
+**Short**
+
+1. What is a reverse proxy?
+2. What is TTL in DNS?
+
+**Long**
+
+1. Explain the path of a request from browser to app.
+2. How do you add HTTPS and keep it renewing?
+
+## Summary
+
+- DNS to the server, nginx in front, TLS by Certbot.
+
+## Checklist
+
+<Checklist
+  id="devops/nginx-reverse-proxy-domain-and-https"
+  items={[
+    'I can configure a reverse proxy',
+    'I can explain DNS records',
+    'I can diagnose a 502',
+  ]}
+/>

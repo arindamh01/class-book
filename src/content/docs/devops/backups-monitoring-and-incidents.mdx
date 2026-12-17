@@ -1,0 +1,159 @@
+---
+title: "Backups, Monitoring and Incident Response"
+description: "The 3-2-1 rule, backup and restore scripts, uptime monitoring and what to do when something breaks."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+The disk dies, or a bad command deletes the database. What you do then is decided by what you did **before**.
+
+## Backup
+
+A **backup** is a separate copy that can be restored. The **3-2-1** rule: three copies, on two kinds of storage, one off-site. **RPO** is how much data you can lose; **RTO** is how long you can be down.
+
+<Bn>
+
+**3-2-1**: তিনটে copy, দুই ধরনের জায়গা, একটা দূরে। **RPO** কতটা data হারানো চলে, **RTO** কতক্ষণ বন্ধ থাকা চলে।
+
+</Bn>
+
+<Explain>
+
+"A backup counts only after I have restored it, and monitoring should tell me before users do."
+
+</Explain>
+**Analogy.** A spare wheel you have actually checked for air.
+
+<Bn>
+
+যে spare চাকায় হাওয়া আছে কিনা দেখে রেখেছ।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    S[Server] -->|nightly| L[Local archive] -->|copy| O[Off-site storage]
+    O -->|test restore| T[Test server]
+```
+
+## Backup and restore
+
+<Level level="intermediate" />
+
+```bash
+sudo mkdir -p /srv/app /var/backups/app && echo 'customer data' | sudo tee /srv/app/data.txt >/dev/null
+cat <<'END' | sudo tee /usr/local/bin/backup-app >/dev/null
+#!/usr/bin/env bash
+set -euo pipefail
+dir=/var/backups/app
+out="$dir/app-$(date +%F-%H%M%S).tar.gz"
+tar -czf "$out" -C /srv app
+sha256sum "$out" > "$out.sha256"
+find "$dir" -name 'app-*' -mtime +14 -delete
+echo "$out"
+END
+sudo chmod +x /usr/local/bin/backup-app
+f=$(sudo backup-app); sha256sum -c "$f.sha256"
+mkdir -p /tmp/restore && sudo tar -xzf "$f" -C /tmp/restore && cat /tmp/restore/app/data.txt
+```
+
+Output:
+
+```text
+/var/backups/app/app-2026-12-17-140041.tar.gz: OK
+customer data
+```
+
+The script makes a dated archive and checksum, deletes copies older than 14 days (`-mtime +14 -delete`), and we then **restore** it. Databases need their own tool (`pg_dump`, `mysqldump`), not a copy of live files. Copy off-site with `rsync` or object storage, encrypted.
+
+<Bn>
+
+Script তারিখ-দেওয়া archive আর checksum বানায়, পুরনো মোছে; তারপর **restore** করে যাচাই। Database-এর জন্য নিজস্ব dump tool।
+
+</Bn>
+
+## Monitoring
+
+<Level level="advanced" />
+
+Watch from **outside** (an uptime service calling `/health` over HTTPS) and **inside** (CPU, memory, disk, errors, restart count), with alerts that reach a person. Tools such as Uptime Kuma, Netdata or Prometheus with Grafana are common. Alert on symptoms users feel, not on every small spike.
+
+<Bn>
+
+বাইরে থেকে `/health` পরীক্ষা আর ভেতর থেকে CPU, disk, error দেখো। Alert যেন মানুষের কাছে পৌঁছায়, আর অযথা শব্দ না করে।
+
+</Bn>
+
+## When something breaks
+
+1. **Confirm** what users see and when it started.
+2. **Stabilise**: roll back the last change, restart, or scale.
+3. **Look**: `systemctl status`, `journalctl`, `df -h`, `free -h`, nginx error log.
+4. If you suspect intrusion: **isolate** the server, keep logs and a snapshot, rotate every secret, rebuild from a clean image, and inform those affected as the law requires.
+5. **Write** a short review: what happened, why, what changes now. Blame the process, not the person.
+
+<Bn>
+
+আগে নিশ্চিত হও, পরিষেবা স্থির করো, তারপর কারণ খোঁজো। Hack সন্দেহ হলে server আলাদা করো, log রাখো, সব secret বদলাও, পরিষ্কার image থেকে নতুন করে বানাও।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Run the backup, delete `/srv/app/data.txt`, and restore it from the archive.
+
+**Expected result:** the original line returns.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Backup on the same server only | Copy it elsewhere |
+| "Cleaning" a hacked server in place | Rebuild from a clean image |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. 3-2-1 means one copy is
+   a) off-site  b) deleted  c) in RAM  d) public
+2. RPO concerns
+   a) data loss  b) repair staff  c) network speed  d) password length
+3. `-mtime +14` matches files
+   a) older than 14 days  b) larger than 14 MB  c) newer than 14 days  d) 14 files
+4. First step in an incident
+   a) confirm the symptom  b) delete logs  c) blame someone  d) reinstall blindly
+5. Databases are backed up with
+   a) their dump tools  b) touch  c) chmod  d) ping
+
+## Review questions
+
+**Short**
+
+1. What is RTO?
+2. Why external monitoring?
+
+**Long**
+
+1. Design a backup plan for a small app.
+2. Explain the incident steps.
+
+## Summary
+
+- Copy off-site, test restores, monitor, review.
+
+## Checklist
+
+<Checklist
+  id="devops/backups-monitoring-and-incidents"
+  items={[
+    'I can back up and restore',
+    'I can list what to monitor',
+    'I can follow incident steps',
+  ]}
+/>

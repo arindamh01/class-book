@@ -745,5 +745,84 @@
         ]
       }
     ]
+  },
+  {
+    "id": "devops",
+    "title": "DevOps, Security and Project Management",
+    "blurb": "Set up and run a Linux server, secure every layer, deploy safely and manage the project.",
+    "units": [
+      {
+        "title": "Server Setup and Deployment",
+        "topics": [
+          {
+            "title": "VPS, First Login and SSH Keys",
+            "slug": "devops/vps-first-login-and-ssh"
+          },
+          {
+            "title": "Secure a New Server",
+            "slug": "devops/secure-a-new-server"
+          },
+          {
+            "title": "Run an App as a Service with systemd",
+            "slug": "devops/run-an-app-with-systemd"
+          },
+          {
+            "title": "nginx, Domain Names and HTTPS",
+            "slug": "devops/nginx-reverse-proxy-domain-and-https"
+          },
+          {
+            "title": "Docker and Docker Compose on a VPS",
+            "slug": "devops/docker-and-compose"
+          }
+        ]
+      },
+      {
+        "title": "Daily Server Management",
+        "topics": [
+          {
+            "title": "Daily Server Management",
+            "slug": "devops/daily-server-management"
+          },
+          {
+            "title": "Backups, Monitoring and Incident Response",
+            "slug": "devops/backups-monitoring-and-incidents"
+          }
+        ]
+      },
+      {
+        "title": "Security",
+        "topics": [
+          {
+            "title": "Types of Security: the Whole Picture"
+          },
+          {
+            "title": "Web Application Security"
+          },
+          {
+            "title": "Authentication and Authorization Guards"
+          },
+          {
+            "title": "Rate Limiting and Abuse Protection"
+          },
+          {
+            "title": "Secrets, Database and Supply Chain Security"
+          }
+        ]
+      },
+      {
+        "title": "Project Management",
+        "topics": [
+          {
+            "title": "Git Workflow, Environments and Releases"
+          },
+          {
+            "title": "CI/CD Deployment and Rollback"
+          },
+          {
+            "title": "Planning and Managing a Software Project"
+          }
+        ]
+      }
+    ]
   }
 ]

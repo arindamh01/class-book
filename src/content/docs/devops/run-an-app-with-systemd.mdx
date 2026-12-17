@@ -1,0 +1,203 @@
+---
+title: "Run an App as a Service with systemd"
+description: "A service account, a unit file, environment, restart on failure and reading logs."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You start your app, close the laptop, and it dies. A **service** keeps running, restarts after crashes and starts at boot.
+
+## systemd
+
+**systemd** is the service manager on Ubuntu. A **unit file** describes how to run a service.
+
+<Bn>
+
+**systemd** service চালায় আর দেখাশোনা করে; **unit file**-এ লেখা থাকে কীভাবে চালাবে।
+
+</Bn>
+
+<Explain>
+
+"I run the app as its own unprivileged user under systemd, so it restarts on failure and logs to the journal."
+
+</Explain>
+**Analogy.** A night watchman who restarts the generator if it stops.
+
+<Bn>
+
+Generator বন্ধ হলে যে আবার চালু করে, সেই পাহারাদার।
+
+</Bn>
+
+```mermaid
+stateDiagram-v2
+    [*] --> active: start
+    active --> failed: crash
+    failed --> active: Restart=on-failure
+```
+
+## The app and its user
+
+```bash
+sudo useradd --system --home /opt/api --shell /usr/sbin/nologin api
+sudo mkdir -p /opt/api /etc/api
+cat <<'END' | sudo tee /opt/api/server.js >/dev/null
+const http = require('http');
+const port = process.env.PORT || 3000;
+http.createServer((req, res) => {
+  if (req.url === '/health') return res.end('ok\n');
+  res.end('hello from the api\n');
+}).listen(port, '127.0.0.1', () => console.log('listening on ' + port));
+END
+echo 'PORT=3000' | sudo tee /etc/api/env
+sudo chmod 640 /etc/api/env && sudo chgrp api /etc/api/env
+```
+
+Output:
+
+```text
+PORT=3000
+```
+
+`--system` makes a service account and `nologin` prevents anyone logging in as it. The app listens on `127.0.0.1`, so only the same machine reaches it; nginx will face the internet. Secrets go in the environment file with tight permissions, never in the code.
+
+<Bn>
+
+Service-এর জন্য আলাদা user, যে login করতে পারে না। App শুধু `127.0.0.1`-এ শোনে। Secret আলাদা file-এ, কড়া অনুমতি সহ।
+
+</Bn>
+
+## The unit file
+
+<Level level="intermediate" />
+
+```bash
+cat <<'END' | sudo tee /etc/systemd/system/api.service >/dev/null
+[Unit]
+Description=Demo API
+After=network.target
+
+[Service]
+User=api
+EnvironmentFile=/etc/api/env
+ExecStart=/usr/bin/node /opt/api/server.js
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+END
+sudo systemctl daemon-reload
+sudo systemctl enable --now api
+sleep 2; systemctl is-active api; curl -s http://127.0.0.1:3000/health
+```
+
+Output:
+
+```text
+Created symlink '/etc/systemd/system/multi-user.target.wants/api.service' → '/etc/systemd/system/api.service'.
+active
+ok
+```
+
+`daemon-reload` re-reads unit files. `enable --now` starts it **now** and at every boot. `Restart=on-failure` restarts after a crash. The `Protect` and `NoNewPrivileges` lines limit what a compromised app can do.
+
+<Bn>
+
+`enable --now` এখনই চালায় আর boot-এও। `Restart=on-failure` crash হলে আবার চালায়।
+
+</Bn>
+
+## Logs and crash recovery
+
+<Level level="advanced" />
+
+```bash
+sudo journalctl -u api -n 3 --no-pager -o cat
+old=$(systemctl show -p MainPID --value api)
+sudo kill -9 "$old"; sleep 4
+new=$(systemctl show -p MainPID --value api)
+echo "old $old new $new"; systemctl is-active api
+```
+
+Output:
+
+```text
+Started api.service - Demo API.
+listening on 3000
+old 458 new 479
+active
+```
+
+`journalctl -u` shows one unit, `-n 3` the last lines, `-o cat` the message only. After we killed the process, systemd started a new one. Useful commands: `systemctl status api`, `restart`, `stop`, `disable`, and `journalctl -u api -f`. For Node apps, PM2 is an alternative; use one supervisor, not both.
+
+<Bn>
+
+Process মেরে দিলেও systemd নতুন করে চালায়; PID বদলে গেছে। Log দেখো `journalctl -u api -f`।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Create the service and reboot the test machine.
+
+**Expected result:** `systemctl is-active api` says `active` without you starting it.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Running the app as root | Use a service account |
+| Forgetting `daemon-reload` after editing | Reload, then restart |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `systemctl enable`
+   a) starts at boot  b) starts once only  c) deletes  d) edits
+2. Logs of a unit:
+   a) journalctl -u name  b) cat /etc/name  c) df  d) top
+3. `Restart=on-failure`
+   a) restarts after a crash  b) restarts hourly  c) never restarts  d) restarts the server
+4. Listening on 127.0.0.1 means
+   a) local access only  b) public access  c) no access  d) IPv6 only
+5. After changing a unit file run
+   a) daemon-reload  b) reboot always  c) userdel  d) apt clean
+
+## Review questions
+
+**Short**
+
+1. Why a service account?
+2. Where should secrets live?
+
+**Long**
+
+1. Explain a unit file section by section.
+2. How do you debug a service that will not start?
+
+## Summary
+
+- systemd keeps the app running and logged.
+
+## Checklist
+
+<Checklist
+  id="devops/run-an-app-with-systemd"
+  items={[
+    'I can write a unit file',
+    'I can read a service\'s logs',
+    'I have seen it restart after a crash',
+  ]}
+/>

@@ -42,6 +42,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Collision | Two inputs with the same hash | দুই input-এর একই hash |
 | Compiler | Translates a whole program before it runs | চালানোর আগে পুরো অনুবাদ |
 | Connector | A small circle that joins separate parts of a flowchart | flowchart-এর দুই অংশ জোড়ার ছোট বৃত্ত |
+| Container | A running instance of an image | image-এর চলন্ত রূপ |
 | Copyright | The right over original expression such as text, art or code | প্রকাশিত সৃষ্টির ওপর অধিকার |
 | Coupling | How much modules depend on each other | module-গুলোর পারস্পরিক নির্ভরতা |
 | CPU | Central processing unit: carries out instructions | নির্দেশ চালানোর অংশ |
@@ -84,12 +85,14 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Event loop | The cycle that decides which queued code runs next | কোন কাজ কখন চলবে সেই চক্র |
 | Exit status | A number showing success or failure | সফল না ব্যর্থ বোঝানো সংখ্যা |
 | Export | Making a function or value available to other files | অন্য file-কে function বা মান ব্যবহার করতে দেওয়া |
+| Firewall | Rules that allow or block network traffic | network traffic আটকানো বা ছাড়ার নিয়ম |
 | Firmware | Software stored permanently inside a hardware chip | hardware-এর chip-এ রাখা software |
 | Flash memory | Non-volatile memory erased electrically in blocks | বিদ্যুতে block ধরে মোছা স্থায়ী memory |
 | Flowchart | A diagram that shows an algorithm as standard symbols joined by arrows | symbol আর তীর দিয়ে আঁকা algorithm-এর ছবি |
 | Foreign key | A column whose value must exist in another table | যে column-এর মান অন্য table-এ থাকতেই হবে |
 | Functional dependency | Rows equal in X must be equal in Y, written X → Y | X সমান হলে Y-ও সমান |
 | GIGO | Garbage In, Garbage Out: bad input gives bad output | ভুল input-এ ভুল output |
+| Hardening | Reducing what can be attacked | আক্রমণের জায়গা কমানো |
 | Hardware | The physical parts of a computer | যে অংশ ছোঁয়া যায় |
 | Hash function | A one-way function giving a fixed-size digest | বাঁধা দৈর্ঘ্যের একমুখী ছাপ বানানো function |
 | HMAC | A keyed hash that proves integrity and origin | key সহ hash, আসল আর অক্ষত প্রমাণ করে |
@@ -169,6 +172,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Relationship | An association between entities | entity-দের মধ্যে সম্পর্ক |
 | Reorder point | The stock level at which to order again | যে মজুতে আবার order |
 | Return value | The result a function gives back to its caller | function যে ফল ফেরত দেয় |
+| Reverse proxy | A server that forwards requests to applications | request ভেতরের app-এ পাঠানো server |
 | Role | A named set of permissions that can be given to users | অনুমতির নাম-দেওয়া গুচ্ছ |
 | Root | The administrator account, UID 0 | প্রশাসক account |
 | Router | A device that forwards data between networks | network থেকে network-এ পাঠায় |
@@ -186,6 +190,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | SQL | The language of relational databases | relational database-এর ভাষা |
 | SQL injection | An attack where user input changes the meaning of an SQL statement | input দিয়ে SQL-এর মানে বদলে দেওয়া আক্রমণ |
 | SRAM | Fast RAM that needs no refresh, used for caches | refresh না লাগা দ্রুত RAM |
+| SSH | Encrypted remote login | encrypted দূরবর্তী login |
 | Star schema | A fact table surrounded by dimension tables | মাঝে fact table, চারপাশে dimension |
 | Stepwise refinement | Another name for top-down design: repeatedly splitting a task into smaller steps | ধাপে ধাপে কাজ ভেঙে সূক্ষ্ম করা |
 | Stub | A temporary placeholder function that returns a fake value, used in top-down testing | নকল মান ফেরত দেওয়া সাময়িক function |
@@ -215,6 +220,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Utility | A program that helps maintain the system | system দেখাশোনার program |
 | View | A saved query used like a table; it stores no copy of the rows | সংরক্ষিত query যা table-এর মতো ব্যবহার হয় |
 | Volatile | Losing its contents when power is off | বিদ্যুৎ গেলে হারায় |
+| VPS | A rented virtual server with its own IP address | ভাড়া নেওয়া virtual server |
 | Weak entity | An entity type identified only together with its owner | owner ছাড়া যাকে চেনা যায় না |
 | Write-ahead logging | Writing the log before the data pages so committed work survives | data page-এর আগে log লেখা |
 | WSL | Windows Subsystem for Linux: runs Linux inside Windows | Windows-এর ভেতরে Linux চালানোর feature |
