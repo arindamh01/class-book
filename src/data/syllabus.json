@@ -793,19 +793,24 @@
         "title": "Security",
         "topics": [
           {
-            "title": "Types of Security: the Whole Picture"
+            "title": "Types of Security: the Whole Picture",
+            "slug": "devops/types-of-security-overview"
           },
           {
-            "title": "Web Application Security"
+            "title": "Web Application Security",
+            "slug": "devops/web-application-security"
           },
           {
-            "title": "Authentication and Authorization Guards"
+            "title": "Authentication and Authorization Guards",
+            "slug": "devops/authentication-authorization-guards"
           },
           {
-            "title": "Rate Limiting and Abuse Protection"
+            "title": "Rate Limiting and Abuse Protection",
+            "slug": "devops/rate-limiting-and-abuse-protection"
           },
           {
-            "title": "Secrets, Database and Supply Chain Security"
+            "title": "Secrets, Database and Supply Chain Security",
+            "slug": "devops/secrets-database-and-supply-chain"
           }
         ]
       },
@@ -813,13 +818,16 @@
         "title": "Project Management",
         "topics": [
           {
-            "title": "Git Workflow, Environments and Releases"
+            "title": "Git Workflow, Environments and Releases",
+            "slug": "devops/git-workflow-environments-and-releases"
           },
           {
-            "title": "CI/CD Deployment and Rollback"
+            "title": "CI/CD Deployment and Rollback",
+            "slug": "devops/cicd-deployment-and-rollback"
           },
           {
-            "title": "Planning and Managing a Software Project"
+            "title": "Planning and Managing a Software Project",
+            "slug": "devops/planning-and-managing-a-software-project"
           }
         ]
       }

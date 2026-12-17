@@ -1,0 +1,182 @@
+---
+title: "Rate Limiting and Abuse Protection"
+description: "Token bucket and other algorithms, limits in nginx and Node, 429, and protection against abuse and DDoS."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Someone tries ten thousand passwords a minute, or one buggy client floods your API. A **rate limiter** says: slow down.
+
+## Rate limiting
+
+A **rate limit** allows a client only so many requests in a period. Extra requests get **429 Too Many Requests**, ideally with a `Retry-After` header.
+
+<Bn>
+
+**Rate limit** নির্দিষ্ট সময়ে কতগুলো request চলবে তা বাঁধে; বেশি হলে **429**, আর কখন আবার চেষ্টা করবে তা `Retry-After`-এ।
+
+</Bn>
+
+<Explain>
+
+"A token bucket refills at a steady rate and allows short bursts up to its size."
+
+</Explain>
+**Analogy.** A water tank with a small inlet: you can use a full tank at once, then only as fast as it refills.
+
+<Bn>
+
+ছোট পাইপে ভরা tank: ভরা থাকলে একবারে অনেক, তারপর ভরার গতিতে।
+
+</Bn>
+
+| Algorithm | Idea | Note |
+|---|---|---|
+| Fixed window | Count per minute | Burst at the boundary |
+| Sliding window | Count over the last period | Smoother, more memory |
+| Token bucket | Tokens refill over time | Allows bursts, very common |
+| Leaky bucket | Requests leave at a fixed rate | Smooth output |
+
+```mermaid
+flowchart LR
+    R[refill at a steady rate] --> B[(bucket: N tokens)]
+    Q[request] --> B -->|token available| OK[200]
+    B -->|empty| NO[429]
+```
+
+## Token bucket in code
+
+<Level level="intermediate" />
+
+```bash
+cat > bucket.js <<'END'
+const buckets = new Map();
+function allow(key, now, size = 3, perSecond = 1) {
+  const b = buckets.get(key) ?? { tokens: size, at: now };
+  b.tokens = Math.min(size, b.tokens + (now - b.at) * perSecond);
+  b.at = now;
+  buckets.set(key, b);
+  if (b.tokens < 1) return false;
+  b.tokens -= 1;
+  return true;
+}
+for (const t of [0, 0, 0, 0, 0, 2, 2, 2]) console.log('t=' + t, allow('meera', t) ? 200 : 429);
+END
+node bucket.js | tr '\n' ';'; echo
+```
+
+Output:
+
+```text
+t=0 200;t=0 200;t=0 200;t=0 429;t=0 429;t=2 200;t=2 200;t=2 429;
+```
+
+Three requests pass at once, the next two are refused; two seconds later two tokens have returned. `Map` lives in one process: with several servers keep the counters in a shared store such as **Redis**, updated atomically.
+
+<Bn>
+
+শুরুতে ৩টে token; দুই সেকেন্ডে ২টো ফেরে। একাধিক server থাকলে গোনা **Redis**-এর মতো shared জায়গায় রাখো।
+
+</Bn>
+
+## Limits in nginx
+
+<Level level="advanced" />
+
+This uses the nginx and app set up in [nginx and HTTPS](/class-book/devops/nginx-reverse-proxy-domain-and-https/).
+
+```bash
+printf 'limit_req_zone $binary_remote_addr zone=login:10m rate=1r/s;\n' | sudo tee /etc/nginx/conf.d/limits.conf >/dev/null
+cat <<'END' | sudo tee /etc/nginx/sites-available/limit >/dev/null
+server {
+    listen 8080;
+    location /login {
+        limit_req zone=login burst=3 nodelay;
+        limit_req_status 429;
+        default_type text/plain;
+        try_files /nothing @ok;
+    }
+    location @ok { proxy_pass http://127.0.0.1:8081; }
+}
+server { listen 127.0.0.1:8081; location / { return 200 "ok\n"; } }
+END
+sudo ln -sf /etc/nginx/sites-available/limit /etc/nginx/sites-enabled/limit
+sudo nginx -t -q && sudo systemctl restart nginx && sleep 1
+for i in 1 2 3 4 5 6 7; do curl -s -o /dev/null -w '%{http_code} ' http://127.0.0.1:8080/login; done; echo
+```
+
+Output:
+
+```text
+200 200 200 200 429 429 429 
+```
+
+`limit_req_zone` keeps a counter per client address in 10 MB of shared memory at 1 request a second. `burst=3` allows three extra, `nodelay` serves them at once, and the rest get 429. `-o /dev/null -w '%{http_code}'` prints only the status.
+
+**Beyond one limiter.** Limit by account as well as address (many users share one address, and attackers have many). Behind a proxy, take the client address only from a header your own proxy sets. Add login delays, request size and time limits (`client_max_body_size`), CAPTCHAs for forms under abuse, and for large **DDoS** attacks a CDN or provider protection: your server cannot absorb them alone.
+
+<Bn>
+
+IP আর account দুটো দিয়েই limit করো। Client যে header পাঠায় তা বিশ্বাস কোরো না। বড় **DDoS** ঠেকাতে CDN বা provider-এর সুরক্ষা লাগে।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Run both blocks and change `burst`.
+
+**Expected result:** a larger burst lets more `200` responses through before `429`.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Limiting only by IP | Combine with account and route |
+| Trusting `X-Forwarded-For` from anyone | Trust only your proxy |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. The status for too many requests is
+   a) 429  b) 401  c) 404  d) 502
+2. A token bucket allows
+   a) short bursts  b) no bursts  c) unlimited  d) one request ever
+3. Several servers should share counters in
+   a) a store such as Redis  b) each server's memory only  c) the browser  d) DNS
+4. `burst=3` means
+   a) three extra requests allowed  b) three per day  c) three servers  d) three seconds ban
+5. Large DDoS is best absorbed by
+   a) a CDN or provider protection  b) one small VPS  c) longer passwords  d) cron
+
+## Review questions
+
+**Short**
+
+1. Why rate limit login?
+2. Fixed window weakness?
+
+**Long**
+
+1. Explain the token bucket with numbers.
+2. Design limits for a public API.
+
+## Summary
+
+- Limit, answer 429, layer the protection.
+
+## Checklist
+
+<Checklist
+  id="devops/rate-limiting-and-abuse-protection"
+  items={[
+    'I can explain the algorithms',
+    'I can set an nginx limit',
+    'I know the limits of rate limiting',
+  ]}
+/>

@@ -1,0 +1,172 @@
+---
+title: "Authentication and Authorization Guards"
+description: "Sessions and tokens, middleware guards, roles, ownership checks and multi-factor login."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Every protected route needs two questions answered before any work: **who are you**, and **may you do this**?
+
+## Guard
+
+A **guard** is a check that runs before a handler and rejects the request if it fails. In Express it is **middleware**; in NestJS it is literally called a Guard.
+
+<Bn>
+
+**Guard** হলো handler-এর আগে চলা পাহারা: শর্ত না মিললে request ফেরত। Express-এ একে **middleware** বলে।
+
+</Bn>
+
+<Explain>
+
+"An authentication guard answers who you are with 401; an authorization guard answers may you with 403."
+
+</Explain>
+**Analogy.** An ID check at the gate, then a separate check for the staff room.
+
+<Bn>
+
+Gate-এ ID দেখা, তারপর staff room-এর জন্য আলাদা অনুমতি।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    R[Request] --> A{logged in?} -->|no| U[401]
+    A -->|yes| B{allowed?} -->|no| F[403]
+    B -->|yes| H[handler]
+```
+
+## Sessions and tokens
+
+| | Server session | Signed token (JWT) |
+|---|---|---|
+| State | Kept on the server | Carried by the client |
+| Revoking | Easy: delete it | Hard until it expires |
+| Keep in | `HttpOnly` cookie | `HttpOnly` cookie or memory; short lifetime |
+
+<Bn>
+
+Session server-এ থাকে, সহজে বাতিল করা যায়। JWT client বহন করে, মেয়াদ কম রাখো।
+
+</Bn>
+
+## Writing guards
+
+<Level level="intermediate" />
+
+```bash
+cat > guards.js <<'END'
+const sessions = new Map([['t1', { user: 'meera', role: 'student' }], ['t2', { user: 'sir', role: 'trainer' }]]);
+const marks = { 1: { owner: 'meera', score: 88 }, 2: { owner: 'arjun', score: 54 } };
+
+const authenticate = req => { req.user = sessions.get(req.token); return req.user ? null : 401; };
+const requireRole = role => req => req.user.role === role ? null : 403;
+const canRead = req => {
+  const m = marks[req.id];
+  if (!m) return 404;
+  return req.user.role === 'trainer' || m.owner === req.user.user ? null : 403;
+};
+
+function handle(req, guards) {
+  for (const g of guards) { const code = g(req); if (code) return code; }
+  return 200;
+}
+console.log(handle({ token: 'bad', id: 1 }, [authenticate, canRead]));
+console.log(handle({ token: 't1', id: 1 }, [authenticate, canRead]));
+console.log(handle({ token: 't1', id: 2 }, [authenticate, canRead]));
+console.log(handle({ token: 't2', id: 2 }, [authenticate, canRead]));
+console.log(handle({ token: 't1' }, [authenticate, requireRole('trainer')]));
+END
+node guards.js
+```
+
+Output:
+
+```text
+401
+200
+403
+200
+403
+```
+
+The third line is the important one: Meera is logged in, but record 2 is not hers. Forgetting this **ownership check** is the most common serious flaw.
+
+<Bn>
+
+তৃতীয়টাই আসল: login থাকলেও অন্যের record দেখা যাবে না। **Ownership check** ভুলে যাওয়াই সবচেয়ে বড় ফাঁক।
+
+</Bn>
+
+## Models and stronger login
+
+<Level level="advanced" />
+
+**RBAC** grants permissions by role; **ABAC** uses attributes such as owner, time or department. Deny by default: a route with no rule should be refused. Do the check on the server for every request, also for APIs and file downloads. Add **MFA** (authenticator app or passkey) for administrators. Store passwords with [a password hash](/class-book/security/password-hashing/). **OAuth 2.0** delegates access and **OpenID Connect** adds login on top; use a maintained library or provider.
+
+<Bn>
+
+**RBAC** role দিয়ে, **ABAC** গুণাবলি দিয়ে অনুমতি। default-এ বন্ধ রাখো, admin-এর জন্য **MFA** দাও।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Run `guards.js` and add a `requireRole('admin')` case.
+
+**Expected result:** `401 200 403 200 403`, and your new case gives `403`.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Hiding a button instead of checking on the server | Check on the server |
+| Trusting a role sent by the client | Read it from the session or verified token |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Not logged in returns
+   a) 401  b) 403  c) 404  d) 500
+2. Logged in but not allowed returns
+   a) 403  b) 401  c) 200  d) 429
+3. RBAC grants by
+   a) role  b) disk  c) IP only  d) time only
+4. An ownership check asks
+   a) is this record yours  b) is the server up  c) is it HTTPS  d) which browser
+5. MFA adds
+   a) a second proof  b) a second database  c) more roles  d) speed
+
+## Review questions
+
+**Short**
+
+1. Session against JWT?
+2. What does deny by default mean?
+
+**Long**
+
+1. Design guards for a marks system.
+2. Explain OAuth and OpenID Connect briefly.
+
+## Summary
+
+- Authenticate, then authorize, on every request.
+
+## Checklist
+
+<Checklist
+  id="devops/authentication-authorization-guards"
+  items={[
+    'I can write guards',
+    'I can return 401 and 403 correctly',
+    'I check ownership',
+  ]}
+/>

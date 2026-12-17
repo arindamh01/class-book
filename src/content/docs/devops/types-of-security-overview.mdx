@@ -1,0 +1,168 @@
+---
+title: "Types of Security: the Whole Picture"
+description: "The layers of security, the CIA triad, common threats, threat modelling and defence in depth."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Locking the front door does not help if the window is open. Security is not one product. It is a set of layers.
+
+## What security protects
+
+The **CIA triad**: **Confidentiality** (only the right people read), **Integrity** (data is not changed wrongly) and **Availability** (the service works when needed).
+
+<Bn>
+
+**CIA**: **Confidentiality** (শুধু সঠিক লোক পড়বে), **Integrity** (অন্যায়ভাবে বদলাবে না), **Availability** (দরকারে পাওয়া যাবে)।
+
+</Bn>
+
+<Explain>
+
+"I protect confidentiality, integrity and availability, in layers, so one failure does not expose everything."
+
+</Explain>
+**Analogy.** A bank has guards, cameras, a vault and records; each covers the others' gaps.
+
+<Bn>
+
+Bank-এ guard, camera, vault, হিসাব: একটার ফাঁক অন্যটা ঢাকে।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    P[People and process] --> N[Network] --> H[Host] --> A[Application] --> I[Identity] --> D[Data]
+```
+
+## The types
+
+| Type | Protects | Typical controls |
+|---|---|---|
+| Physical | Machines and buildings | Locked rooms, provider data centres |
+| Network | Traffic and access | Firewall, VPN, TLS, segmentation, DDoS protection |
+| Host or server | The operating system | Patching, SSH keys, least privilege, fail2ban |
+| Application | Your code | Input validation, guards, rate limits, safe headers |
+| API | Machine interfaces | Tokens, scopes, quotas, schema validation |
+| Identity and access | Who may do what | Strong passwords, MFA, roles |
+| Data | Stored and moving data | Encryption, backups, retention |
+| Cloud | Provider configuration | Private storage, minimal permissions |
+| Supply chain | Code you did not write | Lock files, updates, scanning |
+| Endpoint | Laptops and phones | Disk encryption, updates, screen lock |
+| Human | Staff and students | Training against phishing, clear process |
+| Operational | Detection and response | Logs, alerts, incident plan |
+
+<Bn>
+
+Network, server, application, identity, data, supply chain আর মানুষ: প্রতিটা স্তরের আলাদা পাহারা লাগে। সবচেয়ে সহজ আক্রমণ অনেক সময় মানুষকে ঠকানো (**phishing**)।
+
+</Bn>
+
+## Words used about risk
+
+<Level level="intermediate" />
+
+An **asset** is what you protect. A **threat** could harm it. A **vulnerability** is a weakness. **Risk** combines how likely and how bad. A **control** reduces it. **Authentication** proves who you are; **authorization** decides what you may do.
+
+<Bn>
+
+**Asset** যা বাঁচাতে চাও, **threat** বিপদ, **vulnerability** দুর্বলতা, **risk** সম্ভাবনা আর ক্ষতি মিলিয়ে, **control** প্রতিকার।
+
+</Bn>
+
+## Threat modelling
+
+<Level level="advanced" />
+
+Ask four questions: What are we building? What can go wrong? What will we do about it? Did we do a good job? **STRIDE** is a checklist for the second: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure, **D**enial of service, **E**levation of privilege. Draw the data flow, mark where data crosses a **trust boundary**, and check each letter there. Principles: **defence in depth**, **least privilege**, **deny by default**, **fail securely**, and **zero trust** (verify every request, wherever it comes from).
+
+<Bn>
+
+চারটে প্রশ্ন করো: কী বানাচ্ছি, কী ভুল হতে পারে, কী করব, ঠিক হল কি না। **STRIDE** দিয়ে বিপদ খোঁজো। নিয়ম: স্তরে স্তরে, ন্যূনতম ক্ষমতা, default-এ বন্ধ।
+
+</Bn>
+
+```bash
+sudo ss -tln | awk 'NR>1 {print $4}' | sort -u
+awk -F: '$3==0 {print "UID 0:", $1}' /etc/passwd
+```
+
+Output:
+
+```text
+0.0.0.0:22
+0.0.0.0:80
+127.0.0.1:3000
+127.0.0.53%lo:53
+127.0.0.54:53
+[::]:22
+UID 0: root
+```
+
+A first audit of any server: which ports listen, and which accounts have full power. `-F:` sets the field separator.
+
+<Bn>
+
+যেকোনো server-এর প্রথম audit: কোন port খোলা, আর কার পূর্ণ ক্ষমতা।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Draw the layers for a small student portal and write one threat and control for each.
+
+**Expected result:** a table of at least six layers, threats and controls.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Relying only on a firewall | Protect every layer |
+| Hiding a URL instead of checking permission | Enforce authorization |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. The A in CIA means
+   a) availability  b) authentication  c) audit  d) access
+2. Deciding what a user may do is
+   a) authorization  b) authentication  c) encryption  d) encoding
+3. STRIDE's D means
+   a) denial of service  b) data  c) disk  d) debug
+4. Defence in depth means
+   a) several layers  b) one strong firewall  c) long passwords only  d) deep folders
+5. Phishing targets
+   a) people  b) disks  c) kernels  d) cables
+
+## Review questions
+
+**Short**
+
+1. Authentication against authorization?
+2. What is a trust boundary?
+
+**Long**
+
+1. Threat-model a login page.
+2. Explain defence in depth with a server example.
+
+## Summary
+
+- Layers, least privilege, deny by default.
+
+## Checklist
+
+<Checklist
+  id="devops/types-of-security-overview"
+  items={[
+    'I can name the types of security',
+    'I can threat-model a feature',
+    'I can do a first audit',
+  ]}
+/>

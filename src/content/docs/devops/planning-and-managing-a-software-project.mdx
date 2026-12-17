@@ -1,0 +1,130 @@
+---
+title: "Planning and Managing a Software Project"
+description: "Requirements, breaking work down, estimates, Agile boards, risks, documentation and ownership."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Many projects fail with good code: the wrong thing was built, or nobody knew who was doing what.
+
+## Start with the problem
+
+Write down who the users are, what problem they have, what is in scope and what is **not**, and how you will know it worked.
+
+<Bn>
+
+আগে লেখো: user কে, সমস্যা কী, কী করবে আর কী **করবে না**, সফল হয়েছে কীভাবে বুঝবে।
+
+</Bn>
+
+<Explain>
+
+"I agree the problem and scope first, split work into small tasks with owners, and deliver in short steps."
+
+</Explain>
+**Analogy.** Building a house: drawing, stages, inspections, not just bricks.
+
+<Bn>
+
+বাড়ি বানাতে আগে নকশা, ধাপ আর পরীক্ষা।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    B[Backlog] --> T[To do] --> D[Doing] --> R[Review] --> F[Done]
+```
+
+## Breaking work down
+
+<Level level="intermediate" />
+
+A **user story**: "As a student, I want to see my marks, so that I know where to improve." Add **acceptance criteria** that can be tested. Split until a task takes a few days at most. Give each one **owner** and a **definition of done** (reviewed, tested, documented, deployed). Estimate as a range and re-estimate when you learn more.
+
+<Bn>
+
+User story, পরীক্ষাযোগ্য **acceptance criteria**, ছোট task, একজন owner, আর "done" মানে কী তার সংজ্ঞা।
+
+</Bn>
+
+## Ways of working
+
+**Scrum** uses fixed sprints with planning, daily sync, review and retrospective. **Kanban** limits work in progress and keeps a steady flow. Either way: finish before starting more.
+
+<Bn>
+
+**Scrum** নির্দিষ্ট সময়ের sprint, **Kanban** একসঙ্গে কম কাজ। নতুন শুরুর আগে পুরনো শেষ করো।
+
+</Bn>
+
+## Risk, documentation and operations
+
+<Level level="advanced" />
+
+Keep a short **risk list** (risk, likelihood, impact, owner, action) and review it. Document what a new person needs: README with setup, architecture sketch, decisions and why (ADR), runbook for operations, and who to call. Before launch check: backups restored, monitoring and alerts, HTTPS, access review, rate limits, rollback tried, privacy obligations. After incidents, write what changes.
+
+<Bn>
+
+Risk তালিকা রাখো, README, সিদ্ধান্তের কারণ আর runbook লেখো। Launch-এর আগে backup, monitoring, HTTPS, access, rollback যাচাই করো।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Plan a small attendance app: one problem statement, five stories, three risks and a launch checklist.
+
+**Expected result:** one page that another person could work from.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Starting to code before agreeing scope | Write it first |
+| Tasks with no owner | Name one person |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Acceptance criteria are
+   a) testable conditions  b) server passwords  c) file names  d) costs
+2. Kanban limits
+   a) work in progress  b) team size  c) code length  d) users
+3. An ADR records
+   a) a decision and why  b) a password  c) a bug count  d) a salary
+4. A risk entry should have
+   a) an owner and action  b) only a name  c) a colour  d) nothing
+5. Definition of done
+   a) states what finished means  b) is a date  c) is optional code  d) is a branch
+
+## Review questions
+
+**Short**
+
+1. What is a user story?
+2. Why keep a runbook?
+
+**Long**
+
+1. Compare Scrum and Kanban.
+2. Describe a launch checklist and why.
+
+## Summary
+
+- Agree the problem, slice small, own it, document, check before launch.
+
+## Checklist
+
+<Checklist
+  id="devops/planning-and-managing-a-software-project"
+  items={[
+    'I can write a story with criteria',
+    'I can keep a risk list',
+    'I can run a launch checklist',
+  ]}
+/>

@@ -1,0 +1,159 @@
+---
+title: "Web Application Security"
+description: "Injection, XSS, CSRF, SSRF, broken access control, security headers, CORS and safe uploads."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+The firewall lets web traffic in, as it must. An attack inside a normal request walks straight to your code.
+
+## The rule
+
+**Never trust input.** Validate what arrives, keep data separate from code, and encode output for where it goes.
+
+<Bn>
+
+মূল নিয়ম: **input-কে কখনো বিশ্বাস নয়**। যাচাই করো, data আর code আলাদা রাখো, output জায়গা অনুযায়ী encode করো।
+
+</Bn>
+
+<Explain>
+
+"Most web attacks come from trusting input or forgetting to check permission on the server."
+
+</Explain>
+**Analogy.** A kitchen that cooks whatever is written on the order slip, even "give me the keys".
+
+<Bn>
+
+Order slip-এ যা লেখা তা-ই করা রান্নাঘর বিপজ্জনক।
+
+</Bn>
+
+| Risk | What happens | Main defence |
+|---|---|---|
+| SQL injection | Input changes the query | Parameterised queries |
+| XSS | Attacker's script runs in a victim's browser | Output encoding, Content Security Policy |
+| CSRF | Another site makes the browser act as you | `SameSite` cookies, CSRF token |
+| SSRF | Server is tricked into calling internal addresses | Allow-list of destinations |
+| Broken access control | Reading others' data by changing an id | Check ownership on the server |
+| Command injection | Input reaches a shell | Do not use a shell; pass argument lists |
+| Unsafe upload | A malicious file is stored and served | Check type and size, rename, store outside web root |
+
+```mermaid
+flowchart LR
+    I[Request] --> V[Validate] --> A[Authorize] --> Q[Parameterised query] --> E[Encode output]
+```
+
+## SQL injection, shown and fixed
+
+<Level level="intermediate" />
+
+```bash
+cat > sqli.js <<'END'
+const { DatabaseSync } = require('node:sqlite');
+const db = new DatabaseSync(':memory:');
+db.exec("CREATE TABLE users(name TEXT, secret TEXT); INSERT INTO users VALUES ('meera','m-secret'),('arjun','a-secret')");
+const input = "x' OR '1'='1";
+console.log('unsafe:', db.prepare("SELECT name FROM users WHERE name = '" + input + "'").all().length, 'rows');
+console.log('safe  :', db.prepare('SELECT name FROM users WHERE name = ?').all(input).length, 'rows');
+END
+node sqli.js 2>/dev/null
+```
+
+Output:
+
+```text
+unsafe: 2 rows
+safe  : 0 rows
+```
+
+Joining strings let the input rewrite the query and return every row. With `?` the input stays **data**. `2>/dev/null` hides an experimental-feature warning some Node versions print.
+
+<Bn>
+
+String জোড়া দিলে input query-টাই বদলে দেয়; `?` দিলে input শুধু data থাকে।
+
+</Bn>
+
+## XSS, CSRF, headers and CORS
+
+<Level level="advanced" />
+
+Frameworks such as React escape text by default; `dangerouslySetInnerHTML` switches that off. Session cookies need `HttpOnly` (no script access), `Secure` (HTTPS only) and `SameSite`.
+
+```bash
+Set-Cookie: session=...; HttpOnly; Secure; SameSite=Lax; Path=/
+Content-Security-Policy: default-src 'self'; object-src 'none'; frame-ancestors 'none'
+Strict-Transport-Security: max-age=31536000
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+```
+
+**CORS** tells browsers which other origins may read your responses. It is **not** authentication: tools such as curl ignore it. Allow exact origins, never `*` together with credentials. In Express, `helmet` sets sensible headers. Log security events without logging passwords or tokens, and show users generic errors.
+
+<Bn>
+
+Cookie-তে `HttpOnly`, `Secure`, `SameSite` দাও। **CORS** browser-এর নিয়ম, authentication **নয়**; curl তা মানে না।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Run `sqli.js`, then change the input to a real name.
+
+**Expected result:** unsafe 2 rows for the trick, safe 0; a real name gives 1 in both.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Validating only in the browser | Validate on the server |
+| Error messages with stack traces | Log details, show a generic message |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Parameterised queries prevent
+   a) SQL injection  b) DDoS  c) phishing  d) disk failure
+2. `HttpOnly` stops
+   a) scripts reading the cookie  b) all HTTP  c) caching  d) logins
+3. CORS is enforced by
+   a) browsers  b) databases  c) kernels  d) DNS
+4. Changing `/orders/17` to `/orders/18` tests
+   a) access control  b) encoding  c) TLS  d) DNS
+5. XSS runs script in
+   a) the victim's browser  b) the database  c) the router  d) the kernel
+
+## Review questions
+
+**Short**
+
+1. Why validate on the server?
+2. What is SSRF?
+
+**Long**
+
+1. Explain injection and its prevention.
+2. Explain XSS and CSRF and how they differ.
+
+## Summary
+
+- Validate, parameterise, encode, authorize.
+
+## Checklist
+
+<Checklist
+  id="devops/web-application-security"
+  items={[
+    'I can prevent SQL injection',
+    'I can explain XSS and CSRF',
+    'I know what CORS does not do',
+  ]}
+/>

@@ -5,6 +5,14 @@ description: What has been added to the book.
 
 ## 17 December 2026
 
+- New chapter: [Types of Security: the Whole Picture](/class-book/devops/types-of-security-overview/)
+- New chapter: [Web Application Security](/class-book/devops/web-application-security/)
+- New chapter: [Authentication and Authorization Guards](/class-book/devops/authentication-authorization-guards/)
+- New chapter: [Rate Limiting and Abuse Protection](/class-book/devops/rate-limiting-and-abuse-protection/)
+- New chapter: [Secrets, Database and Supply Chain Security](/class-book/devops/secrets-database-and-supply-chain/)
+- New chapter: [Git Workflow, Environments and Releases](/class-book/devops/git-workflow-environments-and-releases/)
+- New chapter: [CI/CD Deployment and Rollback](/class-book/devops/cicd-deployment-and-rollback/)
+- New chapter: [Planning and Managing a Software Project](/class-book/devops/planning-and-managing-a-software-project/)
 - New chapter: [VPS, First Login and SSH Keys](/class-book/devops/vps-first-login-and-ssh/)
 - New chapter: [Secure a New Server](/class-book/devops/secure-a-new-server/)
 - New chapter: [Run an App as a Service with systemd](/class-book/devops/run-an-app-with-systemd/)

@@ -18,6 +18,8 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | ASCII | A 7-bit code that gives numbers to English characters | ইংরেজি অক্ষরের ৭ bit-এর code |
 | Assembler | A program that translates assembly language into machine code | assembly থেকে machine code |
 | Attribute | A property of an entity; a column of a table | entity-র বৈশিষ্ট্য; table-এর column |
+| Authentication | Proving who you are | তুমি কে তা প্রমাণ |
+| Authorization | Deciding what you may do | কী করতে পারবে তা ঠিক করা |
 | Backup | A copy of data kept so it can be restored | ফিরিয়ে আনার জন্য data-র copy |
 | Bandwidth | The amount of data a link can carry per second | প্রতি সেকেন্ডে বহন ক্ষমতা |
 | BCC | Recipients hidden from other recipients | অন্যদের কাছে লুকানো প্রাপক |
@@ -37,6 +39,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | CERT-In | India's national computer emergency response team | ভারতের cyber incident সামলানোর দল |
 | Certificate | A signed statement that a public key belongs to a name | public key কার, তার signed প্রমাণ |
 | CHECK constraint | A condition every row must satisfy | প্রতিটা row-কে যে শর্ত মানতে হয় |
+| CI/CD | Automated testing and delivery of changes | বদলের স্বয়ংক্রিয় test আর delivery |
 | Closure | All attributes determined by a given set | একটা attribute set যা যা নির্ধারণ করে |
 | Cohesion | How strongly the parts of a module belong together | module-এর অংশগুলোর একতা |
 | Collision | Two inputs with the same hash | দুই input-এর একই hash |
@@ -92,6 +95,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Foreign key | A column whose value must exist in another table | যে column-এর মান অন্য table-এ থাকতেই হবে |
 | Functional dependency | Rows equal in X must be equal in Y, written X → Y | X সমান হলে Y-ও সমান |
 | GIGO | Garbage In, Garbage Out: bad input gives bad output | ভুল input-এ ভুল output |
+| Guard | A check that runs before a handler | handler-এর আগে চলা পাহারা |
 | Hardening | Reducing what can be attacked | আক্রমণের জায়গা কমানো |
 | Hardware | The physical parts of a computer | যে অংশ ছোঁয়া যায় |
 | Hash function | A one-way function giving a fixed-size digest | বাঁধা দৈর্ঘ্যের একমুখী ছাপ বানানো function |
@@ -163,6 +167,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Query plan | The steps the database chooses to run a query | query চালানোর বাছাই করা ধাপ |
 | RAID | Combining several disks for speed or safety | অনেক disk একসাথে |
 | Ransomware | Malware that locks files and demands money | file আটকে টাকা চাওয়া |
+| Rate limit | A cap on requests in a period | নির্দিষ্ট সময়ে request-এর সীমা |
 | RDBMS | A DBMS based on the relational model | relational model-ভিত্তিক DBMS |
 | Redirection | Sending input or output to another place | input/output অন্য জায়গায় ঘোরানো |
 | Redundancy | The same data stored in more than one place | একই data অনেক জায়গায় থাকা |
@@ -174,6 +179,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Return value | The result a function gives back to its caller | function যে ফল ফেরত দেয় |
 | Reverse proxy | A server that forwards requests to applications | request ভেতরের app-এ পাঠানো server |
 | Role | A named set of permissions that can be given to users | অনুমতির নাম-দেওয়া গুচ্ছ |
+| Rollback | Returning to the previous version | আগের version-এ ফেরা |
 | Root | The administrator account, UID 0 | প্রশাসক account |
 | Router | A device that forwards data between networks | network থেকে network-এ পাঠায় |
 | Salt | A random per-user value added before password hashing | password hash-এর আগে যোগ করা আলাদা random মান |
@@ -221,6 +227,8 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | View | A saved query used like a table; it stores no copy of the rows | সংরক্ষিত query যা table-এর মতো ব্যবহার হয় |
 | Volatile | Losing its contents when power is off | বিদ্যুৎ গেলে হারায় |
 | VPS | A rented virtual server with its own IP address | ভাড়া নেওয়া virtual server |
+| Vulnerability | A weakness that can be exploited | কাজে লাগানো যায় এমন দুর্বলতা |
 | Weak entity | An entity type identified only together with its owner | owner ছাড়া যাকে চেনা যায় না |
 | Write-ahead logging | Writing the log before the data pages so committed work survives | data page-এর আগে log লেখা |
 | WSL | Windows Subsystem for Linux: runs Linux inside Windows | Windows-এর ভেতরে Linux চালানোর feature |
+| XSS | Attacker's script running in a victim's browser | victim-এর browser-এ attacker-এর script |

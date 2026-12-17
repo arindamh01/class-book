@@ -1,0 +1,173 @@
+---
+title: "CI/CD Deployment and Rollback"
+description: "Continuous integration and delivery, a GitHub Actions pipeline, atomic releases, health checks and rollback."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Friday evening, a manual deploy, one forgotten step. A pipeline does the same steps every time, and can go back.
+
+## CI and CD
+
+**Continuous integration** builds and tests every change. **Continuous delivery** keeps it ready to release; **continuous deployment** releases it automatically.
+
+<Bn>
+
+**CI** প্রতিটা বদল build আর test করে; **CD** সেটাকে release-এর জন্য প্রস্তুত রাখে বা নিজেই পাঠায়।
+
+</Bn>
+
+<Explain>
+
+"The pipeline tests every change, deploys the same way each time and can roll back quickly."
+
+</Explain>
+**Analogy.** A factory line with a quality gate before dispatch.
+
+<Bn>
+
+কারখানায় পাঠানোর আগে মান পরীক্ষা।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    P[push] --> T[test] --> B[build] --> D[deploy] --> H{healthy?}
+    H -->|yes| OK[done]
+    H -->|no| R[rollback]
+```
+
+## A pipeline
+
+<Level level="intermediate" />
+
+`.github/workflows/deploy.yml` (not run for this page):
+
+```bash
+name: deploy
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm test
+      - name: Ship to the server
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_KEY }}
+          HOSTS: ${{ secrets.KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
+          printf '%s\n' "$HOSTS" > ~/.ssh/known_hosts
+          rsync -az -e 'ssh -i ~/.ssh/id' ./ deploy@example.com:/srv/incoming/
+          ssh -i ~/.ssh/id deploy@example.com /usr/local/bin/release
+```
+
+Secrets come from the repository settings, never from the file. `known_hosts` is pinned so the job cannot be tricked into another server. The deploy user should have only the rights it needs.
+
+<Bn>
+
+Secret repository setting থেকে আসে, file-এ নয়। Deploy user-এর ন্যূনতম ক্ষমতা।
+
+</Bn>
+
+## Atomic releases and rollback
+
+<Level level="advanced" />
+
+Each release goes in its own folder and a symbolic link `current` points to the live one. Switching the link is instant.
+
+```bash
+mkdir -p site/releases && cd site
+for v in 1 2; do mkdir -p releases/$v && echo "version $v" > releases/$v/index.txt; done
+release() { ln -sfn "releases/$1" current; cat current/index.txt; }
+release 1
+release 2
+release 1
+cd ~
+```
+
+Output:
+
+```text
+version 1
+version 2
+version 1
+```
+
+`ln -sfn` replaces the link (`-s` symbolic, `-f` force, `-n` treat an existing link as a file). Keep the last few releases. **Database changes** are the hard part of rollback: make them backward compatible (add first, remove in a later release). Other strategies: **rolling**, **blue-green** and **canary** (a small share of users first).
+
+<Bn>
+
+প্রতিটা release আলাদা folder, `current` link বদলালেই version বদলায়। Database-এর বদল পিছন-সামঞ্জস্যপূর্ণ রাখো। **Canary** মানে আগে অল্প user।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Add a version 3 and roll back to 2.
+
+**Expected result:** the printed version follows the link.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Deploying without tests or health check | Gate the release |
+| Dropping a column in the same release that stops using it | Do it in a later one |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. CI mainly
+   a) builds and tests changes  b) hosts DNS  c) backs up laptops  d) writes code
+2. Pipeline secrets belong in
+   a) the host's secret store  b) the YAML file  c) README  d) logs
+3. Atomic switch here uses
+   a) a symbolic link  b) a reboot  c) a new domain  d) a zip
+4. Canary releases to
+   a) a small share first  b) everyone  c) nobody  d) developers only forever
+5. Hardest to roll back
+   a) destructive database change  b) a text fix  c) a colour  d) a log line
+
+## Review questions
+
+**Short**
+
+1. Delivery against deployment?
+2. Why health checks?
+
+**Long**
+
+1. Design a pipeline for a small app.
+2. Explain zero-downtime strategies.
+
+## Summary
+
+- Test, deploy the same way, be able to go back.
+
+## Checklist
+
+<Checklist
+  id="devops/cicd-deployment-and-rollback"
+  items={[
+    'I can read a workflow file',
+    'I can do an atomic release and rollback',
+    'I can plan database changes safely',
+  ]}
+/>

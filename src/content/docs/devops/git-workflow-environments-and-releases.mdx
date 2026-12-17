@@ -1,0 +1,162 @@
+---
+title: "Git Workflow, Environments and Releases"
+description: "Branches, pull requests, review, development, staging and production, versions and tags."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Three people edit the same project on the live server. That ends badly. Changes need a road from a laptop to users.
+
+## Workflow
+
+Keep `main` always deployable. Make a short-lived **branch** for each change, open a **pull request**, review, test, merge.
+
+<Bn>
+
+`main` সবসময় deploy করার মতো রাখো। প্রতিটা কাজের আলাদা **branch**, তারপর **pull request**, review, test, merge।
+
+</Bn>
+
+<Explain>
+
+"Every change goes through a branch, a review and automated tests before it reaches production."
+
+</Explain>
+**Analogy.** A newspaper: writer, editor, proof, then print.
+
+<Bn>
+
+খবরের কাগজ: লেখক, editor, proof, তারপর ছাপা।
+
+</Bn>
+
+```mermaid
+gitGraph
+    commit
+    branch feature
+    commit
+    commit
+    checkout main
+    merge feature tag: "v1.1.0"
+```
+
+```bash
+mkdir -p shop && cd shop && git init -q
+echo v1 > app.txt && git add . && git commit -qm "First version"
+git switch -q -c feature/discount
+echo discount >> app.txt && git commit -qam "Add discount"
+git switch -q main && git merge -q --no-ff feature/discount -m "Merge discount"
+git tag -a v1.1.0 -m "Release 1.1.0"
+git log --oneline --graph | sed -E 's/[0-9a-f]{7}/abc1234/'
+git tag
+cd ~
+```
+
+Output:
+
+```text
+*   abc1234 Merge discount
+|\  
+| * abc1234 Add discount
+|/  
+* abc1234 First version
+v1.1.0
+```
+
+`switch -c` creates a branch, `commit -am` stages tracked changes and commits, `--no-ff` keeps a merge commit, `tag -a` makes an annotated tag. `sed` here replaces the commit ids, which differ on every machine. (Git identity was set earlier with `git config`.)
+
+<Bn>
+
+`switch -c` নতুন branch, `--no-ff` merge-এর চিহ্ন রাখে, `tag -a` release চিহ্নিত করে।
+
+</Bn>
+
+## Environments
+
+<Level level="intermediate" />
+
+| Environment | For |
+|---|---|
+| Development | Each developer's machine |
+| Staging | A copy close to production for final testing |
+| Production | Real users |
+
+Same code everywhere; only **configuration** differs. Never test with real personal data.
+
+<Bn>
+
+একই code, শুধু configuration আলাদা। আসল personal data দিয়ে test নয়।
+
+</Bn>
+
+## Versions and releases
+
+<Level level="advanced" />
+
+**Semantic versioning** `MAJOR.MINOR.PATCH`: breaking change, new compatible feature, fix. Keep a change log. Protect `main` on the host (require review and passing checks). **Feature flags** let you ship code switched off. To undo a merged change on a shared branch use `git revert`, which adds a new commit, not `git reset`, which rewrites history.
+
+<Bn>
+
+`MAJOR.MINOR.PATCH`: ভাঙা বদল, নতুন সুবিধা, bug fix। Shared branch-এ ফেরাতে `git revert`, `reset` নয়।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Run the block, then revert the merge with `git revert -m 1 HEAD` in `shop`.
+
+**Expected result:** a new commit, and `app.txt` contains only `v1`.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Editing files directly on the server | Deploy from Git |
+| Giant long-lived branches | Small, frequent merges |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A pull request is for
+   a) review before merging  b) downloading  c) backup  d) deleting
+2. In `2.4.1` the 4 is
+   a) minor  b) major  c) patch  d) build
+3. On a shared branch undo with
+   a) revert  b) reset --hard and force  c) delete repo  d) rename
+4. Staging is
+   a) a production-like test environment  b) the live site  c) a laptop only  d) a backup
+5. `git switch -c x`
+   a) creates and switches to x  b) copies files  c) closes  d) clones
+
+## Review questions
+
+**Short**
+
+1. Why review?
+2. What differs between environments?
+
+**Long**
+
+1. Explain a branch-and-review workflow.
+2. Explain semantic versioning and tags.
+
+## Summary
+
+- Branch, review, merge, tag.
+
+## Checklist
+
+<Checklist
+  id="devops/git-workflow-environments-and-releases"
+  items={[
+    'I can branch and merge',
+    'I can explain environments',
+    'I can version a release',
+  ]}
+/>
