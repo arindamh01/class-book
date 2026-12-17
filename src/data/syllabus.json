@@ -235,25 +235,32 @@
         "title": "More Commands, Environment Variables and Permissions",
         "topics": [
           {
-            "title": "Monitoring Programs and Processes"
+            "title": "Monitoring Programs and Processes",
+            "slug": "linux/monitoring-programs-and-processes"
           },
           {
-            "title": "Monitoring Disk Space"
+            "title": "Monitoring Disk Space",
+            "slug": "linux/monitoring-disk-space"
           },
           {
-            "title": "Filter Commands, Sorting and Searching"
+            "title": "Filter Commands, Sorting and Searching",
+            "slug": "linux/filter-commands-sorting-and-searching"
           },
           {
-            "title": "Compressing and Archiving"
+            "title": "Compressing and Archiving",
+            "slug": "linux/compressing-and-archiving"
           },
           {
-            "title": "Environment Variables and PATH"
+            "title": "Environment Variables and PATH",
+            "slug": "linux/environment-variables-and-path"
           },
           {
-            "title": "Shell Variables, Arrays and Aliases"
+            "title": "Shell Variables, Arrays and Aliases",
+            "slug": "linux/shell-variables-arrays-and-aliases"
           },
           {
-            "title": "Linux Users, Groups and File Permissions"
+            "title": "Linux Users, Groups and File Permissions",
+            "slug": "linux/users-groups-and-file-permissions"
           }
         ]
       },

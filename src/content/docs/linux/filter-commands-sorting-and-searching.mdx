@@ -1,0 +1,196 @@
+---
+title: "Filter Commands, Sorting and Searching"
+description: "grep, sort, uniq, cut, tr, sed, awk and find, joined with pipes."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A log has a million lines. You want the ten addresses that failed to log in most often. That is one line of filters.
+
+## Filters and pipes
+
+A **filter** reads text, changes or selects it, and writes text. A **pipe** `|` connects one filter's output to the next one's input.
+
+<Bn>
+
+**Filter** text পড়ে বেছে বা বদলে বের করে। `|` (**pipe**) একটার output অন্যটার input করে।
+
+</Bn>
+
+<Explain>
+
+"I chain small tools: select lines, pick columns, sort, then count."
+
+</Explain>
+**Analogy.** An assembly line: each station does one operation.
+
+<Bn>
+
+কারখানার line: প্রতিটা জায়গায় একটা কাজ।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    F[log] --> G[grep] --> C[awk or cut] --> S[sort] --> U[uniq -c] --> H[head]
+```
+
+```bash
+printf '%s\n' '10.0.0.5 FAIL meera' '10.0.0.9 OK arjun' '10.0.0.5 FAIL root' '10.0.0.7 FAIL nila' '10.0.0.5 FAIL admin' '10.0.0.7 OK nila' > auth.log
+grep FAIL auth.log
+grep -c FAIL auth.log
+grep -in 'NILA' auth.log
+grep -v OK auth.log | wc -l
+```
+
+Output:
+
+```text
+10.0.0.5 FAIL meera
+10.0.0.5 FAIL root
+10.0.0.7 FAIL nila
+10.0.0.5 FAIL admin
+4
+4:10.0.0.7 FAIL nila
+6:10.0.0.7 OK nila
+4
+```
+
+`grep` prints matching lines. `-c` **counts**, `-i` **ignores** case, `-n` shows line **numbers**, `-v` **inverts** the match.
+
+<Bn>
+
+`-c` গোনে, `-i` বড়-ছোট হাত উপেক্ষা, `-n` line নম্বর, `-v` উল্টো (যেগুলো মেলে না)।
+
+</Bn>
+
+## Columns, sorting and counting
+
+<Level level="intermediate" />
+
+```bash
+grep FAIL auth.log | awk '{print $1}' | sort | uniq -c | sort -nr
+cut -d' ' -f3 auth.log | sort | head -3
+awk '$2=="FAIL" {n++} END {print n, "failures"}' auth.log
+echo 'class book' | tr 'a-z' 'A-Z'
+sed -n '2,3p' auth.log
+sed 's/FAIL/failed/' auth.log | head -2
+```
+
+Output:
+
+```text
+      3 10.0.0.5
+      1 10.0.0.7
+admin
+arjun
+meera
+4 failures
+CLASS BOOK
+10.0.0.9 OK arjun
+10.0.0.5 FAIL root
+10.0.0.5 failed meera
+10.0.0.9 OK arjun
+```
+
+`awk` splits a line into fields `$1`, `$2`. `uniq -c` **counts** repeated neighbouring lines, so sort first. `sort -n` is **numeric**, `-r` reverse. `cut -d' ' -f3` uses a space as **delimiter** and takes **field** 3. `tr` replaces characters. `sed -n '2,3p'` prints only lines 2 to 3; `s/old/new/` substitutes (add `g` for every match).
+
+<Bn>
+
+`uniq` শুধু পাশাপাশি একই line ধরে, তাই আগে `sort`। `awk` field ভাগ করে, `cut -d -f` delimiter ধরে column নেয়, `sed` বদলায়।
+
+</Bn>
+
+## Regular expressions and find
+
+<Level level="advanced" />
+
+```bash
+grep -E '^10\.0\.0\.(5|7) FAIL' auth.log
+mkdir -p tree/a && touch tree/a/x.conf tree/y.txt
+find tree -name '*.conf'
+find tree -type f -newer auth.log | sort
+grep -r FAIL . --include='*.log' -l
+```
+
+Output:
+
+```text
+10.0.0.5 FAIL meera
+10.0.0.5 FAIL root
+10.0.0.7 FAIL nila
+10.0.0.5 FAIL admin
+tree/a/x.conf
+tree/a/x.conf
+tree/y.txt
+./auth.log
+```
+
+`-E` enables **extended** regular expressions: `^` start of line, `\.` a real dot, `(5|7)` either. `find -name` matches names (quote the pattern), `-newer` compares modification time. `grep -r` searches **recursively** and `-l` prints only file names. For huge output use `xargs`, and `find -print0 | xargs -0` for names containing spaces.
+
+<Bn>
+
+`^` line-এর শুরু, `\.` আসল dot। `find`-এ pattern quote করো। নামে space থাকলে `-print0` আর `xargs -0`।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Using `auth.log`, print the user names that succeeded.
+
+**Expected result:** `arjun` and `nila`.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `uniq` without `sort` | Sort first |
+| Unquoted pattern in `find` | Quote it |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `grep -v`
+   a) shows non-matching lines  b) verbose  c) version only  d) validates
+2. `sort -n` sorts
+   a) numerically  b) by name  c) randomly  d) by size of file
+3. `cut -f2` takes
+   a) field 2  b) line 2  c) file 2  d) 2 characters
+4. In a regex `^` means
+   a) start of line  b) end  c) any  d) none
+5. `awk '{print $1}'` prints
+   a) the first field  b) the first line  c) one character  d) the file name
+
+## Review questions
+
+**Short**
+
+1. Why sort before `uniq`?
+2. What does `-r` do in `grep`?
+
+**Long**
+
+1. Build a pipeline for top failing IPs and explain it.
+2. Compare grep, sed and awk.
+
+## Summary
+
+- Small filters, joined by pipes.
+- Sort before counting.
+
+## Checklist
+
+<Checklist
+  id="linux/filter-commands-sorting-and-searching"
+  items={[
+    'I can search and count with grep',
+    'I can build a counting pipeline',
+    'I can use find',
+  ]}
+/>

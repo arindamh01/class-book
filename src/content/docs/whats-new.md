@@ -5,6 +5,13 @@ description: What has been added to the book.
 
 ## 17 December 2026
 
+- New chapter: [Monitoring Programs and Processes](/class-book/linux/monitoring-programs-and-processes/)
+- New chapter: [Monitoring Disk Space](/class-book/linux/monitoring-disk-space/)
+- New chapter: [Filter Commands, Sorting and Searching](/class-book/linux/filter-commands-sorting-and-searching/)
+- New chapter: [Compressing and Archiving](/class-book/linux/compressing-and-archiving/)
+- New chapter: [Environment Variables and PATH](/class-book/linux/environment-variables-and-path/)
+- New chapter: [Shell Variables, Arrays and Aliases](/class-book/linux/shell-variables-arrays-and-aliases/)
+- New chapter: [Linux Users, Groups and File Permissions](/class-book/linux/users-groups-and-file-permissions/)
 - New chapter: [Linux Design Principles, Features, Architecture](/class-book/linux/design-principles-features-architecture/)
 - New chapter: [Linux Kernel, Kernel Modules, GNU Utilities](/class-book/linux/kernel-modules-and-gnu-utilities/)
 - New chapter: [Process Management and Scheduling](/class-book/linux/process-management-and-scheduling/)

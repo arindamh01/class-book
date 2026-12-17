@@ -13,6 +13,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | ALU | The part of the CPU that does arithmetic and logic | হিসাব ও যুক্তির অংশ |
 | Anomaly | A problem with updating, inserting or deleting caused by redundancy | redundancy থেকে হওয়া update, insert, delete-এর সমস্যা |
 | Application software | Software that helps a user do a specific task | user-এর নির্দিষ্ট কাজ করার software |
+| Archive | Many files packed into one | অনেক file একটায় বাঁধা |
 | Argument | The thing a command works on, such as a file or folder name | command যার ওপর কাজ করে, যেমন file-এর নাম |
 | ASCII | A 7-bit code that gives numbers to English characters | ইংরেজি অক্ষরের ৭ bit-এর code |
 | Assembler | A program that translates assembly language into machine code | assembly থেকে machine code |
@@ -78,6 +79,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Encoding | Changing the form of data by a public rule; no secrecy | প্রকাশ্য নিয়মে data-র রূপ বদল |
 | Encryption | Turning data unreadable with a key | key দিয়ে data অপাঠ্য করা |
 | Entity | A distinct real-world thing about which data is stored | আলাদা করে চেনা যায় এমন বাস্তব জিনিস |
+| Environment variable | A named value passed to child processes | child process-কে দেওয়া নাম-সহ মান |
 | ETL | Extract, Transform, Load: moving and cleaning data | data তুলে, পরিষ্কার করে, অন্যত্র ভরা |
 | Event loop | The cycle that decides which queued code runs next | কোন কাজ কখন চলবে সেই চক্র |
 | Export | Making a function or value available to other files | অন্য file-কে function বা মান ব্যবহার করতে দেওয়া |
@@ -140,7 +142,10 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Partial key | The attribute that tells apart weak entities of one owner | এক owner-এর weak entity আলাদা করার attribute |
 | Participation | Whether every entity must take part in a relationship (total or partial) | সম্পর্কে থাকা বাধ্যতামূলক কিনা |
 | Patent | A time-limited right over a new invention | উদ্ভাবনের ওপর সীমিত সময়ের অধিকার |
+| PATH | The folders searched for commands | command খোঁজার folder তালিকা |
+| Permission | A right to read, write or execute | পড়া, লেখা বা চালানোর অধিকার |
 | PID | Process identification number | process-এর নম্বর |
+| Pipe | Sends one command's output to the next one's input | এক command-এর output অন্যটার input |
 | Pixel | The smallest dot of a digital picture | ছবির সবচেয়ে ছোট বিন্দু |
 | Placeholder | A ? in a prepared statement, filled safely with a value | statement-এর ?, যেখানে মান নিরাপদে বসে |
 | Port | A numbered door on a computer where a server listens | যে নম্বরের দরজায় server অপেক্ষা করে |
@@ -163,6 +168,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Reorder point | The stock level at which to order again | যে মজুতে আবার order |
 | Return value | The result a function gives back to its caller | function যে ফল ফেরত দেয় |
 | Role | A named set of permissions that can be given to users | অনুমতির নাম-দেওয়া গুচ্ছ |
+| Root | The administrator account, UID 0 | প্রশাসক account |
 | Router | A device that forwards data between networks | network থেকে network-এ পাঠায় |
 | Salt | A random per-user value added before password hashing | password hash-এর আগে যোগ করা আলাদা random মান |
 | Savepoint | A bookmark inside a transaction to roll back to | transaction-এর ভেতরের bookmark |

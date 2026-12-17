@@ -1,0 +1,165 @@
+---
+title: "Compressing and Archiving"
+description: "tar, gzip, xz and zip: the difference between an archive and compression, and safe extraction."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You must send 500 files to a colleague. First put them into **one** file, then make it **smaller**. Those are two different jobs.
+
+## Archive against compression
+
+An **archive** packs many files into one. **Compression** reduces size. `tar` archives; `gzip`, `bzip2`, `xz` and `zstd` compress; `zip` does both.
+
+<Bn>
+
+**Archive** অনেক file-কে একটায় বাঁধে, **compression** ছোট করে। `tar` বাঁধে, `gzip`/`xz` ছোট করে, `zip` দুটোই।
+
+</Bn>
+
+<Explain>
+
+"tar bundles the files and gzip compresses the bundle."
+
+</Explain>
+**Analogy.** Packing clothes into a suitcase, then vacuum-sealing it.
+
+<Bn>
+
+আগে suitcase-এ গোছানো, পরে হাওয়া বের করে ছোট করা।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    F[Files] -->|tar| T[one .tar] -->|gzip| G[.tar.gz]
+```
+
+```bash
+mkdir -p proj && seq 1 20000 > proj/numbers.txt && echo hi > proj/note.txt
+tar -czf proj.tar.gz proj
+tar -tzf proj.tar.gz
+du -b proj/numbers.txt proj.tar.gz
+```
+
+Output:
+
+```text
+proj/
+proj/numbers.txt
+proj/note.txt
+108894	proj/numbers.txt
+45303	proj.tar.gz
+```
+
+`-c` **creates**, `-x` **extracts**, `-t` **lists**, `-z` uses gzip, `-f` names the archive **file** (keep `f` last). `seq` prints a number sequence; `du -b` shows bytes.
+
+<Bn>
+
+`-c` বানায়, `-x` খোলে, `-t` তালিকা দেখায়, `-z` gzip, `-f` file-এর নাম।
+
+</Bn>
+
+## Extracting and other tools
+
+<Level level="intermediate" />
+
+```bash
+mkdir -p out && tar -xzf proj.tar.gz -C out
+ls out/proj
+gzip -k proj/numbers.txt && xz -k proj/numbers.txt
+du -b proj/numbers.txt*
+zip -qr proj.zip proj && unzip -l proj.zip | tail -1
+```
+
+Output:
+
+```text
+note.txt
+numbers.txt
+108894	proj/numbers.txt
+45016	proj/numbers.txt.gz
+4956	proj/numbers.txt.xz
+   158869                     5 files
+```
+
+`-C` extracts into a directory. `-k` **keeps** the original. `zip -r` recurses and `-q` is quiet; `unzip -l` lists. `tar -cJf` uses xz (smaller, slower); `--zstd` is a fast modern choice.
+
+<Bn>
+
+`-C` কোন folder-এ খুলবে, `-k` আসল file রেখে দেয়। xz বেশি ছোট করে কিন্তু ধীর।
+
+</Bn>
+
+## Safe and repeatable
+
+<Level level="advanced" />
+
+List an unknown archive **before** extracting, and extract into an empty directory: a bad archive can contain many files or paths that try to escape. Verify downloads with `sha256sum` (see [Hash Functions](/class-book/security/hash-functions/)). Keep permissions when backing up system files with `sudo tar -cpzf`; `--exclude=node_modules` leaves folders out.
+
+<Bn>
+
+অচেনা archive আগে `-t` দিয়ে দেখো, খালি folder-এ খোলো, download-এর checksum মেলাও।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Archive a folder, delete the original copy in a practice area, and restore it.
+
+**Expected result:** the same files return.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `-f` followed by the wrong name | `f` takes the next word as the archive |
+| Extracting blindly as root | List first, use an empty directory |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `tar -t`
+   a) lists contents  b) tests disk  c) touches  d) trims
+2. Which only compresses one file
+   a) gzip  b) tar  c) ls  d) mv
+3. `-C out`
+   a) extracts into out  b) creates a copy  c) counts  d) compresses more
+4. `gzip -k`
+   a) keeps the original  b) kills  c) uses a key  d) lists
+5. `.tar.xz` uses
+   a) xz compression  b) zip  c) no compression  d) rar
+
+## Review questions
+
+**Short**
+
+1. Archive against compression?
+2. Why list before extracting?
+
+**Long**
+
+1. Explain the main tar options.
+2. Compare gzip, xz and zstd.
+
+## Summary
+
+- `tar` bundles, compressors shrink.
+- Inspect before extracting.
+
+## Checklist
+
+<Checklist
+  id="linux/compressing-and-archiving"
+  items={[
+    'I can create and extract a tar.gz',
+    'I can list an archive',
+    'I can choose a compressor',
+  ]}
+/>

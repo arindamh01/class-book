@@ -1,0 +1,179 @@
+---
+title: "Monitoring Programs and Processes"
+description: "ps, top, pgrep, lsof and journalctl: finding what is running and what it is doing."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+The server is slow. Before guessing, **look**: which process, how much CPU, how much memory, which files.
+
+## The tools
+
+| Tool | Shows |
+|---|---|
+| `ps` | A snapshot of processes |
+| `top`, `htop` | A live view |
+| `pgrep`, `pkill` | Find or signal processes by name |
+| `lsof` | Open files and network ports |
+| `uptime` | Load averages |
+
+<Bn>
+
+`ps` এক মুহূর্তের ছবি, `top`/`htop` চলমান দৃশ্য, `pgrep` নাম দিয়ে খোঁজে, `lsof` খোলা file আর port দেখায়।
+
+</Bn>
+
+<Explain>
+
+"I check load, then CPU and memory per process, then what the process has open."
+
+</Explain>
+**Analogy.** A doctor checks pulse and temperature before naming a disease.
+
+<Bn>
+
+ডাক্তার আগে নাড়ি আর তাপমাত্রা দেখেন, তারপর রোগ বলেন।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    A[uptime: load] --> B[top: which process] --> C[lsof: files and ports] --> D[logs]
+```
+
+## Snapshots
+
+```bash
+ps aux --sort=-%mem | head -4
+pgrep -a cron
+uptime
+```
+
+Output:
+
+```text
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root          76  0.1  0.5 416604 40296 ?        Ssl  13:51   0:00 /usr/bin/python3 /usr/bin/fail2ban-server -xf start
+root         107  0.0  0.4 126968 35144 ?        Ssl  13:51   0:00 /usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal
+root           1  0.0  0.1  23980 14348 ?        Ss   13:51   0:00 /sbin/init
+73 /usr/sbin/cron -f -P
+ 13:54:17 up 23:28,  0 users,  load average: 0.31, 0.71, 0.87
+```
+
+In `ps aux`, `a` means processes of all users with a terminal, `u` the user-oriented columns and `x` includes those without a terminal. These have no dash (BSD style). `--sort=-%mem` sorts by memory, largest first. `pgrep -a` shows the **full** command. The **load average** is the number of processes running or waiting over 1, 5 and 15 minutes; compare it with the number of CPU cores (`nproc`).
+
+<Bn>
+
+`aux`: সব user-এর (`a`), user-ভিত্তিক column (`u`), terminal ছাড়া process-ও (`x`)। **Load average** core সংখ্যার (`nproc`) সঙ্গে তুলনা করো।
+
+</Bn>
+
+## Live views
+
+<Level level="intermediate" />
+
+```bash
+top
+htop
+watch -n 2 'ps -C nginx -o pid,%cpu,%mem,cmd'
+```
+
+In `top`, press `P` to sort by CPU, `M` by memory, `k` to kill and `q` to quit. `watch -n 2` repeats a command every 2 seconds. `ps -C name` selects by command name.
+
+<Bn>
+
+`top`-এ `P` CPU, `M` memory অনুযায়ী সাজায়, `q` বেরোয়। `watch -n 2` প্রতি ২ সেকেন্ডে command চালায়।
+
+</Bn>
+
+## Open files, ports and logs
+
+<Level level="advanced" />
+
+```bash
+sudo lsof -i -P -n | head -4
+sudo ss -tlnp | head -4 | cut -c1-100
+journalctl --disk-usage
+```
+
+Output:
+
+```text
+COMMAND   PID            USER FD   TYPE  DEVICE SIZE/OFF NODE NAME
+systemd     1            root 58u  IPv4 3794557      0t0  TCP *:22 (LISTEN)
+systemd     1            root 59u  IPv6 3794559      0t0  TCP *:22 (LISTEN)
+systemd-r  51 systemd-resolve 16u  IPv4 3796575      0t0  UDP 127.0.0.53:53 
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      4096         0.0.0.0:22        0.0.0.0:*    users:(("systemd",pid=1,fd=58))
+LISTEN 0      511          0.0.0.0:80        0.0.0.0:*    users:(("nginx",pid=101,fd=5),("nginx",pid
+LISTEN 0      4096      127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=51,fd=19))
+Archived and active journals take up 8M in the file system.
+```
+
+`lsof -i` lists **network** connections, `-P` keeps port numbers and `-n` skips name lookup. `ss -tlnp` (`cut -c1-100` only trims long lines) shows **TCP** (`-t`) **listening** (`-l`) sockets as **numbers** (`-n`) with the **process** (`-p`). `journalctl` reads the system journal; `-u name` selects a unit, `-f` follows, `--since "1 hour ago"` limits time. For deeper study, `vmstat 1` and `strace -p PID` show system activity and system calls.
+
+<Bn>
+
+`ss -tlnp`: TCP, listening, সংখ্যায়, process সহ। `journalctl -u নাম -f` কোনো service-এর log সরাসরি দেখায়।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Start `sleep 300 &`, find it with `pgrep -a sleep`, then `pkill sleep`.
+
+**Expected result:** the process is listed and then gone.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Reading high load as high CPU only | Load also includes waiting for disk |
+| `pkill` with a short pattern | Check with `pgrep -a` first |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `ps aux` shows
+   a) processes  b) disk space  c) users only  d) packages
+2. Load average should be compared with
+   a) CPU core count  b) disk size  c) user count  d) uptime
+3. `ss -l` shows
+   a) listening sockets  b) links  c) logs  d) locks
+4. `journalctl -f`
+   a) follows new log lines  b) formats  c) finds files  d) stops services
+5. `watch -n 5 date` runs date
+   a) every 5 seconds  b) 5 times  c) after 5 hours  d) once
+
+## Review questions
+
+**Short**
+
+1. What does `lsof` do?
+2. `ps` against `top`?
+
+**Long**
+
+1. How would you investigate a slow server?
+2. Explain `ss -tlnp`.
+
+## Summary
+
+- Look first: load, processes, ports, logs.
+
+## Checklist
+
+<Checklist
+  id="linux/monitoring-programs-and-processes"
+  items={[
+    'I can find a process by name',
+    'I can see which program listens on a port',
+    'I can read service logs',
+  ]}
+/>

@@ -1,0 +1,187 @@
+---
+title: "Shell Variables, Arrays and Aliases"
+description: "Variables, parameter expansion, indexed and associative arrays, aliases and functions."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Typing the same long path again and again is how mistakes happen. Give it a name.
+
+## Variables
+
+Assign with no spaces: `name=value`. Read with `$name` or `${name}`.
+
+<Bn>
+
+`name=value`, `=`-এর দুপাশে space নয়। পড়তে `$name` বা `${name}`।
+
+</Bn>
+
+<Explain>
+
+"A variable holds a value, an array holds a list, an alias shortens a command and a function takes arguments."
+
+</Explain>
+**Analogy.** Labelled jars on a kitchen shelf.
+
+<Bn>
+
+রান্নাঘরের নাম-লেখা কৌটো।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    V[variable: one value] --> A[array: many] --> F[function: reusable commands]
+```
+
+```bash
+name="Meera Das"
+echo "Hello, $name"
+echo 'Hello, $name'
+echo "length ${#name}, first ${name%% *}"
+today=$(date +%Y); echo "year $today"
+unset city; echo "city is ${city:-unknown}"
+```
+
+Output:
+
+```text
+Hello, Meera Das
+Hello, $name
+length 9, first Meera
+year 2026
+city is unknown
+```
+
+Double quotes expand variables, single quotes do not. `${#name}` is the length. `${name%% *}` removes the longest ending matching " *". `$(...)` captures a command's output. `${city:-unknown}` supplies a default.
+
+<Bn>
+
+`$(...)` command-এর output নেয়, `${x:-default}` খালি হলে default দেয়।
+
+</Bn>
+
+## Arrays
+
+<Level level="intermediate" />
+
+```bash
+subjects=("Linux" "DBMS" "Web Design")
+echo "${subjects[0]} | ${#subjects[@]}"
+subjects+=("Security")
+for s in "${subjects[@]}"; do echo "- $s"; done
+declare -A marks=([meera]=88 [arjun]=54)
+marks[nila]=91
+for k in "${!marks[@]}"; do echo "$k=${marks[$k]}"; done | sort
+```
+
+Output:
+
+```text
+Linux | 3
+- Linux
+- DBMS
+- Web Design
+- Security
+arjun=54
+meera=88
+nila=91
+```
+
+Indexing starts at 0. `[@]` means all elements, and quoting it keeps "Web Design" as one. `${#a[@]}` counts. `+=` appends. `declare -A` makes an **associative** array (keys are names) and `${!a[@]}` lists the keys.
+
+<Bn>
+
+index 0 থেকে শুরু। `"${a[@]}"` quote করলে space-ওয়ালা মান ভাঙে না। `-A` মানে নাম দিয়ে key।
+
+</Bn>
+
+## Aliases and functions
+
+<Level level="advanced" />
+
+```bash
+shopt -s expand_aliases
+alias ll='ls -l'
+type ll
+mkcd() { mkdir -p "$1" && cd "$1"; }
+mkcd demo/deep && pwd
+cd ~
+```
+
+Output:
+
+```text
+ll is aliased to `ls -l'
+/home/student/demo/deep
+```
+
+An alias only replaces text at the start of a command. A **function** accepts arguments (`$1`, `$2`). Scripts do not expand aliases unless `shopt -s expand_aliases` is set, which is why the line is there. Put your aliases and functions in `~/.bashrc`; `unalias ll` removes one.
+
+<Bn>
+
+Alias শুধু শুরুর text বদলায়; argument লাগলে **function** লেখো। স্থায়ী করতে `.bashrc`।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Make an array of three friends and print each with a number.
+
+**Expected result:** three numbered lines, even with spaces in names.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `name = value` | No spaces |
+| `${a[*]}` or unquoted `${a[@]}` in loops | Use `"${a[@]}"` |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Correct assignment
+   a) x=5  b) x = 5  c) $x=5  d) set x 5
+2. `${#a[@]}` gives
+   a) number of elements  b) first element  c) last  d) length of name
+3. `declare -A` creates
+   a) associative array  b) alias  c) function  d) export
+4. Single quotes
+   a) keep `$` literal  b) expand  c) delete  d) run commands
+5. For arguments use a
+   a) function  b) alias  c) comment  d) glob
+
+## Review questions
+
+**Short**
+
+1. Alias against function?
+2. What is command substitution?
+
+**Long**
+
+1. Explain indexed and associative arrays.
+2. Explain parameter expansion forms.
+
+## Summary
+
+- Quote your expansions.
+- Functions beat aliases when arguments matter.
+
+## Checklist
+
+<Checklist
+  id="linux/shell-variables-arrays-and-aliases"
+  items={[
+    'I can use variables and defaults',
+    'I can loop over an array',
+    'I can write an alias and a function',
+  ]}
+/>

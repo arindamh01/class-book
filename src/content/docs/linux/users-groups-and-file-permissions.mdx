@@ -1,0 +1,194 @@
+---
+title: "Linux Users, Groups and File Permissions"
+description: "Accounts, groups, rwx permissions, chmod, chown, umask, special bits and ACLs."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Ten people share one server. Who may read the salary file? Permissions answer.
+
+## Users and groups
+
+Every process runs as a **user** (UID). Users belong to **groups** (GID). `root` (UID 0) can do almost anything; normal users use `sudo` for single administrative commands.
+
+<Bn>
+
+প্রতিটা process কোনো **user** (UID) হিসেবে চলে, user **group**-এ থাকে। `root` প্রায় সব পারে; সাধারণ user `sudo` ব্যবহার করে।
+
+</Bn>
+
+<Explain>
+
+"Each file has an owner and a group, and read, write and execute rights for owner, group and others."
+
+</Explain>
+**Analogy.** A flat: the owner has all keys, family members some, visitors only the door.
+
+<Bn>
+
+Flat-এর মালিক, পরিবার আর অতিথি, প্রত্যেকের আলাদা অধিকার।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    R[Request] --> O{Owner?} -->|yes| U[use user bits]
+    O -->|no| G{In group?} -->|yes| GB[group bits]
+    G -->|no| OT[other bits]
+```
+
+| Bit | On a file | On a directory |
+|---|---|---|
+| `r` (4) | Read content | List names |
+| `w` (2) | Change content | Create and delete names |
+| `x` (1) | Run it | Enter it |
+
+<Bn>
+
+directory-তে `x` মানে ঢোকা, `w` মানে ভেতরে file বানানো-মোছা।
+
+</Bn>
+
+## Managing accounts
+
+```bash
+useradd -m -s /bin/bash meera
+groupadd trainers
+usermod -aG trainers meera
+id meera
+grep '^meera:' /etc/passwd
+```
+
+Output:
+
+```text
+uid=1002(meera) gid=1002(meera) groups=1002(meera),1003(trainers)
+meera:x:1002:1002::/home/meera:/bin/bash
+```
+
+`useradd -m` creates the **home** directory, `-s` sets the login **shell**. `usermod -aG` **appends** to a supplementary **group**; without `-a` the other groups are replaced. Set a password with `sudo passwd meera`; delete with `sudo userdel -r meera`.
+
+<Bn>
+
+`-aG`: group-এ **যোগ** করো; `-a` ভুলে গেলে আগের সব group বাদ যায়।
+
+</Bn>
+
+## chmod, chown, umask
+
+<Level level="intermediate" />
+
+```bash
+umask
+touch report.txt && ls -l report.txt
+chmod 640 report.txt && ls -l report.txt
+chmod u+x,o-r report.txt && ls -l report.txt
+sudo chown root:root report.txt && ls -l report.txt
+echo test > report.txt
+```
+
+Output:
+
+```text
+0022
+-rw-r--r-- 1 student student 0 Dec 17 13:54 report.txt
+-rw-r----- 1 student student 0 Dec 17 13:54 report.txt
+-rwxr----- 1 student student 0 Dec 17 13:54 report.txt
+-rwxr----- 1 root root 0 Dec 17 13:54 report.txt
+bash: report.txt: Permission denied
+```
+
+`640` is owner 6 (4+2), group 4, others 0. Symbolic form: `u` user, `g` group, `o` others, `+` add, `-` remove. `chown user:group` changes ownership. **umask** removes bits from new files. The last line fails because you no longer own the file.
+
+<Bn>
+
+`640`: মালিক পড়া+লেখা, group পড়া, অন্যরা কিছু না। **umask** নতুন file থেকে কিছু অনুমতি কেটে রাখে।
+
+</Bn>
+
+## Special bits, ACL and sudo
+
+<Level level="advanced" />
+
+```bash
+ls -l /usr/bin/passwd
+ls -ld /tmp
+sudo mkdir /srv/team && sudo groupadd devs && sudo chgrp devs /srv/team && sudo chmod 2770 /srv/team && ls -ld /srv/team
+```
+
+Output:
+
+```text
+-rwsr-xr-x 1 root root 142552 Feb  2  2026 /usr/bin/passwd
+drwxrwxrwt 7 root root 140 Dec 17 13:51 /tmp
+drwxrws--- 2 root devs 4096 Dec 17 13:54 /srv/team
+```
+
+**setuid** (`s` on `passwd`) runs the program as its owner. **setgid** on a directory (the leading 2) gives new files the directory's group. The **sticky bit** (`t` on `/tmp`) lets only the owner delete their files. **ACLs** (`setfacl`, `getfacl`) grant extra users without changing the group. Edit sudo rules only with `sudo visudo`, and grant the narrowest command needed. Never use `chmod 777` to "fix" a problem.
+
+<Bn>
+
+**setuid** মালিকের ক্ষমতায় চালায়, **setgid** directory-তে group বজায় রাখে, **sticky bit** অন্যের file মুছতে দেয় না। `chmod 777` সমাধান নয়।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Run the blocks on a practice machine, then `sudo userdel -r meera; sudo groupdel trainers; sudo groupdel devs; sudo rm -r /srv/team`.
+
+**Expected result:** permissions change as shown, and writing to a root-owned file is denied.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `usermod -G` without `-a` | Use `-aG` |
+| `chmod -R 777` | Give the owner and group exactly what they need |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `chmod 750` gives others
+   a) nothing  b) read  c) write  d) all
+2. `x` on a directory means
+   a) enter it  b) run it  c) delete it  d) hide it
+3. `usermod -aG`
+   a) adds a group  b) removes a user  c) renames  d) locks
+4. Sticky bit on /tmp
+   a) only owners delete their files  b) makes files permanent  c) hides  d) encrypts
+5. `chown a:b f` sets
+   a) owner a, group b  b) mode  c) name  d) size
+
+## Review questions
+
+**Short**
+
+1. What is umask?
+2. Why avoid daily root?
+
+**Long**
+
+1. Explain permission bits in numbers and symbols.
+2. Explain setuid, setgid and sticky.
+
+## Summary
+
+- Owner, group, others with rwx.
+- Least privilege, `sudo` when needed.
+
+## Checklist
+
+<Checklist
+  id="linux/users-groups-and-file-permissions"
+  items={[
+    'I can create users and groups',
+    'I can set permissions both ways',
+    'I can explain the special bits',
+  ]}
+/>

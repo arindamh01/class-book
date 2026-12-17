@@ -1,0 +1,182 @@
+---
+title: "Environment Variables and PATH"
+description: "What environment variables are, how programs inherit them, PATH, export and where to make them permanent."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+`command not found`, although the program is installed. Nine times out of ten the answer is **PATH**.
+
+## Environment variable
+
+An **environment variable** is a named value that a process passes on to the programs it starts.
+
+<Bn>
+
+**Environment variable** হলো নাম-দেওয়া মান, যা process তার শুরু করা program-দের দেয়।
+
+</Bn>
+
+<Explain>
+
+"Exported variables are copied into child processes; PATH is the list of folders searched for commands."
+
+</Explain>
+**Analogy.** Instructions on a note handed to each new worker: they get a copy, their changes do not return to you.
+
+<Bn>
+
+নতুন কর্মীকে note-এর copy দেওয়া; সে বদলালে তোমারটা বদলায় না।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    P[Shell with exported variables] -->|copy| C[Child program]
+```
+
+```bash
+printenv HOME
+echo "$PATH" | tr ':' '\n'
+MYVAR=local
+bash -c 'echo "child sees: [$MYVAR]"'
+export MYVAR
+bash -c 'echo "child sees: [$MYVAR]"'
+```
+
+Output:
+
+```text
+/home/student
+/usr/local/sbin
+/usr/local/bin
+/usr/sbin
+/usr/bin
+/sbin
+/bin
+child sees: []
+child sees: [local]
+```
+
+`printenv` prints environment variables. `$PATH` folders are separated by `:`. Without `export`, the child does not see the variable. `bash -c` runs a command in a new shell.
+
+<Bn>
+
+`export` না করলে child দেখে না। `$PATH`-এ folder-গুলো `:` দিয়ে আলাদা।
+
+</Bn>
+
+## PATH
+
+<Level level="intermediate" />
+
+```bash
+mkdir -p ~/bin
+printf '#!/bin/sh\necho "hello from my script"\n' > ~/bin/hello
+chmod +x ~/bin/hello
+export PATH="$HOME/bin:$PATH"
+hello
+command -v hello
+```
+
+Output:
+
+```text
+hello from my script
+/home/student/bin/hello
+```
+
+`chmod +x` makes the file **executable**. Adding your folder **before** `$PATH` makes it searched first. The shell searches PATH folders left to right. The current directory is not in PATH, so run `./script`.
+
+<Bn>
+
+`chmod +x` চালানোর অনুমতি দেয়। PATH বাম থেকে ডানে খোঁজা হয়; বর্তমান folder PATH-এ থাকে না বলেই `./script`।
+
+</Bn>
+
+## One command, permanence and secrets
+
+<Level level="advanced" />
+
+```bash
+TZ=Asia/Kolkata date +%Z
+LANG=C ls nothing 2>&1
+env -i bash -c 'echo "[$HOME]"'
+```
+
+Output:
+
+```text
+IST
+ls: cannot access 'nothing': No such file or directory
+[]
+```
+
+`VAR=value command` sets it for **that command only**. `env -i` starts with an **empty** environment. To make a setting permanent, add `export NAME=value` to `~/.profile` (login) or `~/.bashrc` (interactive), then `source` it. System-wide values go in `/etc/environment`. Services do not read your shell files; give them variables in their unit file. Environment variables can be read by the same user and root, so protect secret files with `chmod 600`.
+
+<Bn>
+
+`VAR=x command` শুধু ওই command-এর জন্য। স্থায়ী করতে `.profile`/`.bashrc`, তারপর `source`। Service তোমার shell file পড়ে না। Secret file `chmod 600`।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Add your own `bin` folder to PATH permanently and open a new terminal.
+
+**Expected result:** your script runs from any directory.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `export PATH=/new/dir` | Keep the old value: `:$PATH` |
+| Spaces around `=` | `NAME=value` |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. PATH is
+   a) folders searched for commands  b) the current file  c) a disk  d) a user
+2. Which makes a variable visible to children
+   a) export  b) local  c) echo  d) unset
+3. `VAR=1 cmd` sets VAR
+   a) for that command only  b) forever  c) system wide  d) never
+4. `source file`
+   a) runs it in the current shell  b) deletes  c) compiles  d) copies
+5. Entries in PATH are separated by
+   a) :  b) ;  c) ,  d) space
+
+## Review questions
+
+**Short**
+
+1. Shell variable against environment variable?
+2. Why `./script`?
+
+**Long**
+
+1. Explain PATH resolution.
+2. How and where to set variables permanently?
+
+## Summary
+
+- Export to pass to children.
+- Extend PATH, never replace it.
+
+## Checklist
+
+<Checklist
+  id="linux/environment-variables-and-path"
+  items={[
+    'I can fix a command not found problem',
+    'I can set a variable permanently',
+    'I know how secrets can leak',
+  ]}
+/>

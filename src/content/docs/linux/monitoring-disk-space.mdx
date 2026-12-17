@@ -1,0 +1,160 @@
+---
+title: "Monitoring Disk Space"
+description: "df, du, inodes, finding large files and keeping logs from filling the disk."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A database stops writing at 3 a.m. The reason is very often a full disk.
+
+## df and du
+
+`df` reports free space of each **file system**. `du` reports the space used by **files and directories**.
+
+<Bn>
+
+`df` পুরো file system-এর ফাঁকা জায়গা দেখায়, `du` কোন folder কত জায়গা নিচ্ছে।
+
+</Bn>
+
+<Explain>
+
+"df tells me which disk is full, du tells me what filled it."
+
+</Explain>
+**Analogy.** df is the fuel gauge; du is checking what is in the boot.
+
+<Bn>
+
+`df` তেলের কাঁটা, `du` গাড়ির ডিকিতে কী ভরা তা দেখা।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    A[df -h: which file system] --> B[du: which directory] --> C[find: which files]
+```
+
+```bash
+df -h /
+mkdir -p d/big d/small && head -c 20M /dev/zero > d/big/a.bin && head -c 1M /dev/zero > d/small/b.bin
+du -sh d
+du -h --max-depth=1 d | sort -hr
+```
+
+Output:
+
+```text
+Filesystem      Size  Used Avail Use% Mounted on
+overlay         453G  8.9G  421G   3% /
+22M	d
+22M	d
+21M	d/big
+1.1M	d/small
+```
+
+`-h` is human readable. `du -s` gives one **summary** total. `--max-depth=1` stops one level down. `sort -h` understands sizes and `-r` reverses. `head -c 20M /dev/zero` makes a 20 MiB test file.
+
+<Bn>
+
+`du -sh` মোট যোগফল, `sort -hr` বড় থেকে ছোট।
+
+</Bn>
+
+## Finding large files and inodes
+
+<Level level="intermediate" />
+
+```bash
+find d -type f -size +5M -exec ls -lh {} \;
+df -i /
+```
+
+Output:
+
+```text
+-rw-r--r-- 1 student student 20M Dec 17 13:54 d/big/a.bin
+Filesystem       Inodes  IUsed    IFree IUse% Mounted on
+overlay        30179328 161806 30017522    1% /
+```
+
+`find` searches a tree: `-type f` files only, `-size +5M` larger than 5 MiB, `-exec ... {} \;` runs a command for each match. `df -i` shows **inodes**: a disk can be "full" with free space if millions of tiny files used them all.
+
+<Bn>
+
+`-type f` শুধু file, `-size +5M` পাঁচ MiB-এর বড়, `{}` পাওয়া file-এর নাম। inode ফুরোলেও disk "full" হতে পারে।
+
+</Bn>
+
+## Why space does not come back
+
+<Level level="advanced" />
+
+A deleted file that a process still holds open keeps its space; `sudo lsof +L1` lists such files, and restarting the process frees them. Control log growth with **logrotate** (`/etc/logrotate.d/`) and journal limits (`sudo journalctl --vacuum-size=200M`). Clean package caches with `sudo apt clean`. Layouts are shown by `lsblk`.
+
+<Bn>
+
+মুছে ফেলা file কোনো process খুলে রাখলে জায়গা ছাড়ে না; `lsof +L1` দিয়ে খোঁজো। Log বাড়া ঠেকাতে **logrotate**।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Run the blocks, then `rm -r d`.
+
+**Expected result:** `du` shows about 21M, and `find` lists only the large file.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Deleting an active log file | Truncate it or rotate it |
+| Checking space only | Check inodes too |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. Free space per file system
+   a) df  b) du  c) ls  d) wc
+2. `du -sh d` gives
+   a) total size of d  b) free space  c) inode count  d) permissions
+3. `df -i` shows
+   a) inodes  b) images  c) interfaces  d) ids
+4. `-size +5M` means
+   a) larger than 5 MiB  b) exactly 5  c) smaller  d) five files
+5. Tool that rotates logs
+   a) logrotate  b) logger only  c) rotate-disk  d) cron alone
+
+## Review questions
+
+**Short**
+
+1. `df` against `du`?
+2. Why can a disk be full with free space shown?
+
+**Long**
+
+1. Describe how to solve a full disk.
+2. Explain logrotate's purpose.
+
+## Summary
+
+- `df`, then `du`, then `find`.
+- Watch inodes and logs.
+
+## Checklist
+
+<Checklist
+  id="linux/monitoring-disk-space"
+  items={[
+    'I can find what is using disk space',
+    'I can check inodes',
+    'I know how to limit logs',
+  ]}
+/>
