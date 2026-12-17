@@ -1,0 +1,181 @@
+---
+title: "For, C-style For and While Loops"
+description: "Repeating work over lists, counting and reading files line by line."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Renaming two hundred files by hand takes an hour. A loop takes a second.
+
+## Loops
+
+`for` walks through a **list**. `while` repeats as long as a command succeeds.
+
+<Bn>
+
+`for` একটা **তালিকা** ধরে চলে, `while` command সফল থাকা পর্যন্ত।
+
+</Bn>
+
+<Explain>
+
+"for is for a known list, while is for "as long as this stays true"."
+
+</Explain>
+**Analogy.** Calling each name on an attendance sheet; or waiting while the light is red.
+
+<Bn>
+
+Attendance-এ নাম ডাকা; অথবা লাল বাতি থাকা পর্যন্ত অপেক্ষা।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    S[Start] --> C{more items?}
+    C -->|yes| B[body] --> C
+    C -->|no| E[End]
+```
+
+```bash
+for name in meera arjun nila; do echo "Hello $name"; done
+for i in {1..5..2}; do printf '%s ' "$i"; done; echo
+for ((i=0; i<3; i++)); do printf '%s ' "$i"; done; echo
+n=3; while ((n>0)); do printf '%s ' "$n"; ((n--)); done; echo
+```
+
+Output:
+
+```text
+Hello meera
+Hello arjun
+Hello nila
+1 3 5 
+0 1 2 
+3 2 1 
+```
+
+`{1..5..2}` expands from 1 to 5 in steps of 2. The C-style form has start, condition and step. Loops are closed by `done`.
+
+<Bn>
+
+`{1..5..2}` দুই ধাপে গোনে। C-style loop-এ শুরু, শর্ত, ধাপ। শেষ হয় `done`-এ।
+
+</Bn>
+
+## Files
+
+<Level level="intermediate" />
+
+```bash
+mkdir -p photos && cd photos && touch a.jpeg 'my cat.jpeg'
+for f in *.jpeg; do mv -- "$f" "${f%.jpeg}.jpg"; done
+ls
+cd ~
+printf 'meera:88\narjun:54\n' > marks.txt
+while IFS=: read -r name score; do echo "$name scored $score"; done < marks.txt
+```
+
+Output:
+
+```text
+a.jpg
+my cat.jpg
+meera scored 88
+arjun scored 54
+```
+
+`${f%.jpeg}` removes the ending. `--` marks the end of options, so a name beginning with `-` is safe. `IFS=:` splits on colons. Never loop over `$(ls)`; use a glob.
+
+<Bn>
+
+`IFS=:` colon দিয়ে ভাগ করে; `read -r` line অক্ষত রাখে; `$(ls)`-এর ওপর loop নয়, glob ব্যবহার করো।
+
+</Bn>
+
+## Waiting and retrying
+
+<Level level="advanced" />
+
+```bash
+for attempt in 1 2 3 4 5; do
+  if (( attempt == 3 )); then echo "succeeded on $attempt"; break; fi
+  echo "attempt $attempt failed, waiting"; sleep 0.2
+done
+```
+
+Output:
+
+```text
+attempt 1 failed, waiting
+attempt 2 failed, waiting
+succeeded on 3
+```
+
+Real deployments wait for a service this way: a limited number of attempts with a growing delay. A missing match leaves `*.jpeg` as literal text unless `shopt -s nullglob` is set.
+
+<Bn>
+
+সীমিত বার চেষ্টা আর বাড়তে থাকা বিরতি: deploy-এ খুব কাজে লাগে।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Print the multiplication table of 7.
+
+**Expected result:** ten lines ending `7 x 10 = 70`.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `for f in $(ls)` | `for f in *` |
+| Infinite loop with no change | Update the condition variable |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A loop ends with
+   a) done  b) fi  c) esac  d) stop
+2. `{1..3}` gives
+   a) 1 2 3  b) 1 3  c) 3  d) a range error
+3. `while read -r line` reads
+   a) line by line  b) word by word  c) bytes  d) files only
+4. `IFS` sets
+   a) field separators  b) file size  c) user  d) speed
+5. `break`
+   a) leaves the loop  b) skips one turn  c) exits the shell always  d) repeats
+
+## Review questions
+
+**Short**
+
+1. When `while` over `for`?
+2. What does `${f%.txt}` do?
+
+**Long**
+
+1. Explain the three loop forms.
+2. How to safely process files?
+
+## Summary
+
+- Loop over globs and lines, with quotes.
+
+## Checklist
+
+<Checklist
+  id="linux/for-and-while-loops"
+  items={[
+    'I can write for and while loops',
+    'I can read a file line by line',
+    'I can retry an action safely',
+  ]}
+/>

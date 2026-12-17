@@ -1,0 +1,184 @@
+---
+title: "Creating Scripts, Commands and Messages"
+description: "The shebang, permissions, running scripts, comments, printing messages and exit codes."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+The script works with `bash script.sh` but not with `./script.sh`. Two small things are missing.
+
+## Shebang and permission
+
+The first line, the **shebang** `#!`, names the program that runs the file. The file also needs execute permission.
+
+<Bn>
+
+প্রথম line `#!` (**shebang**) বলে কোন program চালাবে; file-এর execute অনুমতিও লাগে।
+
+</Bn>
+
+<Explain>
+
+"A script needs a shebang and execute permission; then I run it by path."
+
+</Explain>
+**Analogy.** A label on a box saying who should open it, plus permission to open.
+
+<Bn>
+
+বাক্সের গায়ে কে খুলবে লেখা, আর খোলার অনুমতি।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    F[script.sh] --> S[shebang chooses shell] --> E[exit status]
+```
+
+```bash
+cat > hello.sh <<'END'
+#!/usr/bin/env bash
+# This line is a comment.
+echo "Hello from a script"
+END
+./hello.sh
+chmod +x hello.sh
+./hello.sh
+```
+
+Output:
+
+```text
+bash: ./hello.sh: Permission denied
+Hello from a script
+```
+
+The first attempt fails for lack of permission. `./` means "in this directory". `#` starts a comment. `/usr/bin/env bash` finds bash through PATH.
+
+<Bn>
+
+প্রথমবার অনুমতি না থাকায় ব্যর্থ। `./` মানে এই folder-এই। `#` comment।
+
+</Bn>
+
+## Messages
+
+<Level level="intermediate" />
+
+```bash
+printf '%-8s|%5s\n' name marks Meera 88
+echo -e "a\tb"
+echo "warning: disk low" >&2
+```
+
+Output:
+
+```text
+name    |marks
+Meera   |   88
+a	b
+warning: disk low
+```
+
+`printf` formats: `%s` a string, `%-8s` left-aligned in 8 places. `echo -e` interprets escapes such as `\t`. `>&2` sends a message to **standard error**, where errors and warnings belong.
+
+<Bn>
+
+`printf` সাজিয়ে লেখে। Error message `>&2` দিয়ে standard error-এ পাঠাও।
+
+</Bn>
+
+## Exit status and source
+
+<Level level="advanced" />
+
+```bash
+cat > check.sh <<'END'
+#!/usr/bin/env bash
+if [ ! -f "$1" ]; then
+  echo "error: $1 not found" >&2
+  exit 2
+fi
+echo "ok"
+END
+bash check.sh hello.sh; echo "status $?"
+bash check.sh nothing; echo "status $?"
+```
+
+Output:
+
+```text
+ok
+status 0
+error: nothing not found
+status 2
+```
+
+`exit n` ends with a status: **0 is success**, anything else failure. `$?` holds the last status. Running a script starts a new process; `source file` runs it in the current shell, so its variables and `cd` remain.
+
+<Bn>
+
+`0` মানে সফল, অন্য সব ব্যর্থ। `source` বর্তমান shell-এই চালায়, তাই variable আর `cd` থেকে যায়।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Make a script executable and copy it into `~/bin`.
+
+**Expected result:** it runs by name from another directory after `~/bin` is in PATH.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Forgetting `chmod +x` | Add permission |
+| Always exiting 0 | Return non-zero on failure |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. The shebang begins with
+   a) #!  b) //  c) `<!`  d) $!
+2. Exit status 0 means
+   a) success  b) failure  c) unknown  d) killed
+3. `>&2` writes to
+   a) standard error  b) standard input  c) a file named 2  d) nowhere
+4. `source x.sh`
+   a) runs in the current shell  b) compiles  c) copies  d) deletes
+5. A comment starts with
+   a) #  b) --  c) //  d) ;
+
+## Review questions
+
+**Short**
+
+1. Why `./`?
+2. What is `$?`?
+
+**Long**
+
+1. Explain the steps to create and run a script.
+2. Why are exit codes important?
+
+## Summary
+
+- Shebang, permission, path.
+- Report failure with status and stderr.
+
+## Checklist
+
+<Checklist
+  id="linux/creating-scripts-commands-and-messages"
+  items={[
+    'I can make a script runnable',
+    'I can print formatted messages',
+    'I can set and read exit status',
+  ]}
+/>

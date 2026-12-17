@@ -1,0 +1,168 @@
+---
+title: "If-Then and If-Then-Else"
+description: "Decisions based on exit status, if, else and elif."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+"If the backup worked, delete the old one." A script must never assume it worked.
+
+## The if statement
+
+`if` runs a **command** and looks at its exit status. 0 means true.
+
+<Bn>
+
+`if` একটা **command** চালিয়ে তার exit status দেখে; 0 মানে সত্য।
+
+</Bn>
+
+<Explain>
+
+"In Bash, if tests whether a command succeeded."
+
+</Explain>
+**Analogy.** "If the door opens, go in, else knock."
+
+<Bn>
+
+দরজা খুললে ঢোকো, নইলে কড়া নাড়ো।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    C{command succeeded?} -->|yes| T[then]
+    C -->|no| E[else]
+```
+
+```bash
+if grep -q '^root:' /etc/passwd; then
+  echo "root exists"
+fi
+if ping -c 1 -W 1 no-such-host.invalid >/dev/null 2>&1; then
+  echo "up"
+else
+  echo "down"
+fi
+```
+
+Output:
+
+```text
+root exists
+down
+```
+
+`grep -q` is **quiet**: only the status matters. `ping -c 1` sends one packet and `-W 1` waits one second. `.invalid` never resolves. The block ends with `fi`.
+
+<Bn>
+
+`-q` চুপচাপ, শুধু status। `-c 1` একটা packet, `-W 1` এক সেকেন্ড অপেক্ষা।
+
+</Bn>
+
+## elif
+
+<Level level="intermediate" />
+
+```bash
+marks=72
+if (( marks >= 80 )); then echo A
+elif (( marks >= 60 )); then echo B
+else echo C
+fi
+```
+
+Output:
+
+```text
+B
+```
+
+`(( ))` is true when the arithmetic result is not zero.
+
+## Short forms and pitfalls
+
+<Level level="advanced" />
+
+```bash
+[ -d /etc ] && echo "directory"
+[ -d /nope ] || echo "missing"
+true && false || echo "runs too"
+```
+
+Output:
+
+```text
+directory
+missing
+runs too
+```
+
+`a && b || c` is **not** if-else: `c` also runs when `b` fails. Use a real `if` for that.
+
+<Bn>
+
+`a && b || c` আসল if-else নয়: `b` ব্যর্থ হলেও `c` চলে।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Write a script that says whether a file exists.
+
+**Expected result:** different messages for an existing and a missing name.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `if [$x ...` | Spaces inside brackets |
+| Using `&& ||` as if-else | Use `if` |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `if` checks
+   a) exit status  b) output text  c) file size  d) time
+2. An if block ends with
+   a) fi  b) end  c) done  d) esac
+3. `grep -q`
+   a) is quiet  b) is quick  c) queries a database  d) quits the shell
+4. Which is true
+   a) exit status 0  b) status 1  c) status 2  d) status 127
+5. `elif` means
+   a) else if  b) end if  c) error  d) loop
+
+## Review questions
+
+**Short**
+
+1. Why is 0 true?
+2. When does `||` run?
+
+**Long**
+
+1. Explain if, elif, else with an example.
+2. Why is `&& ||` risky?
+
+## Summary
+
+- `if` judges commands by status.
+
+## Checklist
+
+<Checklist
+  id="linux/if-then-and-if-then-else"
+  items={[
+    'I can write if, elif and else',
+    'I know why 0 means true',
+  ]}
+/>

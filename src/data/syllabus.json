@@ -268,34 +268,44 @@
         "title": "Bash Scripting",
         "topics": [
           {
-            "title": "Introduction to Bash Scripting"
+            "title": "Introduction to Bash Scripting",
+            "slug": "linux/introduction-to-bash-scripting"
           },
           {
-            "title": "Creating Scripts, Commands and Messages"
+            "title": "Creating Scripts, Commands and Messages",
+            "slug": "linux/creating-scripts-commands-and-messages"
           },
           {
-            "title": "Variables and Input/Output Redirection"
+            "title": "Variables and Input/Output Redirection",
+            "slug": "linux/variables-and-redirection"
           },
           {
-            "title": "Pipes and Mathematical Operations"
+            "title": "Pipes and Mathematical Operations",
+            "slug": "linux/pipes-and-mathematical-operations"
           },
           {
-            "title": "If-Then and If-Then-Else"
+            "title": "If-Then and If-Then-Else",
+            "slug": "linux/if-then-and-if-then-else"
           },
           {
-            "title": "Nested If, Test Command and Compound Conditions"
+            "title": "Nested If, Test Command and Compound Conditions",
+            "slug": "linux/test-nested-if-and-compound-conditions"
           },
           {
-            "title": "Case Statement"
+            "title": "Case Statement",
+            "slug": "linux/case-statement"
           },
           {
-            "title": "For, C-style For and While Loops"
+            "title": "For, C-style For and While Loops",
+            "slug": "linux/for-and-while-loops"
           },
           {
-            "title": "Until, Nested Loops and Loop Control"
+            "title": "Until, Nested Loops and Loop Control",
+            "slug": "linux/until-nested-loops-and-loop-control"
           },
           {
-            "title": "Command-Line Arguments and User Input"
+            "title": "Command-Line Arguments and User Input",
+            "slug": "linux/command-line-arguments-and-user-input"
           }
         ]
       }

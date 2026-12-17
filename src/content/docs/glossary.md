@@ -82,6 +82,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Environment variable | A named value passed to child processes | child process-কে দেওয়া নাম-সহ মান |
 | ETL | Extract, Transform, Load: moving and cleaning data | data তুলে, পরিষ্কার করে, অন্যত্র ভরা |
 | Event loop | The cycle that decides which queued code runs next | কোন কাজ কখন চলবে সেই চক্র |
+| Exit status | A number showing success or failure | সফল না ব্যর্থ বোঝানো সংখ্যা |
 | Export | Making a function or value available to other files | অন্য file-কে function বা মান ব্যবহার করতে দেওয়া |
 | Firmware | Software stored permanently inside a hardware chip | hardware-এর chip-এ রাখা software |
 | Flash memory | Non-volatile memory erased electrically in blocks | বিদ্যুতে block ধরে মোছা স্থায়ী memory |
@@ -160,6 +161,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | RAID | Combining several disks for speed or safety | অনেক disk একসাথে |
 | Ransomware | Malware that locks files and demands money | file আটকে টাকা চাওয়া |
 | RDBMS | A DBMS based on the relational model | relational model-ভিত্তিক DBMS |
+| Redirection | Sending input or output to another place | input/output অন্য জায়গায় ঘোরানো |
 | Redundancy | The same data stored in more than one place | একই data অনেক জায়গায় থাকা |
 | Referential integrity | A foreign key is null or matches an existing key | foreign key হয় null নয় আসল মান |
 | Register | Tiny, very fast storage inside the CPU | CPU-র ভেতরের খুব দ্রুত ছোট memory |
@@ -175,7 +177,9 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Schema | The design of a database: tables, columns, types and rules | database-এর নকশা |
 | Scope | The part of a program where a name can be seen; local scope is inside a function | কোথায় একটা নাম দেখা যায়, local মানে function-এর ভেতরে |
 | Server | A computer or program that provides a service | সেবা দেয় এমন computer বা program |
+| Shebang | The first line naming the interpreter | কোন program চালাবে তা বলা প্রথম line |
 | Shell | A program that reads commands and runs programs | command পড়ে program চালায় |
+| Shell script | A file of shell commands | shell command-এর file |
 | Signal | A short message sent to a process | process-কে পাঠানো ছোট বার্তা |
 | SMTP | The protocol for sending email | email পাঠানোর protocol |
 | Software | Programs and the data they use | program আর তার data |

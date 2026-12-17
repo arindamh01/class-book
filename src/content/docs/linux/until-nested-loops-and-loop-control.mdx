@@ -1,0 +1,166 @@
+---
+title: "Until, Nested Loops and Loop Control"
+description: "until loops, loops inside loops, break and continue, traps and clean-up."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Wait **until** the database answers, then continue. That is exactly what `until` says.
+
+## until
+
+`until` repeats while the command **fails**, and stops when it succeeds.
+
+<Bn>
+
+`until` command **ব্যর্থ** থাকা পর্যন্ত চলে, সফল হলে থামে।
+
+</Bn>
+
+<Explain>
+
+"until waits for something to become true; break leaves a loop and continue skips a turn."
+
+</Explain>
+**Analogy.** Knocking until someone opens.
+
+<Bn>
+
+দরজা না খোলা পর্যন্ত কড়া নাড়া।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    C{condition true?} -->|no| B[body] --> C
+    C -->|yes| E[leave]
+```
+
+```bash
+n=1; until ((n>3)); do printf '%s ' "$n"; ((n++)); done; echo
+```
+
+Output:
+
+```text
+1 2 3 
+```
+
+## Nested loops and control
+
+<Level level="intermediate" />
+
+```bash
+for i in 1 2 3; do
+  for j in a b c; do
+    [[ $j == b ]] && continue
+    [[ $i == 3 ]] && break 2
+    printf '%s%s ' "$i" "$j"
+  done
+done; echo
+```
+
+Output:
+
+```text
+1a 1c 2a 2c 
+```
+
+`continue` skips to the next turn. `break` leaves one loop; `break 2` leaves two.
+
+<Bn>
+
+`continue` পরের পালায়, `break 2` দুটো loop থেকে বেরোয়।
+
+</Bn>
+
+## Traps and clean-up
+
+<Level level="advanced" />
+
+```bash
+cat > clean.sh <<'END'
+#!/usr/bin/env bash
+set -euo pipefail
+tmp=$(mktemp)
+trap 'rm -f "$tmp"; echo "cleaned up"' EXIT
+echo "working"
+false
+END
+bash clean.sh; echo "status $?"
+```
+
+Output:
+
+```text
+working
+cleaned up
+status 1
+```
+
+`mktemp` creates a safe unique temporary file. `trap '...' EXIT` runs on any exit, including errors. To stop two copies of a scheduled job overlapping, use `flock -n /tmp/job.lock ./job.sh`.
+
+<Bn>
+
+`trap ... EXIT` যেভাবেই বেরোক, পরিষ্কার করে। `mktemp` নিরাপদ অস্থায়ী file। `flock -n` একই job দুবার চলতে দেয় না।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Wait with `until` for a file that another terminal creates.
+
+**Expected result:** the loop ends as soon as the file appears.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| An `until` with no `sleep` | It burns CPU |
+| Leaving temporary files | Use `trap` |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `until` runs while the condition is
+   a) false  b) true  c) unset  d) zero-length
+2. `continue`
+   a) skips to the next turn  b) ends the script  c) ends all loops  d) repeats the same
+3. `break 2` leaves
+   a) two loops  b) two lines  c) the shell  d) nothing
+4. `trap ... EXIT` runs
+   a) when the script exits  b) only on success  c) at start  d) never
+5. `mktemp` makes
+   a) a temporary file  b) a user  c) a directory tree only  d) a pipe
+
+## Review questions
+
+**Short**
+
+1. `while` against `until`?
+2. Why trap?
+
+**Long**
+
+1. Explain loop control with examples.
+2. Write a safe waiting loop.
+
+## Summary
+
+- `until` waits; `break` and `continue` steer; `trap` cleans.
+
+## Checklist
+
+<Checklist
+  id="linux/until-nested-loops-and-loop-control"
+  items={[
+    'I can use until and nested loops',
+    'I can clean up with trap',
+  ]}
+/>

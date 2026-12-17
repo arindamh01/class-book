@@ -1,0 +1,188 @@
+---
+title: "Nested If, Test Command and Compound Conditions"
+description: "test, brackets and double brackets, file, string and number checks, and combining conditions."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+`[ $name = admin ]` crashes when `name` is empty. Knowing what `[` really is explains why.
+
+## test and brackets
+
+`[ ... ]` is the **test** command written differently, so it needs spaces. `[[ ... ]]` is Bash's safer keyword.
+
+<Bn>
+
+`[ ]` আসলে **test** command, তাই ভেতরে space লাগে। `[[ ]]` Bash-এর নিরাপদ রূপ।
+
+</Bn>
+
+<Explain>
+
+"I use double brackets for strings and files and double parentheses for numbers."
+
+</Explain>
+**Analogy.** A security guard with a checklist: each condition is one tick.
+
+<Bn>
+
+Guard-এর checklist, প্রতিটা শর্ত একটা টিক।
+
+</Bn>
+
+| Test | True when |
+|---|---|
+| `-e`, `-f`, `-d` | exists, is a file, is a directory |
+| `-r`, `-w`, `-x` | readable, writable, executable |
+| `-z`, `-n` | string is empty, not empty |
+| `=`, `!=` | strings equal, different |
+| `-eq -ne -lt -le -gt -ge` | number comparisons |
+
+<Bn>
+
+`-f` file, `-d` directory, `-z` খালি, `-n` খালি নয়; সংখ্যার জন্য `-eq`, `-lt` ইত্যাদি।
+
+</Bn>
+
+```mermaid
+flowchart TD
+    A{file exists?} -->|yes| B{readable?}
+    A -->|no| X[missing]
+    B -->|yes| R[read it]
+    B -->|no| D[denied]
+```
+
+```bash
+name=""
+[ $name = admin ]; echo "status $?"
+[ "$name" = admin ]; echo "status $?"
+[[ $name == admin ]]; echo "status $?"
+n=10; test "$n" -gt 5 && echo bigger
+```
+
+Output:
+
+```text
+bash: [: =: unary operator expected
+status 2
+status 1
+status 1
+bigger
+```
+
+Without quotes the empty variable disappears and `[` sees broken syntax (status 2).
+
+## Nested and compound
+
+<Level level="intermediate" />
+
+```bash
+f=/etc/shadow
+if [[ -e $f ]]; then
+  if [[ -r $f ]]; then echo readable
+  else echo "exists but not readable"
+  fi
+fi
+age=20 id=yes
+if (( age >= 18 )) && [[ $id == yes ]]; then echo allowed; fi
+if [[ -d /nope || -d /etc ]] && ! [[ -f /etc ]]; then echo "ok"; fi
+```
+
+Output:
+
+```text
+exists but not readable
+allowed
+ok
+```
+
+`&&` is and, `||` is or, `!` is not.
+
+## Patterns and regular expressions
+
+<Level level="advanced" />
+
+```bash
+file=report.tar.gz
+[[ $file == *.gz ]] && echo compressed
+re='^([0-9]{1,3}\.){3}[0-9]{1,3}$'
+for ip in 10.0.0.1 10.0.0.x; do
+  [[ $ip =~ $re ]] && echo "$ip looks like an address" || echo "$ip no"
+done
+```
+
+Output:
+
+```text
+compressed
+10.0.0.1 looks like an address
+10.0.0.x no
+```
+
+Inside `[[ ]]`, `==` compares with a glob pattern and `=~` with a regular expression. Keep the regex in a variable and leave it unquoted. This one checks shape only, not the 0 to 255 range.
+
+<Bn>
+
+`==` pattern, `=~` regular expression। এই regex শুধু গড়ন দেখে, 0 থেকে 255 নয়।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Check whether a given path is a file, a directory or missing.
+
+**Expected result:** the right word for each.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `[ $x = y ]` unquoted | Quote or use `[[ ]]` |
+| `>` to compare numbers inside `[ ]` | Use `-gt` or `(( ))` |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `-d` tests for
+   a) directory  b) deleted  c) disk  d) device only
+2. `-z "$s"` is true when
+   a) s is empty  b) s is zero  c) s is set  d) never
+3. Numbers compare with
+   a) -lt  b) `<` inside `[ ]`  c) =<  d) lt only
+4. `=~` matches a
+   a) regular expression  b) file  c) number  d) path only
+5. `!` means
+   a) not  b) and  c) or  d) pipe
+
+## Review questions
+
+**Short**
+
+1. `[` against `[[`?
+2. Why quote in `[`?
+
+**Long**
+
+1. List file, string and numeric tests.
+2. Show nested against compound conditions.
+
+## Summary
+
+- `[[ ]]` for strings, `(( ))` for numbers.
+
+## Checklist
+
+<Checklist
+  id="linux/test-nested-if-and-compound-conditions"
+  items={[
+    'I can test files, strings and numbers',
+    'I can combine conditions',
+    'I can use a regex test',
+  ]}
+/>

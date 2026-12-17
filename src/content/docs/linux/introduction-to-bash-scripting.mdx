@@ -1,0 +1,167 @@
+---
+title: "Introduction to Bash Scripting"
+description: "What a shell script is, when to use one, and the safety settings to start with."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You type the same six commands every morning. Put them in a file and type one.
+
+## Shell script
+
+A **shell script** is a text file of commands that a shell runs in order, with variables, decisions and loops.
+
+<Bn>
+
+**Shell script** হলো command-এর একটা text file, যা shell ক্রমে চালায়; variable, শর্ত আর loop-ও থাকে।
+
+</Bn>
+
+<Explain>
+
+"A script is the commands I would type, saved in a file, with logic added so it can run without me."
+
+</Explain>
+**Analogy.** A recipe: written once, followed the same way every time.
+
+<Bn>
+
+Recipe: একবার লেখা, প্রতিবার একই ভাবে।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    W[Write file] --> P[Make executable] --> R[Run] --> C[Check exit status]
+```
+
+## A first script
+
+```bash
+cat > morning.sh <<'END'
+#!/usr/bin/env bash
+echo "Good morning, $USER"
+echo "Files here: $(ls | wc -l)"
+END
+bash morning.sh
+```
+
+Output:
+
+```text
+Good morning, student
+Files here: 1
+```
+
+`cat > file <<'END'` writes the following lines into the file until `END` (a **here document**); the quotes stop variables expanding while writing. `bash file` runs it.
+
+<Bn>
+
+`<<'END'` থেকে `END` পর্যন্ত লেখা file-এ যায় (**here document**)।
+
+</Bn>
+
+## When to use it
+
+<Level level="intermediate" />
+
+Good: automating commands, deployments, backups, glue between tools. Poor: large programs, complex data, heavy arithmetic. Then use Python or another language.
+
+<Bn>
+
+Command জোড়া, backup, deploy-এ Bash ভালো; জটিল data বা বড় program-এ অন্য language।
+
+</Bn>
+
+## Strict mode and checking
+
+<Level level="advanced" />
+
+```bash
+cat > strict.sh <<'END'
+#!/usr/bin/env bash
+set -euo pipefail
+echo "start"
+echo "$missing"
+echo "never printed"
+END
+bash strict.sh; echo "status $?"
+bash -n strict.sh && echo "syntax ok"
+```
+
+Output:
+
+```text
+start
+strict.sh: line 4: missing: unbound variable
+status 1
+syntax ok
+```
+
+`set -e` exits on a failing command, `-u` errors on an unset variable, `-o pipefail` makes a pipeline fail if any part fails. `bash -n` checks syntax without running; `bash -x` traces each command. **ShellCheck** finds common mistakes. `-e` has exceptions (for example inside `if` conditions), so still check important commands.
+
+<Bn>
+
+`-e` ভুল হলে থামে, `-u` অজানা variable ধরে, `pipefail` pipeline-এর যেকোনো অংশের ব্যর্থতা ধরে। `bash -x` প্রতিটা ধাপ দেখায়।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Write a script that prints the date and your current directory.
+
+**Expected result:** both lines appear each run.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Running without checking errors | Start with `set -euo pipefail` |
+| Writing scripts in Windows line endings | Use LF; `sed -i 's/\r$//' file` fixes them |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. A shell script is
+   a) a file of commands  b) a kernel  c) a compiler  d) a disk
+2. `set -u` catches
+   a) unset variables  b) syntax only  c) users  d) uploads
+3. `bash -n`
+   a) checks syntax without running  b) runs twice  c) creates a file  d) deletes
+4. `<<END` is a
+   a) here document  b) pipe  c) glob  d) alias
+5. Bash is weak at
+   a) complex data structures  b) running commands  c) automation  d) glue work
+
+## Review questions
+
+**Short**
+
+1. What does `-x` do?
+2. When not to use Bash?
+
+**Long**
+
+1. Explain strict mode and its limits.
+2. Describe the life of a script.
+
+## Summary
+
+- Scripts automate; start strict.
+
+## Checklist
+
+<Checklist
+  id="linux/introduction-to-bash-scripting"
+  items={[
+    'I can write and run a script',
+    'I know what strict mode does',
+    'I can debug with bash -x',
+  ]}
+/>

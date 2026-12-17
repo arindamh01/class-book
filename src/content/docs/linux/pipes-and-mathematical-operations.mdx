@@ -1,0 +1,168 @@
+---
+title: "Pipes and Mathematical Operations"
+description: "Pipelines in scripts, exit status of pipes, integer arithmetic and decimal calculations."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+`echo 7/2` prints `7/2`. The shell treats everything as text until you ask it to calculate.
+
+## Arithmetic
+
+`$(( ... ))` calculates with **integers**. Bash has no decimals.
+
+<Bn>
+
+`$(( ))` শুধু **পূর্ণসংখ্যা** হিসাব করে; দশমিক Bash পারে না।
+
+</Bn>
+
+<Explain>
+
+"I use double parentheses for integer maths and awk or bc for decimals."
+
+</Explain>
+**Analogy.** A calculator without a decimal key.
+
+<Bn>
+
+দশমিক বোতাম ছাড়া calculator।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    A[cmd1] -->|pipe| B[cmd2] -->|pipe| C[result]
+```
+
+```bash
+a=17 b=5
+echo "$((a+b)) $((a-b)) $((a*b)) $((a/b)) $((a%b)) $((2**10))"
+((a++)); echo "$a"
+echo "$((0x1F)) $((2#1010))"
+```
+
+Output:
+
+```text
+22 12 85 3 2 1024
+18
+31 10
+```
+
+`/` drops the remainder, `%` gives it, `**` is power. `0x` is hexadecimal and `2#` binary.
+
+<Bn>
+
+`/` ভাগফল, `%` ভাগশেষ, `**` ঘাত।
+
+</Bn>
+
+## Decimals
+
+<Level level="intermediate" />
+
+```bash
+awk 'BEGIN { printf "%.2f\n", 17/5 }'
+echo 'scale=3; 17/5' | bc
+```
+
+Output:
+
+```text
+3.40
+3.400
+```
+
+`bc` is a calculator language; `scale` sets decimal places. `awk` is usually already present.
+
+## Pipelines
+
+<Level level="advanced" />
+
+```bash
+false | true; echo "status $?"
+set -o pipefail; false | true; echo "status $?"; set +o pipefail
+false | true; echo "${PIPESTATUS[@]}"
+total=0; printf '1\n2\n3\n' | while read -r n; do ((total+=n)); done; echo "$total"
+total=0; while read -r n; do ((total+=n)); done < <(printf '1\n2\n3\n'); echo "$total"
+```
+
+Output:
+
+```text
+status 0
+status 1
+1 0
+0
+6
+```
+
+A pipeline's status is the last command's unless `pipefail` is set; `PIPESTATUS` lists all. Each part of a pipeline runs in a **subshell**, so the first `total` stays 0. **Process substitution** `< <(...)` avoids that.
+
+<Bn>
+
+pipeline-এর প্রতিটা অংশ **subshell**-এ চলে, তাই ভেতরে বদলানো variable বাইরে আসে না। `< <(...)` এই সমস্যা এড়ায়।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Compute the average of 10, 20 and 25 with two decimals.
+
+**Expected result:** `18.33`.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Expecting decimals from `$(( ))` | Use `awk` or `bc` |
+| Setting variables inside a piped loop | Use process substitution |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `$((17/5))` is
+   a) 3  b) 3.4  c) 4  d) 2
+2. `%` gives
+   a) remainder  b) percent  c) power  d) quotient
+3. `pipefail`
+   a) fails a pipeline if any part fails  b) stops pipes  c) hides errors  d) creates files
+4. For decimals use
+   a) bc  b) ls  c) tr  d) cd
+5. Parts of a pipeline run in
+   a) subshells  b) the kernel  c) root  d) one variable scope
+
+## Review questions
+
+**Short**
+
+1. What is PIPESTATUS?
+2. How to do decimal maths?
+
+**Long**
+
+1. Explain the subshell problem in pipelines.
+2. List arithmetic operators.
+
+## Summary
+
+- Integers in the shell; decimals elsewhere.
+- Mind pipeline status and subshells.
+
+## Checklist
+
+<Checklist
+  id="linux/pipes-and-mathematical-operations"
+  items={[
+    'I can calculate in Bash',
+    'I can use pipefail',
+    'I understand the subshell trap',
+  ]}
+/>

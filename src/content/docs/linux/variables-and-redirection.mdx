@@ -1,0 +1,190 @@
+---
+title: "Variables and Input/Output Redirection"
+description: "Variables in scripts, local scope, read-only values and redirecting input, output and errors."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A cron job fails at night and leaves no trace. Redirection is how a script keeps evidence.
+
+## Variables
+
+Use upper case for exported or constant values and lower case for local ones. `readonly` prevents change; `local` limits a variable to a function.
+
+<Bn>
+
+`readonly` মান বদলাতে দেয় না, `local` variable শুধু function-এর ভেতরে থাকে।
+
+</Bn>
+
+<Explain>
+
+"I quote variables, keep function variables local, and redirect output and errors where I can read them later."
+
+</Explain>
+**Analogy.** Sorting post into two trays: normal letters and urgent complaints.
+
+<Bn>
+
+সাধারণ চিঠি আর অভিযোগ আলাদা tray-তে।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    C[Command] -->|1| O[out.log]
+    C -->|2| E[err.log]
+```
+
+## Redirection
+
+| Syntax | Meaning |
+|---|---|
+| `> f` | Output to file, replace |
+| `>> f` | Append |
+| `< f` | Input from file |
+| `2> f` | Errors to file |
+| `> f 2>&1` | Both to file |
+| `&> f` | Both (Bash) |
+
+<Bn>
+
+`>` বদলে লেখে, `>>` যোগ করে, `<` file থেকে input, `2>` শুধু error।
+
+</Bn>
+
+```bash
+ls /etc/hostname /nope > out.log 2> err.log; echo "status $?"
+cat out.log; cat err.log
+ls /nope > all.log 2>&1; cat all.log
+wc -l < /etc/passwd
+```
+
+Output:
+
+```text
+status 2
+/etc/hostname
+ls: cannot access '/nope': No such file or directory
+ls: cannot access '/nope': No such file or directory
+26
+```
+
+## Scope and here strings
+
+<Level level="intermediate" />
+
+```bash
+count=5
+show() { local count=1; echo "inside $count"; }
+show; echo "outside $count"
+readonly PI=3.14
+PI=4 2>/dev/null || true
+read -r first second <<< "alpha beta"; echo "$second $first"
+```
+
+Output:
+
+```text
+inside 1
+outside 5
+bash: PI: readonly variable
+beta alpha
+```
+
+`<<<` is a **here string**. `read -r` keeps backslashes literal.
+
+## Order, logging and tee
+
+<Level level="advanced" />
+
+Redirections apply left to right: `2>&1 > f` sends errors to the screen, not the file.
+
+```bash
+cat > job.sh <<'END'
+#!/usr/bin/env bash
+exec > >(tee -a job.log) 2>&1
+echo "$(date +%F) job started"
+ls /nope
+END
+bash job.sh; echo "---"; tail -n 2 job.log
+```
+
+Output:
+
+```text
+2026-12-17 job started
+ls: cannot access '/nope': No such file or directory
+---
+2026-12-17 job started
+ls: cannot access '/nope': No such file or directory
+```
+
+`exec > ...` redirects the **rest of the script**. `>(tee -a job.log)` is **process substitution**: `tee` shows the text and appends (`-a`) it to the file. `%F` is the date as year-month-day.
+
+<Bn>
+
+`exec` দিয়ে পুরো script-এর output ঘোরানো যায়; `tee -a` screen আর file দুজায়গায় দেয়। ক্রম গুরুত্বপূর্ণ।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Run a command that partly fails, saving output and errors separately.
+
+**Expected result:** two files, each with its own kind of line.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `2>&1 > file` | `> file 2>&1` |
+| `>` on an important file | Use `>>` or `set -o noclobber` |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `>>`
+   a) appends  b) overwrites  c) reads  d) pipes errors
+2. `2>` redirects
+   a) errors  b) input  c) output  d) status
+3. `local` is valid
+   a) inside a function  b) anywhere  c) in files only  d) never
+4. `tee`
+   a) writes to screen and file  b) deletes  c) sorts  d) compresses
+5. `< f` gives
+   a) input from f  b) output to f  c) errors  d) a pipe
+
+## Review questions
+
+**Short**
+
+1. What does `2>&1` do?
+2. What is a here string?
+
+**Long**
+
+1. Explain the redirection operators.
+2. How would you log a scheduled script?
+
+## Summary
+
+- Three streams, redirect each.
+- Order matters.
+
+## Checklist
+
+<Checklist
+  id="linux/variables-and-redirection"
+  items={[
+    'I can separate output and errors',
+    'I can log a script',
+    'I can use local and readonly',
+  ]}
+/>

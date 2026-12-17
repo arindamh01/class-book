@@ -1,0 +1,199 @@
+---
+title: "Command-Line Arguments and User Input"
+description: "Positional parameters, getopts, reading input, validation and a complete script."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+Good scripts are used like real commands: `backup.sh -d /home -n 7`.
+
+## Arguments
+
+| Name | Meaning |
+|---|---|
+| `$0` | Script name |
+| `$1`, `$2` | First and second argument |
+| `$#` | Number of arguments |
+| `"$@"` | All arguments, kept separate |
+
+<Bn>
+
+`$1`, `$2` argument, `$#` কতগুলো, `"$@"` সব আলাদা আলাদা।
+
+</Bn>
+
+<Explain>
+
+"A script should check its arguments, print usage when they are wrong, and never trust input."
+
+</Explain>
+**Analogy.** A form that rejects an empty required field.
+
+<Bn>
+
+দরকারি ঘর খালি থাকলে form ফেরত দেয়।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    A[Arguments] --> V{valid?}
+    V -->|no| U[usage, exit 2]
+    V -->|yes| W[work]
+```
+
+```bash
+cat > args.sh <<'END'
+#!/usr/bin/env bash
+echo "script=$0 count=$#"
+for a in "$@"; do echo "[$a]"; done
+shift
+echo "after shift: $1"
+END
+bash args.sh one "two words" three
+```
+
+Output:
+
+```text
+script=args.sh count=3
+[one]
+[two words]
+[three]
+after shift: two words
+```
+
+`shift` drops the first argument.
+
+## Input
+
+<Level level="intermediate" />
+
+```bash
+printf 'Meera\n' | { read -r -p "Name: " name; echo "Hello $name"; }
+printf 'abc\n' | { read -r age; [[ $age =~ ^[0-9]+$ ]] && echo ok || echo "not a number"; }
+```
+
+Output:
+
+```text
+Hello Meera
+not a number
+```
+
+`read` takes a line, `-p` shows a prompt (only on a terminal), `-s` hides typing for secrets and `-t 10` gives a time limit.
+
+<Bn>
+
+`-p` প্রশ্ন দেখায়, `-s` টাইপ লুকায়, `-t` সময়সীমা।
+
+</Bn>
+
+## Options with getopts
+
+<Level level="advanced" />
+
+```bash
+cat > backup.sh <<'END'
+#!/usr/bin/env bash
+set -euo pipefail
+usage() { echo "usage: $0 -d DIR [-n KEEP] [-v]" >&2; exit 2; }
+keep=7 verbose=0 dir=
+while getopts 'd:n:vh' opt; do
+  case $opt in
+    d) dir=$OPTARG ;;
+    n) keep=$OPTARG ;;
+    v) verbose=1 ;;
+    *) usage ;;
+  esac
+done
+[[ -d $dir ]] || usage
+[[ $keep =~ ^[0-9]+$ ]] || usage
+mkdir -p backups
+out="backups/$(basename "$dir")-$(date +%Y%m%d-%H%M%S).tar.gz"
+tar -czf "$out" -C "$(dirname "$dir")" "$(basename "$dir")"
+(( verbose )) && echo "made $out"
+ls -1t backups/*.tar.gz | tail -n +"$((keep+1))" | xargs -r rm --
+echo "done"
+END
+mkdir -p data && echo hi > data/a.txt
+bash backup.sh -v -d ./data -n 3
+bash backup.sh -d /nope; echo "status $?"
+```
+
+Output:
+
+```text
+made backups/data-20261217-135700.tar.gz
+done
+usage: backup.sh -d DIR [-n KEEP] [-v]
+status 2
+```
+
+In `'d:n:vh'` a colon means the option takes a value, found in `$OPTARG`. `ls -1t` lists one per line, newest first; `tail -n +4` starts at line 4; `xargs -r` does nothing if there is no input. Never pass user input to `eval`, and always quote it.
+
+<Bn>
+
+`getopts`-এ colon মানে option-এর মান লাগবে। শেষ অংশ পুরনো backup মুছে শুধু নতুন কটা রাখে। User input কখনো `eval`-এ দিও না।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Run `backup.sh` several times with `-n 2`.
+
+**Expected result:** only the two newest archives remain.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| `$*` unquoted | Use `"$@"` |
+| Trusting input | Validate first |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `$#` is
+   a) argument count  b) last argument  c) script name  d) status
+2. `shift`
+   a) drops the first argument  b) moves files  c) sorts  d) adds one
+3. In getopts `n:` means
+   a) n takes a value  b) n is optional text  c) n repeats  d) n is ignored
+4. `read -s`
+   a) hides typing  b) sorts  c) saves  d) skips
+5. `"$@"`
+   a) keeps arguments separate  b) joins them  c) counts them  d) deletes them
+
+## Review questions
+
+**Short**
+
+1. Why print usage?
+2. What is `$OPTARG`?
+
+**Long**
+
+1. Explain positional parameters and getopts.
+2. Explain input validation and why it matters.
+
+## Summary
+
+- Parse options, validate, fail with usage.
+
+## Checklist
+
+<Checklist
+  id="linux/command-line-arguments-and-user-input"
+  items={[
+    'I can use arguments and getopts',
+    'I can read and validate input',
+    'I can explain the backup script',
+  ]}
+/>

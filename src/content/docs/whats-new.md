@@ -5,6 +5,16 @@ description: What has been added to the book.
 
 ## 17 December 2026
 
+- New chapter: [Introduction to Bash Scripting](/class-book/linux/introduction-to-bash-scripting/)
+- New chapter: [Creating Scripts, Commands and Messages](/class-book/linux/creating-scripts-commands-and-messages/)
+- New chapter: [Variables and Input/Output Redirection](/class-book/linux/variables-and-redirection/)
+- New chapter: [Pipes and Mathematical Operations](/class-book/linux/pipes-and-mathematical-operations/)
+- New chapter: [If-Then and If-Then-Else](/class-book/linux/if-then-and-if-then-else/)
+- New chapter: [Nested If, Test Command and Compound Conditions](/class-book/linux/test-nested-if-and-compound-conditions/)
+- New chapter: [Case Statement](/class-book/linux/case-statement/)
+- New chapter: [For, C-style For and While Loops](/class-book/linux/for-and-while-loops/)
+- New chapter: [Until, Nested Loops and Loop Control](/class-book/linux/until-nested-loops-and-loop-control/)
+- New chapter: [Command-Line Arguments and User Input](/class-book/linux/command-line-arguments-and-user-input/)
 - New chapter: [Monitoring Programs and Processes](/class-book/linux/monitoring-programs-and-processes/)
 - New chapter: [Monitoring Disk Space](/class-book/linux/monitoring-disk-space/)
 - New chapter: [Filter Commands, Sorting and Searching](/class-book/linux/filter-commands-sorting-and-searching/)

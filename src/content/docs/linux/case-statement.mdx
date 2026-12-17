@@ -1,0 +1,175 @@
+---
+title: "Case Statement"
+description: "Choosing among many patterns cleanly, with menus and service-style scripts."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+A script that accepts `start`, `stop`, `restart` and `status` would be a mess of ifs. `case` is made for it.
+
+## case
+
+`case` compares one value with several **patterns** and runs the first that matches.
+
+<Bn>
+
+`case` একটা মানকে কয়েকটা **pattern**-এর সঙ্গে মেলায়, প্রথম মিলটা চালায়।
+
+</Bn>
+
+<Explain>
+
+"case is a clean switch on one value using shell patterns."
+
+</Explain>
+**Analogy.** A phone menu: press 1 for this, 2 for that.
+
+<Bn>
+
+Phone menu: ১ চাপলে এটা, ২ চাপলে ওটা।
+
+</Bn>
+
+```mermaid
+flowchart LR
+    V[value] --> A[start]
+    V --> B[stop]
+    V --> C[anything else]
+```
+
+```bash
+cat > svc.sh <<'END'
+#!/usr/bin/env bash
+case "$1" in
+  start)          echo "starting" ;;
+  stop)           echo "stopping" ;;
+  restart|reload) echo "restarting" ;;
+  *)              echo "usage: $0 start|stop|restart" >&2; exit 1 ;;
+esac
+END
+for a in start reload dance; do bash svc.sh "$a"; done
+```
+
+Output:
+
+```text
+starting
+restarting
+usage: svc.sh start|stop|restart
+```
+
+`)` ends a pattern, `;;` ends its commands, `|` means or, `*` is the default, `esac` closes. `$0` is the script name and `$1` the first argument.
+
+<Bn>
+
+`;;` এক শাখা শেষ, `|` মানে অথবা, `*` বাকি সব, `esac` সমাপ্তি।
+
+</Bn>
+
+## Patterns
+
+<Level level="intermediate" />
+
+```bash
+for f in notes.txt photo.JPG run.sh 7 ''; do
+  case "$f" in
+    *.txt)              echo "$f: text" ;;
+    *.[jJ][pP][gG])     echo "$f: image" ;;
+    [0-9])              echo "$f: digit" ;;
+    "")                 echo "empty" ;;
+    *)                  echo "$f: other" ;;
+  esac
+done
+```
+
+Output:
+
+```text
+notes.txt: text
+photo.JPG: image
+run.sh: other
+7: digit
+empty
+```
+
+## Fall-through and menus
+
+<Level level="advanced" />
+
+`;&` continues into the next branch and `;;&` keeps testing later patterns. `select` builds a numbered menu:
+
+```bash
+PS3="Choose: "
+select opt in status restart quit; do
+  case $opt in
+    quit) break ;;
+    "")   echo "invalid" ;;
+    *)    echo "you chose $opt" ;;
+  esac
+done
+```
+
+<Bn>
+
+`select` numbered menu বানায়; `PS3` হলো প্রশ্নের লেখা। এটা হাতে চালাতে হয়।
+
+</Bn>
+
+## Lab
+
+**Setup:** Ubuntu (a virtual machine, a test server or WSL), signed in as a normal user with `sudo`.
+Extend `svc.sh` with a `status` branch.
+
+**Expected result:** `status` prints your message; unknown words show usage and exit 1.
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Forgetting `;;` | Each branch needs it |
+| Putting `*` first | It would catch everything |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. `case` ends with
+   a) esac  b) fi  c) done  d) end
+2. The default pattern is
+   a) *  b) ?  c) default  d) else
+3. `a|b)` means
+   a) a or b  b) a piped to b  c) a and b  d) neither
+4. `;;`
+   a) ends a branch  b) starts case  c) comments  d) loops
+5. `select` creates
+   a) a menu  b) a file  c) a variable type  d) a pipe
+
+## Review questions
+
+**Short**
+
+1. Why `case` over many ifs?
+2. What is `$0`?
+
+**Long**
+
+1. Write and explain a service control script.
+2. Explain `;&` and `;;&`.
+
+## Summary
+
+- One value, many patterns, first match wins.
+
+## Checklist
+
+<Checklist
+  id="linux/case-statement"
+  items={[
+    'I can write a case statement',
+    'I can give a default with usage',
+  ]}
+/>
