@@ -3,6 +3,10 @@ title: What's new
 description: What has been added to the book.
 ---
 
+## 18 December 2026
+
+- New: [Fundamentals of IT practice quiz](/class-book/practice/fit-quiz.html), 100 questions with marks and explanations for every answer
+
 ## 17 December 2026
 
 - New chapter: [Types of Security: the Whole Picture](/class-book/devops/types-of-security-overview/)

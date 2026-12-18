@@ -13,6 +13,8 @@ Anyone can read every file and the whole git history. Never add here:
 
 Those belong in the private trainer repo, checked out next to this folder as `../class-book-trainer`.
 
+**One exception, decided by the owner on 18 December 2026:** self-marking practice quizzes under `public/practice/` contain their own answers and explanations, because they run in the student's browser. They are for learning, never for an examination. Chapter practice questions and review questions still have no answers here, and graded tests and their keys stay in the trainer repo.
+
 ## Commands
 - `npm run dev` : preview at http://localhost:4321/class-book/ (search does not work in dev)
 - `npm run build` : must pass before every commit; it also validates internal links
