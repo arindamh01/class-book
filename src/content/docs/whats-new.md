@@ -3,6 +3,10 @@ title: What's new
 description: What has been added to the book.
 ---
 
+## 19 December 2026
+
+- New: [DBMS practice quiz](/class-book/practice/dbms-quiz.html), 100 questions with marks and explanations for every answer
+
 ## 18 December 2026
 
 - New: [Fundamentals of IT practice quiz](/class-book/practice/fit-quiz.html), 100 questions with marks and explanations for every answer
