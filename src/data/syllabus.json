@@ -846,19 +846,24 @@
             "slug": "communication/theory-of-communication"
           },
           {
-            "title": "Types and Modes of Communication"
+            "title": "Types and Modes of Communication",
+            "slug": "communication/types-and-modes-of-communication"
           },
           {
-            "title": "Mediums and Channels of Communication"
+            "title": "Mediums and Channels of Communication",
+            "slug": "communication/mediums-and-channels-of-communication"
           },
           {
-            "title": "Barriers to Communication"
+            "title": "Barriers to Communication",
+            "slug": "communication/barriers-to-communication"
           },
           {
-            "title": "English as a Global Language and Lingua Franca"
+            "title": "English as a Global Language and Lingua Franca",
+            "slug": "communication/english-as-a-global-language-and-lingua-franca"
           },
           {
-            "title": "Social Influences on English"
+            "title": "Social Influences on English",
+            "slug": "communication/social-influences-on-english"
           }
         ]
       },
@@ -866,19 +871,24 @@
         "title": "Language of Communication",
         "topics": [
           {
-            "title": "Verbal and Non-verbal Communication"
+            "title": "Verbal and Non-verbal Communication",
+            "slug": "communication/verbal-and-non-verbal-communication"
           },
           {
-            "title": "Personal, Social and Business Communication: Barriers and Strategies"
+            "title": "Personal, Social and Business Communication: Barriers and Strategies",
+            "slug": "communication/personal-social-and-business-communication-barriers-and-strategies"
           },
           {
-            "title": "Intrapersonal, Interpersonal and Group Communication"
+            "title": "Intrapersonal, Interpersonal and Group Communication",
+            "slug": "communication/intrapersonal-interpersonal-and-group-communication"
           },
           {
-            "title": "Varieties of English: Language, Accent, Dialect and Colloquialism"
+            "title": "Varieties of English: Language, Accent, Dialect and Colloquialism",
+            "slug": "communication/varieties-of-english-language-accent-dialect-and-colloquialism"
           },
           {
-            "title": "Historical Influences on English"
+            "title": "Historical Influences on English",
+            "slug": "communication/historical-influences-on-english"
           }
         ]
       },
@@ -886,25 +896,32 @@
         "title": "Speaking Skills",
         "topics": [
           {
-            "title": "Monologue and Dialogue"
+            "title": "Monologue and Dialogue",
+            "slug": "communication/monologue-and-dialogue"
           },
           {
-            "title": "Group Discussion"
+            "title": "Group Discussion",
+            "slug": "communication/group-discussion"
           },
           {
-            "title": "Effective Communication and Miscommunication"
+            "title": "Effective Communication and Miscommunication",
+            "slug": "communication/effective-communication-and-miscommunication"
           },
           {
-            "title": "Interview"
+            "title": "Interview",
+            "slug": "communication/interview"
           },
           {
-            "title": "Public Speech"
+            "title": "Public Speech",
+            "slug": "communication/public-speech"
           },
           {
-            "title": "Regional Influences on English, Convergence and Divergence"
+            "title": "Regional Influences on English, Convergence and Divergence",
+            "slug": "communication/regional-influences-on-english-convergence-and-divergence"
           },
           {
-            "title": "Linguistic Imperialism"
+            "title": "Linguistic Imperialism",
+            "slug": "communication/linguistic-imperialism"
           }
         ]
       },
@@ -912,22 +929,28 @@
         "title": "Reading and Understanding",
         "topics": [
           {
-            "title": "Close Reading"
+            "title": "Close Reading",
+            "slug": "communication/close-reading"
           },
           {
-            "title": "Reading Analysis: Audience, Purpose, Content and Theme"
+            "title": "Reading Analysis: Audience, Purpose, Content and Theme",
+            "slug": "communication/reading-analysis-audience-purpose-content-and-theme"
           },
           {
-            "title": "Tone, Mood, Stylistic Devices and Structure"
+            "title": "Tone, Mood, Stylistic Devices and Structure",
+            "slug": "communication/tone-mood-stylistic-devices-and-structure"
           },
           {
-            "title": "Comprehension: Analysis and Interpretation"
+            "title": "Comprehension: Analysis and Interpretation",
+            "slug": "communication/comprehension-analysis-and-interpretation"
           },
           {
-            "title": "Translation: Indian Language to English and Back"
+            "title": "Translation: Indian Language to English and Back",
+            "slug": "communication/translation-indian-language-to-english-and-back"
           },
           {
-            "title": "Literary and Knowledge Texts"
+            "title": "Literary and Knowledge Texts",
+            "slug": "communication/literary-and-knowledge-texts"
           }
         ]
       },
@@ -935,22 +958,28 @@
         "title": "Writing Skills",
         "topics": [
           {
-            "title": "Documenting and Report Writing"
+            "title": "Documenting and Report Writing",
+            "slug": "communication/documenting-and-report-writing"
           },
           {
-            "title": "Making Notes"
+            "title": "Making Notes",
+            "slug": "communication/making-notes"
           },
           {
-            "title": "Letter Writing and Open Letters"
+            "title": "Letter Writing and Open Letters",
+            "slug": "communication/letter-writing-and-open-letters"
           },
           {
-            "title": "Tabloids, Diary Entries and Essays"
+            "title": "Tabloids, Diary Entries and Essays",
+            "slug": "communication/tabloids-diary-entries-and-essays"
           },
           {
-            "title": "Newsletters and Magazine Articles"
+            "title": "Newsletters and Magazine Articles",
+            "slug": "communication/newsletters-and-magazine-articles"
           },
           {
-            "title": "Skits, Short Stories and Impersonating Characters"
+            "title": "Skits, Short Stories and Impersonating Characters",
+            "slug": "communication/skits-short-stories-and-impersonating-characters"
           }
         ]
       }
