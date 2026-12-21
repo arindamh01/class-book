@@ -5,6 +5,7 @@ description: What has been added to the book.
 
 ## 21 December 2026
 
+- New: [Communication Skills chapter quiz](/class-book/practice/communication-chapters-quiz.html), 80 new questions based on the chapters
 - New chapter: [Types and Modes of Communication](/class-book/communication/types-and-modes-of-communication/)
 - New chapter: [Mediums and Channels of Communication](/class-book/communication/mediums-and-channels-of-communication/)
 - New chapter: [Barriers to Communication](/class-book/communication/barriers-to-communication/)
