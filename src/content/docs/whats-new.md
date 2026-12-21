@@ -3,6 +3,11 @@ title: What's new
 description: What has been added to the book.
 ---
 
+## 21 December 2026
+
+- New subject: [Communication Skills](/class-book/communication/), with the first chapter [Theory of Communication](/class-book/communication/theory-of-communication/)
+- New: [Communication Skills practice quiz](/class-book/practice/communication-quiz.html), 100 questions with marks and explanations for every answer
+
 ## 19 December 2026
 
 - New: [DBMS practice quiz](/class-book/practice/dbms-quiz.html), 100 questions with marks and explanations for every answer

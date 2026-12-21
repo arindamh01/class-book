@@ -1,0 +1,214 @@
+---
+title: "Theory of Communication"
+description: "What communication is, its parts, the main models (Shannon and Weaver, Schramm, Berlo) and the seven Cs of effective messages."
+---
+import Level from '@components/Level.astro';
+import Bn from '@components/Bn.astro';
+import Explain from '@components/Explain.astro';
+import Checklist from '@components/Checklist.astro';
+
+<Level level="basic" />
+
+You send a friend the message "Come at 5." She arrives at 5 in the morning. The words were clear, so what went wrong? Communication theory gives us a way to find the broken link.
+
+## What communication is
+
+**Communication** is the process of sharing a meaning between people. A message is not "communicated" when it is sent. It is communicated when the receiver understands it in the way the sender meant.
+
+The word comes from the Latin *communis*, meaning "common". To communicate is to make something common between two minds.
+
+<Bn>
+
+**Communication** মানে অর্থ ভাগ করে নেওয়া। শুধু বলা বা লেখা যথেষ্ট নয়; যাকে বলছ সে যদি তুমি যা বুঝিয়েছ সেটাই বোঝে, তবেই communication সম্পূর্ণ। Latin *communis* মানে "common": দুজনের মনে একই জিনিস পৌঁছে দেওয়া।
+
+</Bn>
+
+## The elements of communication
+
+Every act of communication has the same parts.
+
+| Element | Meaning | Example |
+|---|---|---|
+| **Sender** | The person who starts the message | A teacher |
+| **Message** | The idea to be shared | "The test is on Friday." |
+| **Encoding** | Turning the idea into words, signs or sounds | Choosing the words and saying them |
+| **Channel** | The path the message travels through | Voice, email, notice board |
+| **Receiver** | The person who gets the message | A student |
+| **Decoding** | The receiver turning the signal back into an idea | Understanding the sentence |
+| **Feedback** | The receiver's response, which tells the sender what arrived | "Is that this Friday?" |
+| **Noise** | Anything that distorts the message | Loud traffic, a poor network, unfamiliar words, a bad mood |
+| **Context** | The situation, place and culture around the message | A formal classroom, not a canteen |
+
+<Bn>
+
+প্রতিটা communication-এ এই অংশগুলো থাকে: **sender** (যে পাঠায়), **message** (বার্তা), **encoding** (ভাবনাকে শব্দে বদলানো), **channel** (যে পথে যায়), **receiver** (যে পায়), **decoding** (শব্দকে আবার ভাবনায় বদলানো), **feedback** (উত্তর বা প্রতিক্রিয়া), **noise** (যা বার্তা নষ্ট করে, যেমন শব্দ, খারাপ network, অচেনা শব্দ), আর **context** (পরিস্থিতি)।
+
+</Bn>
+
+<Explain>
+
+"Communication is sharing meaning, not just sending words. A sender encodes an idea, a channel carries it, a receiver decodes it, and feedback shows whether it arrived. Noise can damage the message at any step."
+
+</Explain>
+
+**Analogy.** Think of a phone call across a noisy road. You speak (encode), the phone line carries your voice (channel), the traffic drowns some words (noise), your friend guesses the missing words (decode), and she says "Sorry, say that again" (feedback).
+
+<Bn>
+
+রাস্তার গোলমালের মধ্যে ফোনে কথা বলার মতো: তুমি বলছ (encode), phone লাইন বয়ে নিচ্ছে (channel), গাড়ির শব্দ কিছু কথা ঢেকে দিচ্ছে (noise), বন্ধু বাকিটা আন্দাজ করছে (decode), আর বলছে "আবার বলো" (feedback)।
+
+</Bn>
+
+## The process as a diagram
+
+```mermaid
+flowchart LR
+    A["Sender<br/>has an idea"] --> B["Encoding<br/>words or signs"]
+    B --> C["Channel<br/>voice, email, notice"]
+    C --> D["Decoding<br/>receiver interprets"]
+    D --> E["Receiver<br/>understands"]
+    E -. feedback .-> A
+    N["Noise"] -.-> C
+```
+
+## Models of communication
+
+<Level level="intermediate" />
+
+A **model** is a simplified picture of how communication works. Three ideas appear again and again.
+
+**1. The linear model (Shannon and Weaver, 1948).** Claude Shannon, an engineer, described how a signal travels from a source to a destination through a channel, and how noise can corrupt it. Warren Weaver extended the idea to human communication. It is a one-way picture: the message goes from sender to receiver.
+
+**2. The interactive model (Schramm, 1954).** Wilbur Schramm added two things. First, communication goes both ways, because the receiver sends feedback. Second, each person has a **field of experience** (language, culture, knowledge). Communication works only where the two fields overlap.
+
+**3. The transactional model.** Both people send and receive at the same time, for example with words and facial expressions together. Each person's message changes the other's, so the roles of "sender" and "receiver" are shared.
+
+A related idea is **Berlo's SMCR model (1960)**: Source, Message, Channel, Receiver. It lists what each part depends on, such as the source's skills, attitudes, knowledge and culture.
+
+<Bn>
+
+**Model** হলো communication কীভাবে কাজ করে তার সরল ছবি।
+
+- **Linear model (Shannon ও Weaver, ১৯৪৮):** বার্তা একদিকে যায়, পথে noise ঢুকতে পারে।
+- **Interactive model (Schramm, ১৯৫৪):** feedback আছে, আর দুজনের **field of experience** (ভাষা, সংস্কৃতি, জ্ঞান) যতটা মেলে ততটাই বোঝাবুঝি হয়।
+- **Transactional model:** দুজনই একসঙ্গে বলে আর শোনে, যেমন কথার সঙ্গে মুখের ভাব।
+
+**Berlo-র SMCR:** Source, Message, Channel, Receiver।
+
+</Bn>
+
+## Why the "Come at 5" message failed
+
+<Level level="advanced" />
+
+Use the elements to find the fault. The sender meant 5 in the evening, but never said "p.m." (**encoding**: the message was incomplete). Her friend assumed the early hour because of a morning habit (**decoding**: a different field of experience). The text was sent on a busy chat app and not read twice (**noise**). No one asked "5 a.m. or p.m.?" (**no feedback**).
+
+The lesson is that a clear sentence is not enough. A good communicator checks the context, adds the missing detail and invites feedback.
+
+### The seven Cs of effective communication
+
+A common checklist for messages, especially in business writing:
+
+| C | Meaning |
+|---|---|
+| Clear | One main idea, simple words |
+| Concise | No unnecessary words |
+| Concrete | Facts and figures, not vague claims |
+| Correct | Right facts, grammar and tone |
+| Coherent | Ideas follow each other logically |
+| Complete | All the information the receiver needs |
+| Courteous | Polite, respectful and considerate |
+
+<Bn>
+
+"Come at 5" কেন ব্যর্থ হলো? Sender "p.m." বলেনি (encoding অসম্পূর্ণ), বন্ধু সকালের অভ্যাসে ধরে নিয়েছে (decoding ভিন্ন), chat app-এ তাড়াহুড়োয় পড়া হয়েছে (noise), আর কেউ জিজ্ঞেস করেনি (feedback নেই)।
+
+**সাতটা C:** Clear, Concise, Concrete, Correct, Coherent, Complete, Courteous।
+
+</Bn>
+
+## Worked example
+
+A manager writes to the team: "Send the report soon."
+
+| Element | Analysis |
+|---|---|
+| Fault | "Soon" is vague. One person reads it as today, another as next week. |
+| Fix (Concrete, Complete) | "Please send the sales report to me by 4 p.m. on Thursday." |
+| Feedback added | "Reply if the deadline is a problem." |
+
+The second message passes the seven Cs: it is clear, concise, concrete, complete and courteous.
+
+## Lab
+
+**Task:** Take the message "Meet me near the gate tomorrow." Find three ways it can fail, and rewrite it.
+
+**Expected output** (a sample answer; yours may differ):
+
+| Problem | Which element failed |
+|---|---|
+| Which gate? The college has two. | Encoding (incomplete message) |
+| "Tomorrow" at what time? | Encoding (missing detail) |
+| No way to confirm that the message was understood | Feedback |
+
+Rewritten message: "Please meet me at the main gate of the college at 10 a.m. tomorrow (Tuesday). Reply to confirm."
+
+## Common mistakes
+
+| Mistake | Correct |
+|---|---|
+| Thinking communication is complete when the message is sent | It is complete when the receiver understands what you meant |
+| Using vague words such as "soon" and "later" | Give a time, a place, a number |
+| Ignoring feedback | Ask a question and watch the response |
+| Blaming the receiver for every misunderstanding | Check your own encoding and the noise first |
+| Treating noise as only sound | Noise also includes bad network, unfamiliar words and strong emotions |
+
+## Practice questions
+
+Answer on paper. Your instructor will go through them in class.
+
+1. The receiver's response that tells the sender how the message was understood is called:
+   a) Noise  b) Feedback  c) Encoding  d) Context
+2. Which model first added the idea of a "field of experience"?
+   a) Shannon and Weaver  b) Schramm  c) The seven Cs  d) None of these
+3. Turning an idea into words or signs is:
+   a) Decoding  b) Feedback  c) Encoding  d) Noise
+4. A poor mobile network during a call is an example of:
+   a) Feedback  b) Context  c) A message  d) Noise
+5. Which of the seven Cs asks you to include all the information the receiver needs?
+   a) Concise  b) Complete  c) Courteous  d) Coherent
+
+## Review questions
+
+**Short**
+
+1. Define communication in one sentence.
+2. Name the nine elements listed in this chapter.
+3. What is the difference between encoding and decoding?
+4. Give two examples of noise that are not sounds.
+5. Why is feedback important?
+
+**Long**
+
+1. Explain the process of communication with a diagram and a real example.
+2. Compare the linear, interactive and transactional models.
+3. Pick a message that went wrong in your own life. Use the elements of communication to explain why, and rewrite it using the seven Cs.
+
+## Summary
+
+- Communication is sharing a meaning, and it is complete only when the receiver understands what was meant.
+- The parts are sender, message, encoding, channel, receiver, decoding, feedback, noise and context.
+- The linear model shows one-way flow, the interactive model adds feedback and shared experience, and the transactional model shows both people sending and receiving at once.
+- The seven Cs (clear, concise, concrete, correct, coherent, complete, courteous) help you check a message before sending it.
+
+## Checklist
+
+<Checklist
+  id="communication/theory-of-communication"
+  items={[
+    'I can define communication and name its nine elements',
+    'I can explain encoding, decoding, feedback and noise with an example',
+    'I can describe the linear, interactive and transactional models',
+    'I can list the seven Cs and use them to improve a message',
+  ]}
+/>

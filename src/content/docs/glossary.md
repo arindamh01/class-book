@@ -38,11 +38,13 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Cardinality ratio | How many entities on one side relate to one on the other: 1:1, 1:N, M:N | সম্পর্কে কটার সঙ্গে কটা |
 | CERT-In | India's national computer emergency response team | ভারতের cyber incident সামলানোর দল |
 | Certificate | A signed statement that a public key belongs to a name | public key কার, তার signed প্রমাণ |
+| Channel (communication) | The path a message travels through, such as voice, email or a notice | বার্তা যে পথে যায়: কণ্ঠস্বর, email, notice |
 | CHECK constraint | A condition every row must satisfy | প্রতিটা row-কে যে শর্ত মানতে হয় |
 | CI/CD | Automated testing and delivery of changes | বদলের স্বয়ংক্রিয় test আর delivery |
 | Closure | All attributes determined by a given set | একটা attribute set যা যা নির্ধারণ করে |
 | Cohesion | How strongly the parts of a module belong together | module-এর অংশগুলোর একতা |
 | Collision | Two inputs with the same hash | দুই input-এর একই hash |
+| Communication | Sharing a meaning so that the receiver understands what the sender meant | অর্থ ভাগ করে নেওয়া, যাতে receiver sender-এর উদ্দেশ্য বোঝে |
 | Compiler | Translates a whole program before it runs | চালানোর আগে পুরো অনুবাদ |
 | Connector | A small circle that joins separate parts of a flowchart | flowchart-এর দুই অংশ জোড়ার ছোট বৃত্ত |
 | Container | A running instance of an image | image-এর চলন্ত রূপ |
@@ -66,6 +68,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Debugging | Finding and fixing the cause of a defect | ভুলের কারণ বের করে সারানো |
 | Decision | A diamond symbol that asks a question with two or more outcomes | হ্যাঁ/না প্রশ্নের diamond চিহ্ন |
 | Decision table | A table of all condition combinations and their actions | শর্তের সব সমাবেশ ও কাজের table |
+| Decoding | The receiver turning a message back into an idea | receiver-এর বার্তাকে আবার ভাবনায় বদলানো |
 | Decomposition | Splitting a table into smaller ones | table ভেঙে ছোট করা |
 | Decryption | Recovering data from ciphertext with a key | key দিয়ে আসল data ফেরানো |
 | Denormalization | Adding redundancy on purpose for speed | গতির জন্য ইচ্ছে করে redundancy রাখা |
@@ -81,6 +84,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Economies of scale | Sharing one system costs less than running many separate ones | অনেকগুলোর বদলে একটা ভাগ করে খরচ কমানো |
 | Embedded system | A computer built into another product | অন্য যন্ত্রের ভেতরের computer |
 | Encoding | Changing the form of data by a public rule; no secrecy | প্রকাশ্য নিয়মে data-র রূপ বদল |
+| Encoding (communication) | Turning an idea into words, signs or sounds | ভাবনাকে শব্দ বা চিহ্নে বদলানো |
 | Encryption | Turning data unreadable with a key | key দিয়ে data অপাঠ্য করা |
 | Entity | A distinct real-world thing about which data is stored | আলাদা করে চেনা যায় এমন বাস্তব জিনিস |
 | Environment variable | A named value passed to child processes | child process-কে দেওয়া নাম-সহ মান |
@@ -88,6 +92,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Event loop | The cycle that decides which queued code runs next | কোন কাজ কখন চলবে সেই চক্র |
 | Exit status | A number showing success or failure | সফল না ব্যর্থ বোঝানো সংখ্যা |
 | Export | Making a function or value available to other files | অন্য file-কে function বা মান ব্যবহার করতে দেওয়া |
+| Feedback | The receiver's response, which shows how the message was understood | receiver-এর প্রতিক্রিয়া, যা বোঝায় বার্তা কীভাবে বোঝা হয়েছে |
 | Firewall | Rules that allow or block network traffic | network traffic আটকানো বা ছাড়ার নিয়ম |
 | Firmware | Software stored permanently inside a hardware chip | hardware-এর chip-এ রাখা software |
 | Flash memory | Non-volatile memory erased electrically in blocks | বিদ্যুতে block ধরে মোছা স্থায়ী memory |
@@ -135,6 +140,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Microtask | A high-priority callback such as a Promise `.then` | বেশি priority-র callback |
 | Modular programming | Splitting a program into separate modules that each do one clear job | program-কে এক-কাজের আলাদা module-এ ভাগ করা |
 | Module | A separate, named part of a program (a function or a file) that does one job | program-এর আলাদা, নাম-দেওয়া অংশ যা এক কাজ করে |
+| Noise (communication) | Anything that distorts a message, such as sound, a poor network or unfamiliar words | যা বার্তা নষ্ট করে: শব্দ, খারাপ network, অচেনা শব্দ |
 | Nonce | A value used only once under a key | এক key-তে একবারই ব্যবহারের মান |
 | Normalization | Organising tables to reduce redundancy and anomalies | redundancy কমাতে table গোছানো |
 | OCR | Turning a picture of text into editable text | ছবির লেখা থেকে text |
@@ -187,6 +193,7 @@ Use the English term in speech and writing. The Bengali is only there to help yo
 | Schema | The design of a database: tables, columns, types and rules | database-এর নকশা |
 | Scope | The part of a program where a name can be seen; local scope is inside a function | কোথায় একটা নাম দেখা যায়, local মানে function-এর ভেতরে |
 | Server | A computer or program that provides a service | সেবা দেয় এমন computer বা program |
+| Seven Cs | A checklist for messages: clear, concise, concrete, correct, coherent, complete, courteous | বার্তা যাচাইয়ের সাত C |
 | Shebang | The first line naming the interpreter | কোন program চালাবে তা বলা প্রথম line |
 | Shell | A program that reads commands and runs programs | command পড়ে program চালায় |
 | Shell script | A file of shell commands | shell command-এর file |
