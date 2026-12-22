@@ -3,6 +3,10 @@ title: What's new
 description: What has been added to the book.
 ---
 
+## 22 December 2026
+
+- New: [Fundamentals of IT hard practice quiz](/class-book/practice/fit-quiz-hard.html), a second set of 100 harder questions that does not repeat the [first set](/class-book/practice/fit-quiz.html)
+
 ## 21 December 2026
 
 - New: [Communication Skills chapter quiz](/class-book/practice/communication-chapters-quiz.html), 80 new questions based on the chapters
