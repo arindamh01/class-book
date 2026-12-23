@@ -3,6 +3,10 @@ title: What's new
 description: What has been added to the book.
 ---
 
+## 23 December 2026
+
+- New: [Linux practice quiz](/class-book/practice/linux-quiz.html), 100 multiple-choice questions, self-marking
+
 ## 22 December 2026
 
 - New: [Fundamentals of IT hard practice quiz](/class-book/practice/fit-quiz-hard.html), a second set of 100 harder questions that does not repeat the [first set](/class-book/practice/fit-quiz.html)
