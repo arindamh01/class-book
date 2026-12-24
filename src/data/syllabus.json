@@ -680,6 +680,162 @@
     ]
   },
   {
+    "id": "web-design",
+    "title": "Web Design with HTML and CSS",
+    "blurb": "How the web works, then pages, navigation, CSS3, tables, forms and media, step by step.",
+    "units": [
+      {
+        "title": "The Internet and Its Applications",
+        "topics": [
+          {
+            "title": "What is the Internet? Internet Service Providers"
+          },
+          {
+            "title": "E-mail, Telnet and FTP"
+          },
+          {
+            "title": "E-commerce, E-business and Video Conferencing"
+          }
+        ]
+      },
+      {
+        "title": "The World Wide Web",
+        "topics": [
+          {
+            "title": "WWW and Its Evolution"
+          },
+          {
+            "title": "Domain Name Server, Internet Address and URL"
+          },
+          {
+            "title": "Web Browsers"
+          },
+          {
+            "title": "Search Engines"
+          },
+          {
+            "title": "Web Servers (Apache, IIS) and Proxy Servers"
+          },
+          {
+            "title": "HTTP: Request and Response"
+          }
+        ]
+      },
+      {
+        "title": "Planning and Designing a Website",
+        "topics": [
+          {
+            "title": "Bandwidth, Cache and Display Resolution"
+          },
+          {
+            "title": "Look and Feel, Page Layout and Linking"
+          },
+          {
+            "title": "User-Centric Design and Sitemap"
+          },
+          {
+            "title": "Planning, Publishing and Effective Navigation"
+          },
+          {
+            "title": "Basic Structure of HTML"
+          }
+        ]
+      },
+      {
+        "title": "HTML5 Text and Style Sheets",
+        "topics": [
+          {
+            "title": "Why HTML5?"
+          },
+          {
+            "title": "Formatting Text with Tags"
+          },
+          {
+            "title": "Lists and Backgrounds"
+          },
+          {
+            "title": "Hyperlinks and Anchors"
+          },
+          {
+            "title": "Style Sheets: Formatting Text and Paragraphs"
+          }
+        ]
+      },
+      {
+        "title": "Navigation and Layout",
+        "topics": [
+          {
+            "title": "Planning Site Organization"
+          },
+          {
+            "title": "Text-based and Graphical Navigation Bars"
+          },
+          {
+            "title": "Image Maps and Redirecting to Another URL"
+          },
+          {
+            "title": "HTML5 Semantic Tags and Division-Based Layouts"
+          },
+          {
+            "title": "Positioning and Formatting"
+          }
+        ]
+      },
+      {
+        "title": "CSS3 and Responsive Design",
+        "topics": [
+          {
+            "title": "Power of CSS and Anatomy of a CSS Rule"
+          },
+          {
+            "title": "Element, Class and ID Selectors"
+          },
+          {
+            "title": "Style Placement"
+          },
+          {
+            "title": "The Box Model"
+          },
+          {
+            "title": "The Background Property"
+          },
+          {
+            "title": "Responsive Design and Media Queries"
+          },
+          {
+            "title": "Relative and Absolute Positioning"
+          }
+        ]
+      },
+      {
+        "title": "Tables, Forms and Media",
+        "topics": [
+          {
+            "title": "Creating Tables and Setting Sizes"
+          },
+          {
+            "title": "Merging Cells and Tables for Page Layout"
+          },
+          {
+            "title": "Formatting Tables: Borders, Fills, Padding, Spacing, Alignment"
+          },
+          {
+            "title": "Creating User Forms"
+          },
+          {
+            "title": "Check Boxes, Option Buttons and Lists"
+          },
+          {
+            "title": "Additional HTML5 Input Types"
+          },
+          {
+            "title": "Audio and Video in HTML5"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "security",
     "title": "Hashing, Encoding and Cryptography",
     "blurb": "Encoding, hashing, encryption, signatures and how systems software uses them.",

@@ -5,6 +5,8 @@ description: What has been added to the book.
 
 ## 24 December 2026
 
+- New subject: Web Design with HTML and CSS. The contents are listed and the chapters will follow. A [practice quiz](/class-book/practice/web-design-quiz.html) with 100 multiple-choice questions is ready now, self-marking
+
 - New: [DBMS hard practice quiz](/class-book/practice/dbms-quiz-hard.html), a second set of 100 harder questions that does not repeat the [first set](/class-book/practice/dbms-quiz.html)
 
 ## 23 December 2026
